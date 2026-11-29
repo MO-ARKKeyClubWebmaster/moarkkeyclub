@@ -1081,5 +1081,111 @@
       "divProject": "No",
       "additionalNotes": "Nope"
     }
+  },
+  {
+    "id": "mrf-1795976912135-681g",
+    "submittedAt": "2026-11-29T18:28:31.289Z",
+    "updatedAt": "2026-11-29T18:28:32.135Z",
+    "division": 3,
+    "ltgEmail": "moarkkeyclubltg3@gmail.com",
+    "ltgName": "Mary Ann Gingerich",
+    "month": "November",
+    "year": "2026-2027",
+    "clubs": [
+      {
+        "clubName": "Calvary Lutheran",
+        "contacted": "Advisor",
+        "contactHow": "Email",
+        "problems": "None",
+        "projects": "None Reported",
+        "report": "Nothing",
+        "kiwanis": "Yes"
+      },
+      {
+        "clubName": "Central",
+        "contacted": "Advisor",
+        "contactHow": "Email",
+        "problems": "None",
+        "projects": "None Reported",
+        "report": "Nothing",
+        "kiwanis": "Yes"
+      },
+      {
+        "clubName": "Republic",
+        "contacted": "Advisor",
+        "contactHow": "Email",
+        "problems": "None",
+        "projects": "None Reported",
+        "report": "Nothing",
+        "kiwanis": "Yes"
+      },
+      {
+        "clubName": "Joplin",
+        "contacted": "Advisor",
+        "contactHow": "Email",
+        "problems": "None",
+        "projects": "None Reported",
+        "report": "Nothing",
+        "kiwanis": "Yes"
+      },
+      {
+        "clubName": "Mountain Grove",
+        "contacted": "Advisor",
+        "contactHow": "Email",
+        "problems": "None",
+        "projects": "None Reported",
+        "report": "Nothing",
+        "kiwanis": "Yes"
+      },
+      {
+        "clubName": "Kickapoo",
+        "contacted": "Advisor",
+        "contactHow": "Email",
+        "problems": "None",
+        "projects": "None Reported",
+        "report": "Nothing",
+        "kiwanis": "Yes"
+      },
+      {
+        "clubName": "Monett",
+        "contacted": "Advisor",
+        "contactHow": "Email",
+        "problems": "None",
+        "projects": "None Reported",
+        "report": "Nothing",
+        "kiwanis": "Yes"
+      },
+      {
+        "clubName": "Neosho",
+        "contacted": "Advisor",
+        "contactHow": "Email",
+        "problems": "None",
+        "projects": "None Reported",
+        "report": "Nothing",
+        "kiwanis": "Yes"
+      },
+      {
+        "clubName": "Sacred Heart",
+        "contacted": "Advisor",
+        "contactHow": "Email",
+        "problems": "None",
+        "projects": "None Reported",
+        "report": "Nothing",
+        "kiwanis": "Yes"
+      }
+    ],
+    "committee": {
+      "name": "Membership Committee",
+      "workWith": "Mem. Dev. Committee members, Key club members",
+      "evaluation": "Cohosted an Officer Training Webinar,",
+      "wantMore": "yes"
+    },
+    "personal": {
+      "clubContactFreq": "twice+",
+      "staffContact": "No",
+      "newsletterQs": "No",
+      "divProject": "No",
+      "additionalNotes": "Nope"
+    }
   }
 ]
