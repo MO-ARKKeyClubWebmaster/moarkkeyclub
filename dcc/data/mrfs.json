@@ -1187,5 +1187,39 @@
       "divProject": "No",
       "additionalNotes": "Nope"
     }
+  },
+  {
+    "id": "mrf-1796327767331-pz6d",
+    "submittedAt": "2026-12-03T19:56:06.941Z",
+    "updatedAt": "2026-12-03T19:56:07.331Z",
+    "division": 2,
+    "ltgEmail": "moarkkcltg002@gmail.com",
+    "ltgName": "Pritam Avuthu",
+    "month": "November",
+    "year": "2026-2027",
+    "clubs": [
+      {
+        "clubName": "Liberty High School",
+        "contacted": "President",
+        "contactHow": "Visit",
+        "problems": "N/A",
+        "projects": "Trick or Treat For UNICEF",
+        "report": "N/A",
+        "kiwanis": "Yes"
+      }
+    ],
+    "committee": {
+      "name": "Membership Development",
+      "workWith": "Omar Vargas Garcia",
+      "evaluation": "Helped the team organize slideshows",
+      "wantMore": "no"
+    },
+    "personal": {
+      "clubContactFreq": "once",
+      "staffContact": "No",
+      "newsletterQs": "No",
+      "divProject": "No",
+      "additionalNotes": "Nope"
+    }
   }
 ]
