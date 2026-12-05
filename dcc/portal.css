@@ -302,6 +302,8 @@ body::before {
 .btn-navy:hover { background: var(--navy-2); transform: translateY(-1px); }
 .btn-outline { background: var(--white); color: var(--navy); border-color: var(--border); }
 .btn-outline:hover { border-color: var(--navy); background: var(--bg); }
+.btn-hero { background: transparent; color: #fff; border-color: rgba(255,255,255,.28); }
+.btn-hero:hover { background: rgba(255,255,255,.14); color: #fff; border-color: rgba(255,255,255,.5); transform: translateY(-1px); }
 .btn-blue { background: var(--blue); color: #fff; }
 .btn-blue:hover { background: #1a4488; transform: translateY(-1px); }
 .btn-approve { background: var(--approved-bg); color: var(--approved-text); border-color: var(--approved-border); }

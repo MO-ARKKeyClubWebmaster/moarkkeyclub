@@ -71,7 +71,7 @@ document.getElementById('heroGreeting').innerHTML = PORTAL.greeting(me.firstName
   if (AUTH.isLTG()) {
     acts.innerHTML = `
       <a href="newsletter.html" class="btn btn-primary">Submit newsletter</a>
-      <a href="mrf.html" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,.25);">Monthly RF</a>`;
+      <a href="mrf.html" class="btn btn-hero">Monthly RF</a>`;
   } else if (AUTH.isEditor() || AUTH.isWebmaster()) {
     acts.innerHTML = `<a href="review.html" class="btn btn-primary">Open review queue</a>`;
   } else {
