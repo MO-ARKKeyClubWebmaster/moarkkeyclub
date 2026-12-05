@@ -12,7 +12,7 @@
   "status": "denied",
   "submittedAt": "2026-12-05T07:36:19.114Z",
   "updatedAt": "2026-12-05T07:37:11.832Z",
-  "deleted": false,
+  "deleted": true,
   "thread": [
     {
       "from": "ltg",
@@ -28,5 +28,6 @@
       "message": "TEST - RAHUL AWASTHI, WEBMASTER",
       "timestamp": "2026-12-05T07:37:11.832Z"
     }
-  ]
+  ],
+  "deletedAt": "2026-12-05T07:44:05.102Z"
 }
