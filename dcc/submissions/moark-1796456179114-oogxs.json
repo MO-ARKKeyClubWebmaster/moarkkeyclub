@@ -9,9 +9,9 @@
   "fileName": "UPDATED 2027 DLC Info Packet.pdf",
   "fileSize": 567022,
   "pdfUrl": "/pdf/moark-1796456179114-oogxs",
-  "status": "pending-editor",
+  "status": "denied",
   "submittedAt": "2026-12-05T07:36:19.114Z",
-  "updatedAt": "2026-12-05T07:36:19.114Z",
+  "updatedAt": "2026-12-05T07:37:11.832Z",
   "deleted": false,
   "thread": [
     {
@@ -20,6 +20,13 @@
       "to": "editor",
       "message": "TEST",
       "timestamp": "2026-12-05T07:36:19.114Z"
+    },
+    {
+      "from": "editor",
+      "fromName": "Nandu",
+      "to": "ltg",
+      "message": "TEST - RAHUL AWASTHI, WEBMASTER",
+      "timestamp": "2026-12-05T07:37:11.832Z"
     }
   ]
 }
