@@ -730,7 +730,9 @@ export default {
         return await getBoardMeeting(path.split('/')[2], env);
       if (path.startsWith('/board-meetings/') && method === 'PATCH') {
         const id = path.split('/')[2];
-        return json(await updateBoardMeeting(id, await request.json(), env));
+        const updated = await updateBoardMeeting(id, await request.json(), env);
+        if (updated && updated.error) return json(updated, 404);
+        return json(updated);
       }
       if (path.startsWith('/board-meetings/') && method === 'DELETE') {
         const id = path.split('/')[2];
@@ -741,16 +743,36 @@ export default {
       }
 
       // ── REIMBURSEMENTS ──────────────────────────────────────────────────
-      if (path === '/reimbursements' && method === 'GET')  return await listReimbursements(env);
+      // Officer self-service: ONLY the caller's own records, token-scoped.
+      // This is what every signed-in page hits on load, so it never ships one
+      // officer another officer's name / address / signature.
+      if (path === '/reimbursements/mine' && method === 'POST') {
+        const auth = await verifyToken(vBearer(request), env);
+        if (!auth) return json({ error: 'Unauthorized' }, 401);
+        return await listReimbursementsForOfficer(auth.email, env);
+      }
+      // Full list is board/console material — require a signed session so the
+      // records aren't world-readable from the public Worker URL.
+      if (path === '/reimbursements' && method === 'GET') {
+        if (!(await verifyToken(vBearer(request), env))) return json({ error: 'Unauthorized' }, 401);
+        return await listReimbursements(env);
+      }
       if (path === '/reimbursements' && method === 'POST') {
+        if (!(await verifyToken(vBearer(request), env))) return json({ error: 'Unauthorized' }, 401);
         const created = await sendReimbursements(await request.json(), env, wait);
         return json(created, 201);
       }
-      if (path.startsWith('/reimbursements/') && method === 'GET')
+      if (path.startsWith('/reimbursements/') && method === 'GET') {
+        if (!(await verifyToken(vBearer(request), env))) return json({ error: 'Unauthorized' }, 401);
         return await getReimbursement(path.split('/')[2], env);
+      }
       if (path.startsWith('/reimbursements/') && method === 'PATCH') {
+        if (!(await verifyToken(vBearer(request), env))) return json({ error: 'Unauthorized' }, 401);
         const id = path.split('/')[2];
         const updated = await updateReimbursement(id, await request.json(), env, wait, ip);
+        // A missing record must surface as a real error, not a 200 with an
+        // {error} body — otherwise the form shows a false "submitted" success.
+        if (updated && updated.error) return json(updated, 404);
         return json(updated);
       }
 
@@ -1102,23 +1124,40 @@ async function createBoardMeeting(body, env) {
 }
 async function updateBoardMeeting(id, body, env) {
   const filePath = `${BOARD_MEETINGS_DIR}/${id}.json`;
-  const read     = await ghReadJSON(filePath, env);
-  let rec = read.content, sha = read.sha;
-  // Back-fill from legacy aggregate if this per-file record hasn't been created yet.
-  if (!rec) {
-    rec = await legacyFindOne(BOARD_MEETINGS_PATH_LEGACY, id, env);
-    if (!rec) return { error: 'Not found' };
-    sha = null;
+  // Read → apply → write, retrying on a 409 sha conflict. The board-meeting
+  // file is shared (attendance saves, "mark sent", edits) so two admins acting
+  // at once used to collide into a 500. Re-reading fresh each attempt means a
+  // concurrent change to OTHER fields is preserved instead of clobbered.
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const read = await ghReadJSON(filePath, env);
+    let rec = read.content, sha = read.sha;
+    // Back-fill from legacy aggregate if this per-file record hasn't been created yet.
+    if (!rec) {
+      rec = await legacyFindOne(BOARD_MEETINGS_PATH_LEGACY, id, env);
+      if (!rec) return { error: 'Not found' };
+      sha = null;
+    }
+    const now = new Date().toISOString();
+    if (body.date !== undefined)       rec.date = body.date;
+    if (body.endDate !== undefined)    rec.endDate = body.endDate;
+    if (body.label !== undefined)      rec.label = body.label;
+    if (body.attendance !== undefined) rec.attendance = { ...rec.attendance, ...body.attendance };
+    if (body.reimb !== undefined)      rec.reimb = { ...rec.reimb, ...body.reimb };
+    rec.updatedAt = now;
+    try {
+      await ghWriteJSON(filePath, rec, sha, `Board meeting updated: ${id}`, env);
+      return rec;
+    } catch (e) {
+      if (isShaConflict(e) && attempt < 3) continue;   // re-read fresh and retry
+      throw e;
+    }
   }
-  const now = new Date().toISOString();
-  if (body.date !== undefined)       rec.date = body.date;
-  if (body.endDate !== undefined)    rec.endDate = body.endDate;
-  if (body.label !== undefined)      rec.label = body.label;
-  if (body.attendance !== undefined) rec.attendance = { ...rec.attendance, ...body.attendance };
-  if (body.reimb !== undefined)      rec.reimb = { ...rec.reimb, ...body.reimb };
-  rec.updatedAt = now;
-  await ghWriteJSON(filePath, rec, sha, `Board meeting updated: ${id}`, env);
-  return rec;
+  return { error: 'Conflict' };
+}
+// A GitHub write rejected because the sha moved under us (concurrent edit).
+function isShaConflict(e) {
+  const m = String(e && e.message || '');
+  return m.includes('GitHub API 409') || m.includes('GitHub API 422');
 }
 async function deleteBoardMeeting(id, env) {
   const filePath = `${BOARD_MEETINGS_DIR}/${id}.json`;
@@ -1147,6 +1186,14 @@ async function deleteBoardMeeting(id, env) {
 async function listReimbursements(env) {
   const list = await readAllRecords(REIMBURSEMENTS_DIR, REIMBURSEMENTS_PATH_LEGACY, env);
   return json(list);
+}
+// Just the caller's own records. The read is still batched (one GraphQL call
+// per ~75 files), but the filtering happens server-side so the browser only
+// ever receives that one officer's forms.
+async function listReimbursementsForOfficer(email, env) {
+  const key = (email || '').toLowerCase();
+  const list = await readAllRecords(REIMBURSEMENTS_DIR, REIMBURSEMENTS_PATH_LEGACY, env);
+  return json(list.filter(r => (r.officerEmail || '').toLowerCase() === key));
 }
 async function getReimbursement(id, env) {
   const rec = await readOneRecord(REIMBURSEMENTS_DIR, id, REIMBURSEMENTS_PATH_LEGACY, env);
@@ -1316,7 +1363,22 @@ async function updateReimbursement(id, body, env, wait, ip) {
   }
 
   rec.updatedAt = now;
-  await ghWriteJSON(filePath, rec, sha, `Reimbursement ${body.action}: ${id}`, env);
+  // Write, retrying on a sha conflict. Side effects (emails/log/PDF) already ran
+  // via waitUntil above, so we retry ONLY the write with a refreshed sha rather
+  // than re-running the whole handler (which would re-send emails).
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      await ghWriteJSON(filePath, rec, sha, `Reimbursement ${body.action}: ${id}`, env);
+      return rec;
+    } catch (e) {
+      if (isShaConflict(e) && attempt < 3) {
+        const fresh = await ghReadJSON(filePath, env);
+        sha = fresh.sha;            // re-point at the current version and retry
+        continue;
+      }
+      throw e;
+    }
+  }
   return rec;
 }
 
