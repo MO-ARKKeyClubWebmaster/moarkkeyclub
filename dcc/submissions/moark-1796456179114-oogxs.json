@@ -1,0 +1,25 @@
+{
+  "id": "moark-1796456179114-oogxs",
+  "division": 1,
+  "ltgEmail": "moarkkcltg1@gmail.com",
+  "ltgName": "Savanna Scruggs",
+  "year": "2026-2027",
+  "month": "May",
+  "type": "newsletter",
+  "fileName": "UPDATED 2027 DLC Info Packet.pdf",
+  "fileSize": 567022,
+  "pdfUrl": "/pdf/moark-1796456179114-oogxs",
+  "status": "pending-editor",
+  "submittedAt": "2026-12-05T07:36:19.114Z",
+  "updatedAt": "2026-12-05T07:36:19.114Z",
+  "deleted": false,
+  "thread": [
+    {
+      "from": "ltg",
+      "fromName": "Savanna Scruggs",
+      "to": "editor",
+      "message": "TEST",
+      "timestamp": "2026-12-05T07:36:19.114Z"
+    }
+  ]
+}
