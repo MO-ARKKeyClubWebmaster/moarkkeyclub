@@ -1449,8 +1449,7 @@ async function rosterDivisionNames(env) {
 
 async function listSubmissionsRaw(env) {
   const files = await ghList(env);
-  const subs = await Promise.all(files.map(async f => (await ghReadJSON(f.path, env)).content));
-  return subs.filter(Boolean);
+  return await ghBatchReadJSON(files.map(f => f.path), env);
 }
 
 // Public, read-only: only APPROVED division newsletters, with safe fields only
@@ -1539,6 +1538,56 @@ async function ghListDir(dirPath, env) {
   return (data && Array.isArray(data)) ? data.filter(f => f.name.endsWith('.json')) : [];
 }
 
+/* ── BATCH READ (GraphQL) ──────────────────────────────────────────────
+ * Reads many per-file JSON records in ONE subrequest per ~75 files using the
+ * GitHub GraphQL API, instead of one REST fetch per file. This is what keeps
+ * the list endpoints (newsletters, board meetings, reimbursements) under the
+ * Cloudflare Workers per-invocation subrequest cap as records accumulate.
+ * Falls back to per-file REST reads only if GraphQL is unavailable. */
+async function ghBatchReadJSON(paths, env) {
+  const list = (paths || []).filter(Boolean);
+  if (!list.length) return [];
+  const CHUNK = 75;
+  const out = [];
+  for (let i = 0; i < list.length; i += CHUNK) {
+    const chunk = list.slice(i, i + CHUNK);
+    let got;
+    try {
+      got = await ghGraphQLBlobs(chunk, env);
+    } catch (e) {
+      console.error('ghBatchReadJSON GraphQL failed, falling back to per-file reads:', e.message);
+      got = await Promise.all(chunk.map(async pth => (await ghReadJSON(pth, env)).content));
+    }
+    for (const c of got) if (c) out.push(c);
+  }
+  return out;
+}
+// One GraphQL request -> the text of up to ~75 blobs, in the same order as `paths`.
+async function ghGraphQLBlobs(paths, env) {
+  const fields = paths.map((p, i) =>
+    `f${i}: object(expression: ${JSON.stringify(GITHUB_BRANCH + ':' + p)}) { ... on Blob { text } }`
+  ).join(' ');
+  const query = `query { repository(owner: ${JSON.stringify(GITHUB_USER)}, name: ${JSON.stringify(GITHUB_REPO)}) { ${fields} } }`;
+  const res = await fetch('https://api.github.com/graphql', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${env.GITHUB_TOKEN}`,
+      'Content-Type': 'application/json',
+      'User-Agent': 'moark-portal-worker',
+    },
+    body: JSON.stringify({ query }),
+  });
+  if (!res.ok) throw new Error(`GitHub GraphQL ${res.status}: ${await res.text().catch(() => '')}`);
+  const data = await res.json();
+  if (data.errors && data.errors.length) throw new Error('GraphQL: ' + data.errors.map(e => e.message).join('; '));
+  const repo = (data.data && data.data.repository) || {};
+  return paths.map((p, i) => {
+    const node = repo[`f${i}`];
+    if (!node || node.text == null) return null;
+    try { return JSON.parse(node.text); } catch (_) { return null; }
+  });
+}
+
 /* ── PER-FILE RECORD HELPERS ───────────────────────────────────────────
  * Read every record from a per-file folder (data/reimbursements/*.json,
  * data/board-meetings/*.json). If the folder is empty or missing, the
@@ -1547,8 +1596,7 @@ async function ghListDir(dirPath, env) {
 async function readAllRecords(dirPath, legacyPath, env) {
   const files = await ghListDir(dirPath, env);
   if (files.length) {
-    const records = await Promise.all(files.map(async f => (await ghReadJSON(f.path, env)).content));
-    return records.filter(Boolean);
+    return await ghBatchReadJSON(files.map(f => f.path), env);
   }
   // Nothing (yet) in per-file storage — read the legacy aggregate.
   const { content } = await ghReadJSON(legacyPath, env);
