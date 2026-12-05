@@ -61,6 +61,29 @@ const REIMB = (() => {
   const money = n => '$' + num(n).toFixed(2);
   const fmtDay = d => { if (!d) return ''; try { return new Date(d + 'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}); } catch(_) { return String(d); } };
 
+  // ── "RECENTLY HANDLED" GUARD ────────────────────────────────────────
+  // GitHub's content API can briefly serve a stale copy of a record right
+  // after a write. Without a guard, the login pop-up would re-appear for a
+  // form the officer JUST submitted (stale status still reads "sent"),
+  // reload, show again — the lockout loop. We remember, per device, which
+  // record ids were acted on and for ~15 min refuse to re-show them.
+  const HANDLED_KEY = 'moark_rf_handled';
+  function _handledMap() { try { return JSON.parse(localStorage.getItem(HANDLED_KEY) || '{}'); } catch (_) { return {}; } }
+  function markHandled(id) {
+    if (!id) return;
+    try {
+      const m = _handledMap(); m[id] = Date.now();
+      // prune anything older than an hour so the map can't grow forever
+      const cutoff = Date.now() - 3600000;
+      Object.keys(m).forEach(k => { if (m[k] < cutoff) delete m[k]; });
+      localStorage.setItem(HANDLED_KEY, JSON.stringify(m));
+    } catch (_) {}
+  }
+  function recentlyHandled(id) {
+    const t = _handledMap()[id];
+    return !!t && (Date.now() - t) < 15 * 60 * 1000;
+  }
+
   function meetingDates(r) {
     const a = fmtDay(r.boardMeetingDate);
     return r.boardMeetingEndDate ? `${a} – ${fmtDay(r.boardMeetingEndDate)}` : a;
@@ -375,6 +398,13 @@ const REIMB = (() => {
       if (!data.certified) { err.textContent = 'Please check the certification box before submitting.'; return; }
       if (!data.name)      { err.textContent = 'Please enter your name.'; return; }
       if (!data.signature) { err.textContent = 'Please type your signature.'; return; }
+      // Don't let a blank $0.00 form through — it's almost always a mistake
+      // (miles not entered). If they genuinely have nothing to claim, the gate
+      // screen's "Yes, but no reimbursement" is the right path.
+      if (!(num(data.totals && data.totals.grand) > 0)) {
+        err.textContent = 'This form adds up to $0.00. Enter your mileage or expenses — or, if you have nothing to claim, go back and choose “Yes, but no reimbursement”.';
+        return;
+      }
       err.textContent = '';
       const btn = $('rf_submit'); btn.disabled = true; btn.textContent = 'Submitting…';
       try {
@@ -387,6 +417,7 @@ const REIMB = (() => {
           pdfData = await pdfDataUrl(preview);
         } catch (_) { /* keep going even if PDF fails */ }
         await API.submitReimbursement(record.id, data, pdfData);
+        markHandled(record.id);
         onSubmitted && onSubmitted();
       } catch (e) {
         err.textContent = 'Could not submit: ' + e.message;
@@ -436,6 +467,7 @@ const REIMB = (() => {
         const b = body.querySelector('#rf_yes_nodrive'); b.disabled = true; b.textContent = 'Saving…';
         try {
           await API.markReimbursementAttendedNoReimb(record.id, record.officerEmail);
+          markHandled(record.id);
           body.innerHTML = `<div class="rf-success">
             <div class="rf-check">✓</div>
             <h3>Thanks — you're marked present</h3>
@@ -450,6 +482,7 @@ const REIMB = (() => {
         const b = body.querySelector('#rf_no'); b.disabled = true; b.textContent = 'Saving…';
         try {
           await API.markReimbursementNotAttended(record.id, record.officerEmail);
+          markHandled(record.id);
           body.innerHTML = `<div class="rf-success">
             <div class="rf-check" style="background:#475569;">✓</div>
             <h3>Thanks — noted</h3>
@@ -476,33 +509,65 @@ const REIMB = (() => {
   }
 
   // ── PUBLIC: non-dismissible blocking modal (login pop-up) ────────────
+  // Officers MUST respond to each form before dismissing — but once they've
+  // responded, the pop-up advances to the next pending form and then closes
+  // itself in place. It never reloads the page (which, combined with stale
+  // reads, was the lockout loop), and it skips any form already handled on
+  // this device in the last 15 min.
   function showBlockingModal(session, records) {
     injectStyles();
     if (document.querySelector('.rf-overlay')) return;
-    const record = records[0];
-    const isDenied = record.status === 'treasurer-denied' || record.status === 'adult-rejected';
+
+    // Only forms that still genuinely need a response.
+    const queue = (records || []).filter(r => r && r.id && !recentlyHandled(r.id));
+    if (!queue.length) return;
 
     const overlay = document.createElement('div');
     overlay.className = 'rf-overlay';
     overlay.innerHTML = `<div class="rf-card">
-      <div class="rf-head ${isDenied ? '' : ''}">
+      <div class="rf-head">
         <div class="rf-eyebrow">Reimbursement form — immediate attention</div>
-        <h2>${isDenied ? 'Your reimbursement needs changes' : 'Board meeting reimbursement'}</h2>
-        <p>${isDenied ? 'It was returned to you — please resubmit.' : 'Board meeting: ' + esc(meetingDates(record))}</p>
+        <h2 class="rf-modal-title"></h2>
+        <p class="rf-modal-sub"></p>
       </div>
       <div class="rf-body"></div>
     </div>`;
     document.body.appendChild(overlay);
     document.body.style.overflow = 'hidden';
 
-    const body = overlay.querySelector('.rf-body');
-    const finish = () => {
-      // more actionable forms? reload to pick up the next one; else drop overlay.
-      if (records.length > 1) { location.reload(); return; }
-      overlay.remove(); document.body.style.overflow = '';
-      location.reload();
-    };
-    renderFlow(body, record, { blocking: true, onDone: finish });
+    const body  = overlay.querySelector('.rf-body');
+    const hdT   = overlay.querySelector('.rf-modal-title');
+    const hdS   = overlay.querySelector('.rf-modal-sub');
+
+    function closeOverlay() {
+      overlay.remove();
+      document.body.style.overflow = '';
+    }
+
+    function showNext() {
+      // Drop any now-handled ids (covers the just-finished one) and show the
+      // next real one, else close. No page reload — the DOM is updated in place.
+      while (queue.length && recentlyHandled(queue[0].id)) queue.shift();
+      const rec = queue[0];
+      if (!rec) { closeOverlay(); return; }
+      const isDenied = rec.status === 'treasurer-denied' || rec.status === 'adult-rejected';
+      hdT.textContent = isDenied ? 'Your reimbursement needs changes' : 'Board meeting reimbursement';
+      hdS.textContent = isDenied ? 'It was returned to you — please resubmit.' : 'Board meeting: ' + meetingDates(rec);
+      try {
+        renderFlow(body, rec, { blocking: true, onDone: showNext });
+      } catch (e) {
+        // A render/load failure must NOT trap the officer behind a blank wall.
+        body.innerHTML = `<div class="rf-gate">
+          <p>Something went wrong opening this reimbursement form.</p>
+          <div class="rf-gate-row"><button class="rf-btn rf-btn-ghost" id="rf_bail">Close</button></div>
+          <p style="margin-top:12px;font-size:12.5px;color:#667085;">You can reopen it later from your email link, or ask the webmaster to re-send it.</p>
+        </div>`;
+        const bail = body.querySelector('#rf_bail');
+        if (bail) bail.addEventListener('click', closeOverlay);
+      }
+    }
+
+    showNext();
   }
 
   // ── PUBLIC: mount in a page container (reimbursement.html) ───────────

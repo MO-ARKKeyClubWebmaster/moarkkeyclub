@@ -13,6 +13,13 @@ const API = (() => {
       method,
       headers: { 'Content-Type': 'application/json' },
     };
+    // Attach the signed session token when we have one, so token-gated
+    // endpoints (reimbursements, vault) recognise the caller. Harmless on
+    // endpoints that don't check it.
+    try {
+      const tok = (typeof AUTH !== 'undefined' && AUTH.getToken) ? AUTH.getToken() : '';
+      if (tok) opts.headers['Authorization'] = 'Bearer ' + tok;
+    } catch (_) {}
     if (body) opts.body = JSON.stringify(body);
     const res = await fetch(`${BASE}${path}`, opts);
     if (!res.ok) {
@@ -90,16 +97,27 @@ const API = (() => {
   async function getReimbursement(id)        { return req('GET',    `/reimbursements/${id}`); }
   // Create (send) reimbursement records for a board meeting's recipients.
   async function sendReimbursements(data)    { return req('POST',   '/reimbursements', data); }
-  async function updateReimbursement(id, data){ return req('PATCH', `/reimbursements/${id}`, data); }
+  async function updateReimbursement(id, data){
+    const res = await req('PATCH', `/reimbursements/${id}`, data);
+    // Defense-in-depth: never let an {error} body read as success, even on a 200.
+    if (res && res.error) throw new Error(res.error);
+    return res;
+  }
 
   async function getReimbursementsForMeeting(bmId) {
     const all = await getReimbursements();
     return all.filter(r => r.boardMeetingId === bmId);
   }
+  // The signed-in officer's OWN records only. Scoped server-side by the session
+  // token, so it no longer downloads every officer's data to filter locally.
+  async function getMyReimbursements() {
+    return req('POST', '/reimbursements/mine', {});
+  }
+  // Kept for existing call sites — now backed by the token-scoped endpoint.
+  // The email argument is ignored (identity comes from the token); callers
+  // always pass the signed-in officer's own address.
   async function getReimbursementsForOfficer(email) {
-    const all = await getReimbursements().catch(() => []);
-    const key = (email || '').toLowerCase();
-    return all.filter(r => (r.officerEmail || '').toLowerCase() === key);
+    return getMyReimbursements().catch(() => []);
   }
 
   // Officer submits the filled form. Optional pdfData (data:application/pdf;base64,…)
@@ -197,7 +215,7 @@ const API = (() => {
     getCommitteeReports, getCommitteeReportById, createCommitteeReport, getCommitteeReportsByUser,
     getBoardMeetings, getBoardMeeting, createBoardMeeting, updateBoardMeeting, deleteBoardMeeting,
     getReimbursements, getReimbursement, sendReimbursements, updateReimbursement,
-    getReimbursementsForMeeting, getReimbursementsForOfficer,
+    getReimbursementsForMeeting, getReimbursementsForOfficer, getMyReimbursements,
     submitReimbursement, markReimbursementNotAttended, markReimbursementAttendedNoReimb,
     treasurerDecision, adultDecision, resendReimbursement,
     distance,
