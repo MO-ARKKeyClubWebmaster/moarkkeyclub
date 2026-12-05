@@ -204,14 +204,14 @@
     .then(function(r) { return r.json(); })
     .then(function(data) {
       showTyping(false);
-      var text = data.reply || "Shoot, I hit a snag! Try the [Contact page](https://www.moarkkeyclub.com/contact.html) for direct help.";
+      var text = data.reply || "Shoot, I hit a snag! Try the [Contact page](https://www.moarkkeyclub.org/contact.html) for direct help.";
       history.push({ role: 'user',  parts: [{ text: q }] });
       history.push({ role: 'model', parts: [{ text: text }] });
       addMsg(text, 'marty', true);
     })
     .catch(function() {
       showTyping(false);
-      addMsg("Yikes, something went wrong. Try the [Contact page](https://www.moarkkeyclub.com/contact.html) for direct help!", 'marty', true);
+      addMsg("Yikes, something went wrong. Try the [Contact page](https://www.moarkkeyclub.org/contact.html) for direct help!", 'marty', true);
     });
   };
 
@@ -225,7 +225,7 @@
         .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
         .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
         .replace(/\[([^\]]+)\]\(([^)]+)\)/g, function(_, t, u) {
-          var href = u.startsWith('http') ? u : 'https://www.moarkkeyclub.com/' + u.replace(/^\//, '');
+          var href = u.startsWith('http') ? u : 'https://www.moarkkeyclub.org/' + u.replace(/^\//, '');
           return '<a href="' + href + '" target="_blank" rel="noopener">' + t + '</a>';
         })
         .replace(/\n/g, '<br>');

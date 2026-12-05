@@ -12,7 +12,7 @@
  *     the server). NO-OP that returns {miles:null} until GOOGLE_MAPS_API_KEY set.
  *
  * ── EMAIL SETUP (one time, ~10 min) ──────────────────────────────────────
- *   1. Create a free account at resend.com and add the domain moarkkeyclub.com;
+ *   1. Create a free account at resend.com and add the domain moarkkeyclub.org;
  *      add the DNS records it shows you (in Cloudflare DNS) and wait for "Verified".
  *   2. In Resend, create an API key (copy it).
  *   3. Cloudflare dashboard → this Worker → Settings → Variables and Secrets →
@@ -65,7 +65,7 @@ const VAULT_SECRETS_PATH  = 'dcc/data/vault-secrets.json';
 // Only these roles may log into the Vault or hit any /vault/* endpoint.
 const VAULT_ROLES = ['webmaster', 'governor', 'district-admin'];
 // Where birthday alerts are emailed (the webmaster).
-const WEBMASTER_ALERT_EMAIL = 'webmaster@moarkkeyclub.com';
+const WEBMASTER_ALERT_EMAIL = 'webmaster@moarkkeyclub.org';
 const MONTHS_ABBR = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
 // Fallback login table — used ONLY until the webmaster first saves the Vault
@@ -81,7 +81,7 @@ const DEFAULT_ACCOUNTS = [
     "name": "Savannah Scruggs",
     "position": "Division 1 LTG",
     "email": "moarkkcltg1@gmail.com",
-    "alias": "ltg.01@moarkkeyclub.com",
+    "alias": "ltg.01@moarkkeyclub.org",
     "password": "moarkkc123",
     "platform": "Gmail/Google",
     "birthday": "06/10",
@@ -99,7 +99,7 @@ const DEFAULT_ACCOUNTS = [
     "name": "Pritam Avuthu",
     "position": "Division 2 LTG",
     "email": "moarkkcltg002@gmail.com",
-    "alias": "ltg.02@moarkkeyclub.com",
+    "alias": "ltg.02@moarkkeyclub.org",
     "password": "Keyclub123",
     "platform": "Gmail/Google",
     "birthday": "7/17",
@@ -117,7 +117,7 @@ const DEFAULT_ACCOUNTS = [
     "name": "Mary Ann Gingerich",
     "position": "Division 3 LTG",
     "email": "moarkkeyclubltg3@gmail.com",
-    "alias": "ltg.03@moarkkeyclub.com",
+    "alias": "ltg.03@moarkkeyclub.org",
     "password": "KeyClub003",
     "platform": "Gmail/Google",
     "birthday": "05/19",
@@ -135,7 +135,7 @@ const DEFAULT_ACCOUNTS = [
     "name": "Bethany Liao",
     "position": "Division 4 LTG",
     "email": "moarkeyclubltg04@gmail.com",
-    "alias": "ltg.04@moarkkeyclub.com",
+    "alias": "ltg.04@moarkkeyclub.org",
     "password": "KeyClub1234",
     "platform": "Gmail/Google",
     "birthday": "",
@@ -189,7 +189,7 @@ const DEFAULT_ACCOUNTS = [
     "name": "",
     "position": "Division 7 LTG",
     "email": "moarkkcltg007@gmail.com",
-    "alias": "ltg.07@moarkkeyclub.com",
+    "alias": "ltg.07@moarkkeyclub.org",
     "password": "bandii2010",
     "platform": "Gmail/Google",
     "birthday": "",
@@ -207,7 +207,7 @@ const DEFAULT_ACCOUNTS = [
     "name": "Andy Santizo",
     "position": "Division 8 LTG",
     "email": "moarkkcltg08@gmail.com",
-    "alias": "ltg.08@moarkkeyclub.com",
+    "alias": "ltg.08@moarkkeyclub.org",
     "password": "00F_advc11",
     "platform": "Gmail/Google",
     "birthday": "07/18",
@@ -225,7 +225,7 @@ const DEFAULT_ACCOUNTS = [
     "name": "Amara Miles",
     "position": "Division 9 LTG",
     "email": "moarkkcltg9@gmail.com",
-    "alias": "ltg.09@moarkkeyclub.com",
+    "alias": "ltg.09@moarkkeyclub.org",
     "password": "KeyClub1234",
     "platform": "Gmail/Google",
     "birthday": "03/17",
@@ -261,7 +261,7 @@ const DEFAULT_ACCOUNTS = [
     "name": "Dakota",
     "position": "District Governor",
     "email": "moarkkeyclubgovernor@gmail.com",
-    "alias": "governor@moarkkeyclub.com",
+    "alias": "governor@moarkkeyclub.org",
     "password": "KeyClub1234",
     "platform": "Gmail/Google",
     "birthday": "05/09",
@@ -279,7 +279,7 @@ const DEFAULT_ACCOUNTS = [
     "name": "Abraham",
     "position": "District Treasurer",
     "email": "momoarkkctreasurer@gmail.com",
-    "alias": "treasurer@moarkkeyclub.com",
+    "alias": "treasurer@moarkkeyclub.org",
     "password": "KeyClub1234",
     "platform": "Gmail/Google",
     "birthday": "03/27",
@@ -297,7 +297,7 @@ const DEFAULT_ACCOUNTS = [
     "name": "Omar Vargas Garcia",
     "position": "District Secretary",
     "email": "moarkkcsecretary@gmail.com",
-    "alias": "secretary@moarkkeyclub.com",
+    "alias": "secretary@moarkkeyclub.org",
     "password": "Moarkkcsecretary36",
     "platform": "Gmail/Google",
     "birthday": "07/28",
@@ -315,7 +315,7 @@ const DEFAULT_ACCOUNTS = [
     "name": "Rahul",
     "position": "Webmaster",
     "email": "moarkkeyclubwebmaster@gmail.com",
-    "alias": "webmaster@moarkkeyclub.com",
+    "alias": "webmaster@moarkkeyclub.org",
     "password": "",
     "platform": "Gmail/Google",
     "birthday": "12/02",
@@ -333,7 +333,7 @@ const DEFAULT_ACCOUNTS = [
     "name": "Nandu",
     "position": "District Editor",
     "email": "moarkkceditor1@gmail.com",
-    "alias": "editor@moarkkeyclub.com",
+    "alias": "editor@moarkkeyclub.org",
     "password": "KeyClub19!",
     "platform": "Gmail/Google",
     "birthday": "01/09",
@@ -621,26 +621,26 @@ const DEFAULT_ACCOUNTS = [
 
 /* ── EMAIL CONFIG ─────────────────────────────────────────────────────────
  * FROM must be on the domain you verify in Resend. */
-const PORTAL_URL  = 'https://dcc.moarkkeyclub.com';
-const EMAIL_FROM  = 'MO-ARK Key Club Portal <portal@moarkkeyclub.com>';
-const EMAIL_REPLY = 'webmaster@moarkkeyclub.com';
+const PORTAL_URL  = 'https://dcc.moarkkeyclub.org';
+const EMAIL_FROM  = 'MO-ARK Key Club Portal <portal@moarkkeyclub.org>';
+const EMAIL_REPLY = 'webmaster@moarkkeyclub.org';
 
 // Reimbursement approval-chain recipients (exact addresses requested).
 const TREASURER_EMAIL       = 'momoarkkctreasurer@gmail.com';       // board treasurer (Abraham)
 const ADULT_TREASURER_EMAIL = 'james.sturch@southsideschools.org';  // adult treasurer (James Sturch)
 
 const OFFICER_EMAILS = {
-  governor:  'governor@moarkkeyclub.com',
-  secretary: 'secretary@moarkkeyclub.com',
-  treasurer: 'treasurer@moarkkeyclub.com',
-  webmaster: 'webmaster@moarkkeyclub.com',
-  editor:    'editor@moarkkeyclub.com',
+  governor:  'governor@moarkkeyclub.org',
+  secretary: 'secretary@moarkkeyclub.org',
+  treasurer: 'treasurer@moarkkeyclub.org',
+  webmaster: 'webmaster@moarkkeyclub.org',
+  editor:    'editor@moarkkeyclub.org',
 };
 const LTG_EMAILS = {
-  1: 'ltg.01@moarkkeyclub.com', 2: 'ltg.02@moarkkeyclub.com', 3: 'ltg.03@moarkkeyclub.com',
-  4: null /* vacant */,          5: 'ltg.05@moarkkeyclub.com', 6: 'ltg.06@moarkkeyclub.com',
-  7: null /* vacant */,          8: 'ltg.08@moarkkeyclub.com', 9: 'ltg.09@moarkkeyclub.com',
-  10: 'ltg.10@moarkkeyclub.com',
+  1: 'ltg.01@moarkkeyclub.org', 2: 'ltg.02@moarkkeyclub.org', 3: 'ltg.03@moarkkeyclub.org',
+  4: null /* vacant */,          5: 'ltg.05@moarkkeyclub.org', 6: 'ltg.06@moarkkeyclub.org',
+  7: null /* vacant */,          8: 'ltg.08@moarkkeyclub.org', 9: 'ltg.09@moarkkeyclub.org',
+  10: 'ltg.10@moarkkeyclub.org',
 };
 
 const CORS = {
@@ -952,7 +952,7 @@ function emailShell(heading, bodyHtml, cta) {
       <tr><td style="padding:8px 26px 26px;"><table role="presentation" cellpadding="0" cellspacing="0">${btn}</table></td></tr>
       <tr><td style="padding:16px 26px;background:#F6F7FB;border-top:1px solid #EEF0F5;font-size:12px;color:#98A2B3;">
         You're receiving this because you're an MO-ARK District officer. Manage submissions at
-        <a href="${PORTAL_URL}" style="color:#1E50A0;">dcc.moarkkeyclub.com</a>.
+        <a href="${PORTAL_URL}" style="color:#1E50A0;">dcc.moarkkeyclub.org</a>.
       </td></tr>
     </table>
   </td></tr></table></body></html>`;
