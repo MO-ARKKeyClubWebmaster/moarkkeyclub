@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>We've moved — MO-ARK Key Club</title>
+<meta http-equiv="refresh" content="3;url=https://www.moarkkeyclub.org">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0B1B33;--blue:#1E50A0;--gold:#C8962A;--gold-lt:#E8B84B;--text:#16233B;--muted:#667085;--border:#E5E8EF;--bg:#F6F7FB;--ff-display:'DM Serif Display',Georgia,serif;--ff-body:'DM Sans',system-ui,sans-serif;}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{min-height:100vh;display:grid;place-items:center;background:var(--bg);font-family:var(--ff-body);color:var(--text);padding:1.5rem;}
+.wrap{max-width:480px;width:100%;text-align:center;}
+.eyebrow{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:1.25rem;}
+h1{font-family:var(--ff-display);font-size:clamp(1.9rem,5vw,2.6rem);line-height:1.12;color:var(--navy);margin-bottom:1.5rem;}
+h1 em{font-style:italic;color:var(--gold);}
+.redir{display:inline-flex;align-items:center;gap:.6rem;font-size:.9rem;color:var(--muted);margin-bottom:1.75rem;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.spinner{display:inline-block;width:1.15em;height:1.15em;border:2px solid var(--gold);border-right-color:transparent;border-radius:50%;animation:spin .6s linear infinite;}
+p{font-size:.95rem;line-height:1.6;color:var(--muted);}
+a.site{color:var(--blue);font-weight:700;text-decoration:none;}
+a.site:hover{text-decoration:underline;}
+.manual{display:inline-block;margin-top:1.25rem;font-size:.82rem;color:var(--muted);}
+.manual a{color:var(--blue);text-decoration:none;font-weight:600;}
+</style>
+</head>
+<body>
+<main class="wrap">
+<div class="eyebrow">MO-ARK Key Club</div>
+<h1>We've moved to <em>moarkkeyclub.org</em></h1>
+<div class="redir"><span class="spinner"></span> Automatically redirecting&hellip;</div>
+<p>Our website has a new home. Please update your bookmarks to <a class="site" id="newlink" href="https://www.moarkkeyclub.org">moarkkeyclub.org</a>.</p>
+<span class="manual">Not redirected? <a id="manual" href="https://www.moarkkeyclub.org">Click here &rarr;</a></span>
+</main>
+<script>
+(function(){
+  var base="https://www.moarkkeyclub.org";
+  var dest=base+window.location.pathname+window.location.search+window.location.hash;
+  var n=document.getElementById('newlink'); if(n){n.href=base;}
+  var m=document.getElementById('manual'); if(m){m.href=dest;}
+  setTimeout(function(){window.location.replace(dest);},3000);
+})();
+</script>
+</body>
+</html>

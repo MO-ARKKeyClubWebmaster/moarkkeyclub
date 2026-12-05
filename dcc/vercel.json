@@ -4,5 +4,8 @@
     "deploymentEnabled": {
       "data": false
     }
-  }
+  },
+  "redirects": [
+    { "source": "/(.*)", "has": [{ "type": "host", "value": "dcc.moarkkeyclub.com" }], "destination": "https://dcc.moarkkeyclub.org/$1", "permanent": true }
+  ]
 }
