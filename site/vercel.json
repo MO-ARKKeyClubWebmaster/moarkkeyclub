@@ -5,8 +5,8 @@
       "data": false
     }
   },
-  "rewrites": [
-    { "source": "/(.*)", "has": [{ "type": "host", "value": "moarkkeyclub.com" }], "destination": "/moved.html" },
-    { "source": "/(.*)", "has": [{ "type": "host", "value": "www.moarkkeyclub.com" }], "destination": "/moved.html" }
+  "redirects": [
+    { "source": "/((?!moved).*)", "has": [{ "type": "host", "value": "moarkkeyclub.com" }], "destination": "/moved?p=$1", "permanent": false },
+    { "source": "/((?!moved).*)", "has": [{ "type": "host", "value": "www.moarkkeyclub.com" }], "destination": "/moved?p=$1", "permanent": false }
   ]
 }

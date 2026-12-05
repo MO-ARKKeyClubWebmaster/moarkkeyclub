@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>We've moved — MO-ARK Key Club</title>
-<meta http-equiv="refresh" content="3;url=https://www.moarkkeyclub.org">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
@@ -23,24 +22,40 @@ h1 em{font-style:italic;color:var(--gold);}
 p{font-size:.95rem;line-height:1.6;color:var(--muted);}
 a.site{color:var(--blue);font-weight:700;text-decoration:none;}
 a.site:hover{text-decoration:underline;}
+.btn{display:inline-block;margin-top:.5rem;background:linear-gradient(135deg,var(--gold),#d8a63a);color:var(--navy);font-weight:700;text-decoration:none;padding:.8rem 1.5rem;border-radius:10px;font-size:.95rem;}
 .manual{display:inline-block;margin-top:1.25rem;font-size:.82rem;color:var(--muted);}
 .manual a{color:var(--blue);text-decoration:none;font-weight:600;}
+#retired{display:none;}
+body.retired #active{display:none;}
+body.retired #retired{display:block;}
 </style>
 </head>
 <body>
 <main class="wrap">
-<div class="eyebrow">MO-ARK Key Club</div>
-<h1>We've moved to <em>moarkkeyclub.org</em></h1>
-<div class="redir"><span class="spinner"></span> Automatically redirecting&hellip;</div>
-<p>Our website has a new home. Please update your bookmarks to <a class="site" id="newlink" href="https://www.moarkkeyclub.org">moarkkeyclub.org</a>.</p>
-<span class="manual">Not redirected? <a id="manual" href="https://www.moarkkeyclub.org">Click here &rarr;</a></span>
+  <div class="eyebrow">MO-ARK Key Club</div>
+  <div id="active">
+    <h1>We've moved to <em>moarkkeyclub.org</em></h1>
+    <div class="redir"><span class="spinner"></span> Automatically redirecting&hellip;</div>
+    <p>Our website has a new home. Please update your bookmarks to <a class="site" id="newlink" href="https://www.moarkkeyclub.org">moarkkeyclub.org</a>.</p>
+    <span class="manual">Not redirected? <a id="manual" href="https://www.moarkkeyclub.org">Click here &rarr;</a></span>
+  </div>
+  <div id="retired">
+    <h1>This address has <em>retired</em></h1>
+    <p>moarkkeyclub.com is no longer active. MO-ARK Key Club has permanently moved.</p>
+    <p style="margin-top:1.5rem;"><a class="btn" href="https://www.moarkkeyclub.org">Go to moarkkeyclub.org &rarr;</a></p>
+  </div>
 </main>
 <script>
 (function(){
   var base="https://www.moarkkeyclub.org";
-  var dest=base+window.location.pathname+window.location.search+window.location.hash;
-  var n=document.getElementById('newlink'); if(n){n.href=base;}
+  var sunset=new Date("2027-01-06T06:00:00Z");
+  var params=new URLSearchParams(window.location.search);
+  var p=params.get('p')||'';
+  if(!p||p.charAt(0)==='$') p='';
+  if(p&&p.charAt(0)!=='/') p='/'+p;
+  var dest=base+p;
   var m=document.getElementById('manual'); if(m){m.href=dest;}
+  if(Date.now()>=sunset.getTime()){document.body.classList.add('retired');return;}
   setTimeout(function(){window.location.replace(dest);},3000);
 })();
 </script>
