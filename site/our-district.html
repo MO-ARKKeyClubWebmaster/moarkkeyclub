@@ -650,12 +650,12 @@
           <div class="board-avatar">7</div>
           <div class="board-name">[OPEN APPLICATIONS]</div>
           <div class="board-role">Division 7 — Lt. Governor</div>
-          <div class="board-email">Apply by August 21, 2026 · ltg.07@moarkkeyclub.org</div>
+          <div class="board-email">Applications open · ltg.07@moarkkeyclub.org</div>
         </div>
         <div class="board-card-back">
           <div class="board-card-back-overlay">
             <div class="board-card-back-name">[OPEN APPLICATIONS]</div>
-            <div class="board-card-back-role">Division 7 — Lt. Governor · Apply by Aug 21, 2026</div>
+            <div class="board-card-back-role">Division 7 — Lt. Governor · Applications open</div>
           </div>
         </div>
       </div>
@@ -1057,7 +1057,7 @@ const SCHOOLS = [
 SCHOOLS.sort((a,b)=>a.div-b.div||a.name.localeCompare(b.name));
 
 const map = L.map('districtMap',{center:[37.4,-92.3],zoom:6,zoomControl:true});
-L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png',{attribution:'&copy; <a href="https://carto.com/">CARTO</a>',maxZoom:18}).addTo(map);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{attribution:'Tiles &copy; Esri',maxNativeZoom:16,maxZoom:18}).addTo(map);
 
 fetch('https://raw.githubusercontent.com/plotly/datasets/master/geojson-counties-fips.json')
   .then(r=>r.json())
@@ -1077,9 +1077,9 @@ fetch('https://raw.githubusercontent.com/plotly/datasets/master/geojson-counties
         layer.on('mouseout',function(){this.setStyle({fillOpacity:0.55});});
       }
     }).addTo(map);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png',{maxZoom:18,pane:'shadowPane'}).addTo(map);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:18,pane:'shadowPane'}).addTo(map);
   })
-  .catch(()=>{L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:18}).addTo(map);});
+  .catch(()=>{L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:18,pane:'shadowPane'}).addTo(map);});
 
 function makeIcon(div){
   const c=DIV_COLORS[div]||'#888';

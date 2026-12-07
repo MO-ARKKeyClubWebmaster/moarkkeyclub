@@ -457,7 +457,7 @@ const LTG_DATA = {
   4:  { name:'Bethany Liao',          img:'Board Photos/ltg4.jpeg',  email:'ltg.04@moarkkeyclub.org', slogan:'Service Above Self' },
   5:  { name:'Makenlei Shafferkoetter', img:'Board Photos/ltg5.jpeg',  email:'ltg.05@moarkkeyclub.org', slogan:'Lead With Service, Serve With Heart' },
   6:  { name:'Ava Long',               img:'Board Photos/ltg6.jpeg',  email:'ltg.06@moarkkeyclub.org', slogan:'Turning Vision Into Action' },
-  7:  { name:'[OPEN APPLICATIONS]',    img:'',                        email:'ltg.07@moarkkeyclub.org', slogan:'Applications welcome until August 21, 2026!' },
+  7:  { name:'[OPEN APPLICATIONS]',    img:'',                        email:'ltg.07@moarkkeyclub.org', slogan:'Applications open — email to apply!' },
   8:  { name:'Andy Santizo',           img:'Board Photos/ltg8.jpeg',  email:'ltg.08@moarkkeyclub.org', slogan:'Vini Vidi Vici' },
   9:  { name:'Amara Miles',            img:'Board Photos/ltg9.jpeg',  email:'ltg.09@moarkkeyclub.org', slogan:'Everyone Can Be Great Because Everyone Can Serve' },
   10: { name:'Tanvi Narendhula',       img:'Board Photos/ltg10.jpeg', email:'ltg.10@moarkkeyclub.org', slogan:'Service Is The Key' }
@@ -753,8 +753,8 @@ const view = DIV_VIEWS[divNum] || {center:[37.4,-92.3], zoom:6};
 const map = L.map('divMap', {center: view.center, zoom: view.zoom, zoomControl: true});
 
 // Same base tile as our-district.html (no-labels first, labels pane on top)
-L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png', {
-  attribution: '&copy; <a href="https://carto.com/">CARTO</a>', maxZoom: 18
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+  attribution: 'Tiles &copy; Esri', maxNativeZoom: 16, maxZoom: 18
 }).addTo(map);
 
 fetch('https://raw.githubusercontent.com/plotly/datasets/master/geojson-counties-fips.json')
@@ -847,13 +847,13 @@ fetch('https://raw.githubusercontent.com/plotly/datasets/master/geojson-counties
     }
 
     // City/road labels on top (same pane trick as our-district.html)
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png', {
-      maxZoom: 18, pane: 'shadowPane'
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+      maxNativeZoom: 16, maxZoom: 18, pane: 'shadowPane'
     }).addTo(map);
   })
   .catch(() => {
-    // Fallback: full label tile
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {maxZoom: 18}).addTo(map);
+    // Fallback: label reference tile
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {maxNativeZoom: 16, maxZoom: 18, pane: 'shadowPane'}).addTo(map);
   });
 
 // ── School markers ──
