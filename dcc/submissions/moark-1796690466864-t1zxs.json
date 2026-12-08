@@ -1,0 +1,25 @@
+{
+  "id": "moark-1796690466864-t1zxs",
+  "division": 4,
+  "ltgEmail": "moarkeyclubltg04@gmail.com",
+  "ltgName": "Bethany Liao",
+  "year": "2026-2027",
+  "month": "December",
+  "type": "newsletter",
+  "fileName": "Newsletter 3.pdf",
+  "fileSize": 657368,
+  "pdfUrl": "/pdf/moark-1796690466864-t1zxs",
+  "status": "pending-editor",
+  "submittedAt": "2026-12-08T00:41:06.864Z",
+  "updatedAt": "2026-12-08T00:41:06.864Z",
+  "deleted": false,
+  "thread": [
+    {
+      "from": "ltg",
+      "fromName": "Bethany Liao",
+      "to": "editor",
+      "message": "hi nandu",
+      "timestamp": "2026-12-08T00:41:06.864Z"
+    }
+  ]
+}
