@@ -9,9 +9,17 @@
   "fileName": "Ava Long-DecemberNewsletter.pdf",
   "fileSize": 5465752,
   "pdfUrl": "/pdf/moark-1796871767558-m2lkc",
-  "status": "pending-webmaster",
+  "status": "denied",
   "submittedAt": "2026-12-10T03:02:47.558Z",
-  "updatedAt": "2026-12-10T21:32:04.864Z",
+  "updatedAt": "2026-12-10T21:51:23.906Z",
   "deleted": false,
-  "thread": []
+  "thread": [
+    {
+      "from": "webmaster",
+      "fromName": "Rahul Awasthi",
+      "to": "editor",
+      "message": "The link on the instagram post (pg.3) is linked only to \"https://www.instagram.com/p/Dg\" whereas the actual link is \"https://www.instagram.com/p/Dg pxYGVphNT/\". Please ask her to relink everything together.",
+      "timestamp": "2026-12-10T21:51:23.906Z"
+    }
+  ]
 }
