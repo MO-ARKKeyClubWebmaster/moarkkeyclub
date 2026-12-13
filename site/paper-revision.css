@@ -1,0 +1,182 @@
+/* MO-ARK paper edition. Loaded after each page's original styles so the
+   content and interactive structure stay in place. */
+@font-face{font-family:Eksell Display;src:url('paper-assets/eksell-display-large.otf') format('opentype');font-display:swap}
+@font-face{font-family:Goudy Old Style;src:url('paper-assets/goudy-old-style.ttf') format('truetype');font-display:swap}
+:root{--navy:#14263b;--blue:#244867;--gold:#b88423;--gold-lt:#d8ad58;--cream:#eeeae2;--white:#faf8f2;--text:#26303a;--muted:#555b5d;--border:#bdb5a7;--radius:0px;--radius-sm:0px;--ff-display:'Eksell Display',Georgia,serif;--ff-body:'Goudy Old Style',Georgia,serif;--shadow-card:none;--shadow-hover:none}
+html{scroll-padding-top:82px}
+body{background:#eeeae2 url('paper-assets/paper-crumpled.jpg') center top/1450px auto repeat;color:var(--text);font:20px/1.48 var(--ff-body);-webkit-font-smoothing:antialiased}
+body::selection{background:var(--gold);color:var(--navy)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+h1,h2,h3,.page-title,.section-title,.hero-title,.nav-logo-name,.profile-name,.dlc-title,.notfound-number,.notfound-title{font-family:var(--ff-display)!important;font-weight:500!important;letter-spacing:-.045em!important}
+p,li,blockquote,.section-desc,.page-desc,.hero-desc{font-family:var(--ff-body);line-height:1.48}
+button,input,textarea,select,.nav-link,.nav-mobile,.section-label,.page-eyebrow,.hero-eyebrow,.btn,.breadcrumb,.footer-col h4,.footer-partners-label,.resource-btn,.form-label{font-family:Arial,Helvetica,sans-serif}
+/* Printed masthead */
+.nav,.nav.scrolled{background:#f7f4ed url('paper-assets/paper-cotton.jpg') center/1050px auto repeat!important;border-bottom:1px solid #bdb6ab;box-shadow:0 5px 12px #25211c18;backdrop-filter:none;-webkit-backdrop-filter:none}
+.nav-inner{max-width:1380px;height:76px;padding-inline:clamp(20px,4vw,56px)}
+.nav-logo-mark{background:var(--navy);color:#f9e6bd;border-radius:0;transform:rotate(-7deg);font-size:1.4rem}
+.nav-logo-name{color:var(--navy);font-size:1.7rem;line-height:.9}.nav-logo-sub{color:var(--gold);font-size:.6rem;letter-spacing:.15em;margin-top:5px}
+.nav-link{color:var(--navy);font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;font-weight:700;border-radius:0;background:transparent!important}
+.nav-link:hover,.nav-link.active{color:var(--gold);box-shadow:inset 0 -2px var(--gold)}
+.nav-cta,.nav-link.nav-cta.active{background:var(--navy)!important;color:#fff!important;padding:.78rem 1rem;box-shadow:none}
+.nav-cta:hover,.nav-link.nav-cta.active:hover{background:var(--blue)!important;color:#fff!important;transform:none!important}
+.nav-dropdown{background:#faf8f2 url('paper-assets/paper-cotton.jpg') center/cover;border:1px solid var(--border);border-radius:0;box-shadow:7px 9px 0 #15263b20}
+.nav-dropdown a{font-family:Arial,Helvetica,sans-serif;font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;border-radius:0}
+.nav-mobile{background:#f7f4ed url('paper-assets/paper-cotton.jpg') center/cover!important;top:76px!important;border-top:1px solid var(--border)}
+.nav-mobile a{color:var(--navy);font-family:Arial,Helvetica,sans-serif;text-transform:uppercase;letter-spacing:.07em;border-radius:0}.nav-mobile-section{color:var(--gold)}
+.nav-toggle span{background:var(--navy)}
+/* Paper mastheads on inner pages */
+.page-header{padding-top:76px;background:#eeeae2 url('paper-assets/paper-crumpled.jpg') center/1450px auto!important;color:var(--navy);overflow:visible}
+.page-header::after,.hero::after,.dlc-hero::after,.exec-hero::after,.adult-hero::after,.div-hero::after{content:none!important}
+.page-header-bg,.page-header-grid,.hero-bg,.hero-grid,.dlc-hero-bg,.exec-hero-bg,.adult-hero-bg,.div-hero-bg,.div-hero-grid,.exec-hero-grid,.adult-hero-grid{display:none!important}
+.page-header-inner{max-width:1380px;padding:clamp(80px,9vw,145px) clamp(24px,5vw,68px) clamp(86px,9vw,140px)}
+.page-eyebrow,.hero-eyebrow,.section-label,.profile-eyebrow,.ltg-profile-eyebrow,.notfound-eyebrow{display:inline-block!important;background:none!important;border:0!important;border-top:1px solid var(--gold)!important;border-radius:0!important;color:var(--gold)!important;font-size:.7rem!important;line-height:1.3!important;letter-spacing:.14em!important;padding:.65rem 0 0!important;text-transform:uppercase!important}
+.page-title{font-size:clamp(4.6rem,9vw,9.8rem)!important;line-height:.84!important;color:var(--navy)!important;max-width:12ch;margin-bottom:1.7rem}
+.page-title em,.section-title em{color:var(--gold)!important;font-style:normal}
+.page-title::after,.hero-title::after,.notfound-title::after{content:'';display:block;width:min(35vw,410px);height:17px;margin-top:.16em;background:url('paper-assets/brush-underline.svg') left center/100% 100% no-repeat;filter:sepia(1) saturate(3) hue-rotate(340deg)}
+.page-desc{font-size:clamp(1.28rem,2vw,1.7rem)!important;color:#3e4850!important;max-width:41rem;line-height:1.38!important}
+.breadcrumb{background:#f7f4ed url('paper-assets/paper-cotton.jpg') center/1050px auto;border-bottom:1px solid var(--border)}
+.breadcrumb-inner{max-width:1380px;padding-inline:clamp(24px,5vw,68px);font-size:.72rem;text-transform:uppercase;letter-spacing:.07em}
+/* Editorial spacing and sheets */
+.section{max-width:1380px;padding:clamp(80px,8vw,130px) clamp(24px,5vw,68px)}
+.section-header{margin-bottom:3rem}.section-title{font-size:clamp(3.2rem,5.4vw,6.7rem)!important;line-height:.94!important;color:var(--navy)}
+.section-desc{font-size:clamp(1.25rem,1.8vw,1.6rem)!important;max-width:48rem;color:#4c5256}
+.section-label{margin-bottom:1.25rem}
+.section-divider,hr{border:0;border-top:1px solid var(--border);height:0;background:none!important}
+.btn,.resource-btn,.form-submit,.newsletter-btn{border-radius:0!important;box-shadow:none!important;transform:none!important;font-size:.75rem!important;font-weight:700!important;letter-spacing:.075em;text-transform:uppercase;min-height:48px}
+.btn-primary,.form-submit{background:var(--navy)!important;color:#fff!important;border-color:var(--navy)!important}
+.btn-primary:hover,.form-submit:hover{background:var(--blue)!important}
+.btn-outline{border:1px solid var(--navy)!important;color:var(--navy)!important;background:transparent!important}
+.btn-outline:hover{background:#e2d8c5!important}
+/* Common printed cards. Existing grids and their order remain intact. */
+:where(.quicklink-card,.snapshot-card,.value-card,.resource-card,.org-card,.newsletter-card,.arc-card,.poster-card,.video-card,.yir-card,.intro-card,.about-card,.kfam-card,.board-card,.ltg-card,.bylaws-card,.form-link,.dues-card,.dlc-card,.packet-card,.cal-event-card,.timeline-card,.role-card,.contact-detail,.contact-form-wrap,.schools-grid>*,.gallery-grid>*,.news-item,.news-featured,.countdown-tile){border-radius:0!important;box-shadow:none!important;transform:none!important;backdrop-filter:none!important}
+:where(.quicklink-card,.snapshot-card,.resource-card,.org-card,.newsletter-card,.arc-card,.poster-card,.video-card,.yir-card,.intro-card,.about-card,.kfam-card,.bylaws-card,.dues-card,.dlc-card,.packet-card,.cal-event-card,.timeline-card,.role-card,.contact-detail,.contact-form-wrap,.news-item,.countdown-tile){background:#faf8f2 url('paper-assets/paper-cotton.jpg') center/1050px auto!important;border:1px solid #bdb5a7!important;box-shadow:5px 7px 0 #16263913!important}
+:where(.quicklink-card,.snapshot-card,.resource-card,.org-card,.newsletter-card,.arc-card,.poster-card,.video-card,.yir-card,.intro-card,.about-card,.kfam-card,.bylaws-card,.dues-card,.dlc-card,.packet-card,.cal-event-card,.timeline-card,.role-card,.news-item):hover{box-shadow:5px 7px 0 #16263913!important;transform:none!important;border-color:var(--gold)!important}
+:where(.quicklink-card,.snapshot-card,.resource-card,.org-card,.newsletter-card,.arc-card,.poster-card,.video-card,.yir-card,.intro-card,.about-card,.kfam-card,.bylaws-card,.dues-card,.dlc-card,.packet-card,.cal-event-card,.timeline-card,.role-card,.news-item) h3{font-family:var(--ff-display)!important;font-size:clamp(1.75rem,2.3vw,2.5rem)!important;font-weight:500!important;line-height:1.05!important;letter-spacing:-.035em!important;color:var(--navy)}
+:where(.quicklink-card,.snapshot-card,.resource-card,.org-card,.newsletter-card,.arc-card,.poster-card,.video-card,.yir-card,.intro-card,.about-card,.kfam-card,.bylaws-card,.dues-card,.dlc-card,.packet-card,.cal-event-card,.timeline-card,.role-card,.news-item) p{font-size:1.13rem!important;line-height:1.42!important;color:#424a4d!important}
+/* Home: same content sequence, new paper stage with the existing event photo. */
+.hero{min-height:min(900px,100svh);padding-top:76px;background:#eeeae2 url('paper-assets/paper-crumpled.jpg') center/1450px auto!important;overflow:visible;color:var(--navy)}
+.hero::before{content:'';position:absolute;right:4%;top:20%;width:min(37vw,530px);height:64%;background:url('Images/Key_Slideshow9.PNG') center/cover;border:12px solid #f7f3e9;box-shadow:12px 14px 0 #17283c27;transform:rotate(2deg);z-index:0}
+.hero-inner{max-width:1380px;grid-template-columns:1.2fr .8fr;padding:clamp(65px,9vw,130px) clamp(24px,5vw,68px);min-height:730px}
+.hero-title{font-size:clamp(5rem,8.8vw,9.8rem)!important;line-height:.82!important;color:var(--navy)!important;max-width:9ch;margin-bottom:1.7rem}
+.hero-title em{color:var(--gold)!important;font-style:normal}
+.hero-title::after{width:min(30vw,360px)}
+.hero-desc{font-size:clamp(1.3rem,2vw,1.72rem)!important;color:#3c454d!important;line-height:1.38!important;max-width:31rem}
+.hero-stats{border-top:1px solid var(--navy);max-width:600px}
+.hero-stat-value{color:var(--navy)!important;font-family:var(--ff-display)!important;font-size:2.5rem}.hero-stat-label{color:#596066!important;font-size:.65rem!important}
+.hero-visual,.parallax-scene{display:none!important}
+.hero-accent-rule{background:var(--gold)!important;animation:none!important}
+.hero-title-line-inner,.hero-desc,.hero-actions,.hero-stats,.hero-eyebrow{animation:none!important;opacity:1!important;transform:none!important}
+.quicklinks,.snapshot-bg,.gallery,.news,.values,.resources-strip{background:#eeeae2 url('paper-assets/paper-crumpled.jpg') center/1450px auto!important}
+.quicklink-card{border:1px solid var(--border)!important;background:#faf8f2 url('paper-assets/paper-cotton.jpg') center/cover!important;padding:2rem!important;box-shadow:5px 7px 0 #16263913!important}
+.quicklink-card:hover{transform:none!important;box-shadow:5px 7px 0 #16263913!important}
+.quicklink-card h3{font-family:var(--ff-display);font-size:2.2rem}.quicklink-card p{font-size:1.1rem}
+.snapshot-card-num,.about-stat-num{font-family:var(--ff-display)!important;font-size:clamp(3.5rem,5vw,6rem)!important;color:var(--navy)!important}
+.value-card:nth-child(n){background:#faf8f2 url('paper-assets/paper-cotton.jpg') center/cover!important;color:var(--navy)!important;border:1px solid var(--border)!important}
+.value-card:nth-child(2){background:#c79b4a url('paper-assets/paper-gold.jpg') center/cover!important}
+.value-card:nth-child(n) .value-title,.value-card:nth-child(n) .value-desc{color:var(--navy)!important}
+.news-featured-bg,.news-featured-art{filter:saturate(.82)}
+.resources-strip{background:#172a3e url('paper-assets/paper-blue.jpg') center/cover!important;padding-block:clamp(80px,9vw,145px)!important}
+.resources-inner{background:none!important;gap:clamp(2rem,5vw,5rem)!important}
+.resources-content .section-title,.resources-content .section-desc{color:#f8f4e9!important}
+.resources-content .section-title em{color:#d8ad58!important}
+.resources-content .section-label{color:#d8ad58!important}
+.resource-link{border-radius:0!important;background:transparent!important;border:0!important;border-top:1px solid #f5eee569!important;padding:1.15rem 0!important;transform:none!important}
+.resource-link:last-child{border-bottom:1px solid #f5eee569!important}
+.resource-link:hover{border-color:#d8ad58!important;transform:none!important}
+.resource-link-icon{background:transparent!important;border:1px solid #d8ad58!important;border-radius:0!important;width:42px;height:42px}
+.resource-link-text strong{font-family:var(--ff-display);font-weight:500;font-size:1.45rem;color:#f8f4e9}
+.resource-link-text span{font-family:var(--ff-body);font-size:1rem;color:#e3ddd1}
+.resource-link-arrow{color:#d8ad58!important}
+.resources-cta-box{background:#f8f5ef url('paper-assets/paper-cotton.jpg') center/cover!important;border:1px solid #c5b8a0!important;border-radius:0!important;padding:clamp(2rem,4vw,4rem)!important;box-shadow:11px 13px 0 #090f1752!important;transform:rotate(1deg)}
+.resources-cta-box h3{font-size:clamp(2.5rem,3.5vw,4rem)!important;line-height:.96!important;color:var(--navy)!important}
+.resources-cta-box p{font-size:1.22rem!important;line-height:1.45!important;color:#39434a!important}
+.resources-cta-box p strong{color:#9b6916!important}
+/* Inner page chapters and distinctive sheets */
+.mission-grid,.values-list,.history-timeline,.forms-bg,.contact-section,.gallery-header,.timeline-wrap{background-color:transparent!important}
+.forms-inner,.resources-inner{background:#f8f5ef url('paper-assets/paper-cotton.jpg') center/cover!important}
+.profile-name,.ltg-profile-name{font-size:clamp(3.8rem,7vw,8rem)!important;line-height:.88!important}
+.exec-hero,.adult-hero,.div-hero,.dlc-hero{position:relative;background:#eeeae2 url('paper-assets/paper-crumpled.jpg') center/1450px auto!important;color:var(--navy)!important;overflow:visible}
+.exec-hero :is(h1,p,a),.adult-hero :is(h1,p,a),.div-hero :is(h1,p,a),.dlc-hero :is(h1,p,a){color:var(--navy)!important}
+.exec-hero-inner,.adult-hero-inner,.div-hero-inner,.dlc-hero-inner{position:relative;z-index:2}
+.profile-img-wrap,.ltg-profile-img-wrap{background:#faf8f2 url('paper-assets/paper-cotton.jpg') center/cover!important;border:12px solid #faf8f2!important;border-radius:0!important;box-shadow:9px 11px 0 #15263b1d!important;transform:rotate(-2deg)}
+.profile-img-wrap img,.ltg-profile-img-wrap img{border-radius:0!important}
+.exec-hero-gold-bar,.adult-hero-blue-bar,.div-hero-color-bar{background:var(--gold)!important;height:7px!important}
+.dlc-title{font-size:clamp(4.8rem,9vw,10rem)!important;line-height:.85!important;color:var(--navy)!important}
+.dlc-theme,.dlc-theme-text,.dlc-location{color:var(--navy)!important}
+.dlc-theme{background:#f8f5ee url('paper-assets/paper-cotton.jpg') center/cover!important;border:1px solid var(--border)!important;border-radius:0!important}
+.dlc-card h3,.dlc-detail-text strong{color:var(--navy)!important}
+.dlc-detail-text span{color:#4e575d!important}
+.dlc-detail{border-bottom-color:var(--border)!important}
+.dlc-title em{color:var(--gold)!important}
+.dlc-hero .dlc-actions .btn-primary{color:#fff!important}
+.dlc-badge,.dlc-date-badge,.news-tag{border-radius:0!important;background:var(--gold)!important;color:var(--navy)!important}
+.form-input,.form-textarea,input[type=text],input[type=email],select,textarea{border-radius:0!important;box-shadow:none!important}
+.form-input:focus,.form-textarea:focus{border-color:var(--gold)!important}
+.board-card-front,.board-card-back,.ltg-card{border-radius:0!important}
+.board-card-back{background:#182c42 url('paper-assets/paper-crumpled.jpg') center/cover!important;background-blend-mode:multiply}
+.board-card-back :is(h3,p,a){color:#f8f4e9!important}
+.notfound{background:#eeeae2 url('paper-assets/paper-crumpled.jpg') center/1450px auto!important;color:var(--navy)}
+.notfound-number,.notfound-title{color:var(--navy)!important}
+/* Dark closing sheet */
+footer{position:relative;background:#16283c url('paper-assets/paper-crumpled.jpg') center/1450px auto!important;background-blend-mode:multiply;color:#f7f2e8}
+footer::before{content:none!important}
+.footer-inner{max-width:1380px;padding:clamp(50px,6vw,90px) clamp(24px,5vw,68px)}
+footer .nav-logo-name{color:#f7f2e8}.footer-col h4,.footer-partners-label{color:var(--gold-lt);letter-spacing:.13em;text-transform:uppercase;font-size:.7rem}
+.footer-col a,.footer-brand p,.footer-copy{color:#e5ded0!important}.footer-col a{font-size:1.1rem}.footer-partner{background:#f8f5ee url('paper-assets/paper-cotton.jpg') center/cover!important;border-radius:0!important;box-shadow:none!important;transform:none!important}
+.footer-social{border-radius:0!important}
+.resources-strip .resources-inner{background:none!important;box-shadow:none!important;border:0!important}
+/* Continue the same printed system through section navigation and archives. */
+.page-header,.hero,.exec-hero,.adult-hero,.div-hero,.dlc-hero{border-bottom:1px solid #bdb5a7}
+.section-tabs{top:76px!important;background:#f8f5ef url('paper-assets/paper-cotton.jpg') center/cover!important;border-bottom:1px solid #bdb5a7!important;box-shadow:0 3px 9px #17283c12}
+.section-tabs-inner{max-width:1380px!important;padding-inline:clamp(24px,5vw,68px)!important;overflow-x:auto;scrollbar-width:thin}
+.section-tab{font-family:Arial,Helvetica,sans-serif!important;text-transform:uppercase;letter-spacing:.07em;font-size:.72rem!important;border-bottom-width:3px!important}
+.section-tab.active{color:var(--navy)!important;border-bottom-color:var(--gold)!important}
+.section-bg,.arc-section{background:#e7e1d6 url('paper-assets/paper-cotton.jpg') center/1200px auto!important}
+.resource-card,.forms-group,.dues-card,.legend-bar,.ext-sidebar,.detail-panel,.timeline-card,.arc-mrow,.board-intro{background:#f8f5ef url('paper-assets/paper-cotton.jpg') center/1050px auto!important;border:1px solid var(--border)!important;border-radius:0!important;box-shadow:5px 7px 0 #16263913!important}
+.resource-card{padding:clamp(1.5rem,3vw,2.5rem)!important;gap:1rem!important}
+.resource-icon{background:none!important;border:1px solid var(--gold)!important;border-radius:0!important;width:46px;height:46px}
+.resource-icon svg{stroke:var(--navy)!important}
+.resource-card h3,.forms-group h4,.dues-card h3,.org-name,.board-group-title,.arc-month-hd,.legend-bar h4,.detail-title{font-family:var(--ff-display)!important;font-weight:500!important;letter-spacing:-.035em!important;color:var(--navy)!important}
+.resource-card h3{font-size:clamp(2rem,2.6vw,2.7rem)!important;line-height:1!important}
+.resource-card p,.org-desc,.dues-card p{font-size:1.17rem!important;line-height:1.44!important;color:#424a4d!important}
+.resource-btn,.examples-btn,.org-link{border-radius:0!important;box-shadow:none!important;transform:none!important;font-family:Arial,Helvetica,sans-serif!important;text-transform:uppercase;letter-spacing:.06em;font-size:.7rem!important;font-weight:700!important;min-height:46px}
+.resource-btn:not(.resource-btn-outline),.examples-btn,.org-link-primary{background:var(--gold)!important;color:var(--navy)!important}
+.resource-btn-outline,.org-link-outline{border:1px solid var(--navy)!important;color:var(--navy)!important;background:transparent!important}
+.resource-btn-outline:hover,.org-link-outline:hover{background:var(--navy)!important;color:#fff!important}
+.forms-bg{background:#e7e1d6 url('paper-assets/paper-cotton.jpg') center/1200px auto!important;padding-block:clamp(80px,8vw,125px)!important}
+.forms-inner{background:none!important;max-width:1380px!important;padding-inline:clamp(0px,3vw,44px)}
+.forms-group{padding:2rem!important}
+.forms-group h4{font-size:1.8rem!important;border-bottom:1px solid var(--gold)!important}
+.form-link{font-size:1.08rem!important;font-family:var(--ff-body)!important;color:var(--navy)!important}
+.dues-step{font-size:1.1rem!important;line-height:1.4!important}
+.dues-step::before{border-radius:0!important}
+.org-logo,.org-tag,.arc-eyebrow,.arc-badge,.arc-chip,.arc-mhd,.legend-chip,.cal-filter-btn{border-radius:0!important}
+.org-card-top{border-bottom-color:var(--border)!important}
+.org-name{font-size:1.8rem!important}
+.org-tag{font-family:Arial,Helvetica,sans-serif!important;letter-spacing:.1em}
+.intro-banner{background:#172a3e url('paper-assets/paper-blue.jpg') center/cover!important;border-radius:0!important}
+.intro-banner-text h3{font-size:2.3rem!important}
+.intro-banner-text p{font-size:1.18rem!important;color:#f2ede3!important}
+.arc-section{border-block:1px solid var(--border)!important}
+.arc-wrap{max-width:1380px!important;padding:clamp(80px,8vw,120px) clamp(24px,5vw,68px)!important}
+.arc-eyebrow{background:none!important;border:0!important;border-top:1px solid var(--gold)!important;padding:.65rem 0 0!important}
+.arc-h2{font-size:clamp(3rem,5vw,6rem)!important;line-height:.92!important}
+.arc-desc{font-size:1.3rem!important}
+.arc-chip,.legend-chip,.cal-filter-btn{font-family:Arial,Helvetica,sans-serif!important;text-transform:uppercase;letter-spacing:.05em;font-size:.69rem!important}
+.arc-card{border-radius:0!important;box-shadow:none!important;transform:none!important}
+.arc-badge{background:var(--navy)!important;color:var(--gold-lt)!important}
+.arc-mhd{background:transparent!important}
+.arc-mhd .mname{font-size:1.5rem!important}
+.ext-sidebar-header{background:#172a3e url('paper-assets/paper-blue.jpg') center/cover!important}
+.ext-search{border-radius:0!important}
+.ext-cat-label{background:#f8f5ef!important}
+.detail-title{font-size:2rem!important}
+.board-photo-main,.board-photo-mascot{border-radius:0!important;box-shadow:5px 7px 0 #16263913!important}
+.cal-event-card,.newsletter-card,.org-card{overflow:hidden}
+/* Content must remain visible if the original scroll reveal observer is late. */
+.fade-in{opacity:1!important;transform:none!important;transition:none!important}
+/* Keep interactive controls usable on narrow screens. */
+@media(max-width:900px){.hero::before{right:3%;width:37vw;height:50%;top:25%;opacity:.8}.hero-inner{grid-template-columns:1fr;min-height:680px}.hero-content{max-width:70%}.hero-title{font-size:clamp(4.8rem,10vw,7rem)!important}.nav-mobile{top:76px!important}#staff-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:680px){body{font-size:18px}.nav-inner{height:68px}.nav-mobile{top:68px!important}.nav-logo-name{font-size:1.35rem}.hero{min-height:740px}.hero::before{display:none}.hero-inner{display:block;min-height:740px;padding-top:80px}.hero-content{max-width:100%}.hero-title{font-size:clamp(4.4rem,16vw,6.6rem)!important}.hero-desc{max-width:22rem}.hero-stats{margin-top:2rem;max-width:100%;grid-template-columns:repeat(2,1fr)}.hero-stat-value{font-size:1.9rem}.hero-stat-label{font-size:.55rem!important}.page-header{padding-top:68px}.page-header-inner{padding:84px 24px 105px}.page-title{font-size:clamp(4.5rem,15vw,7rem)!important}.section{padding:80px 24px}.section-title{font-size:clamp(3.3rem,11vw,5rem)!important}.profile-name,.ltg-profile-name{font-size:clamp(3.8rem,13vw,6rem)!important}.dlc-title{font-size:clamp(4.5rem,15vw,7rem)!important}.footer-inner{padding-inline:24px}}
+@media(prefers-reduced-motion:reduce){.fade-in,.hero-title-line-inner{transition:none!important;animation:none!important;opacity:1!important;transform:none!important}}
+@media(max-width:430px){#staff-grid{grid-template-columns:1fr!important}.section-tabs{top:68px!important}.resources-cta-box{transform:none}}

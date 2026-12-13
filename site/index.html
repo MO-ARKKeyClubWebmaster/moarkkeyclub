@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="marty-chat.js"></script>
+<script src="marty-chat.js?v=4"></script>
 <script src="site-search.js"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZFC2BE8DN1"></script>
 <script>
@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital,wght@0,400;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="base.css">
-<script src="components.js"></script>
+<script src="components.js?v=2"></script>
 <style>
   /* ============================================================
      DESIGN TOKENS
@@ -998,9 +998,6 @@
     cursor: pointer;
     transition: filter var(--transition);
   }
-  #keyWrap:hover svg {
-    filter: drop-shadow(0 8px 40px rgba(200,150,42,0.55)) drop-shadow(0 2px 8px rgba(200,150,42,0.35));
-  }
   .key-click-hint {
     position: absolute;
     bottom: -3.5rem;
@@ -1375,6 +1372,11 @@
   #lightboxPrev { left: 1.5rem; }
   #lightboxNext { right: 1.5rem; }
 </style>
+<link rel="stylesheet" href="paper-revision.css?v=4">
+<link rel="stylesheet" href="paper-v2.css?v=9">
+<link rel="stylesheet" href="paper-v3.css?v=5">
+<link rel="stylesheet" href="paper-v4.css?v=4">
+<link rel="stylesheet" href="woodcuts.css?v=1">
 </head>
 <body>
 
@@ -1498,137 +1500,13 @@
       </svg>
     </div>
 
-    <!-- Layer 3: key shadow (medium-slow) -->
-    <div class="parallax-layer" id="pl-shadow" style="transform:translateY(0px)">
-      <div class="key-wrap" style="filter:blur(28px);opacity:0.35;transform:translateY(-50%) translateX(8px)">
-        <svg viewBox="0 0 200 480" xmlns="http://www.w3.org/2000/svg" style="width:100%">
-          <g fill="#C8962A">
-            <!-- bow -->
-            <circle cx="100" cy="95" r="70" fill="#C8962A"/>
-            <circle cx="100" cy="95" r="42" fill="#0A1628"/>
-            <!-- shank -->
-            <rect x="86" y="155" width="28" height="260" rx="4"/>
-            <!-- teeth -->
-            <rect x="114" y="210" width="30" height="22" rx="3"/>
-            <rect x="114" y="268" width="24" height="18" rx="3"/>
-            <rect x="114" y="322" width="28" height="16" rx="3"/>
-          </g>
-        </svg>
-      </div>
-    </div>
-
-    <!-- Layer 4: key body (main, moves most) -->
-    <div class="parallax-layer" id="pl-key" style="transform:translateY(0px)">
-      <div class="key-wrap" id="keyWrap" style="cursor:pointer;" title="Click to unlock">
-        <svg viewBox="0 0 200 480" xmlns="http://www.w3.org/2000/svg" style="width:100%;filter:drop-shadow(0 8px 40px rgba(200,150,42,0.35)) drop-shadow(0 2px 8px rgba(200,150,42,0.2))">
-          <defs>
-            <linearGradient id="bowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#F5D170"/>
-              <stop offset="35%" stop-color="#C8962A"/>
-              <stop offset="70%" stop-color="#A67820"/>
-              <stop offset="100%" stop-color="#E8B840"/>
-            </linearGradient>
-            <linearGradient id="shankGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#E8B840"/>
-              <stop offset="40%" stop-color="#C8962A"/>
-              <stop offset="100%" stop-color="#8A6018"/>
-            </linearGradient>
-            <linearGradient id="toothGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#D4A030"/>
-              <stop offset="100%" stop-color="#8A6018"/>
-            </linearGradient>
-            <radialGradient id="bowShine" cx="38%" cy="35%" r="55%">
-              <stop offset="0%" stop-color="#FFF0B0" stop-opacity="0.6"/>
-              <stop offset="100%" stop-color="#C8962A" stop-opacity="0"/>
-            </radialGradient>
-            <!-- Shimmer sweep gradient -->
-            <linearGradient id="shimmer" x1="-100%" y1="0%" x2="200%" y2="0%" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="white" stop-opacity="0"/>
-              <stop offset="45%" stop-color="white" stop-opacity="0"/>
-              <stop offset="50%" stop-color="white" stop-opacity="0.22"/>
-              <stop offset="55%" stop-color="white" stop-opacity="0"/>
-              <stop offset="100%" stop-color="white" stop-opacity="0"/>
-              <animateTransform attributeName="gradientTransform" type="translate" from="-200 0" to="400 0" dur="3.2s" repeatCount="indefinite"/>
-            </linearGradient>
-            <!-- Circular text path around the bow -->
-            <path id="bowTextPath" d="M 100,95 m -38,0 a 38,38 0 1,1 76,0 a 38,38 0 1,1 -76,0"/>
-          </defs>
-
-          <!-- ── Bow ── -->
-          <circle cx="100" cy="95" r="72" fill="url(#bowGrad)"/>
-          <circle cx="100" cy="95" r="72" fill="url(#bowShine)"/>
-          <!-- Shimmer sweep over bow -->
-          <circle cx="100" cy="95" r="72" fill="url(#shimmer)"/>
-          <!-- Inner cutout -->
-          <circle cx="100" cy="95" r="46" fill="#0A1628"/>
-          <!-- Inner ring detail -->
-          <circle cx="100" cy="95" r="46" fill="none" stroke="#C8962A" stroke-width="1.5" stroke-opacity="0.4"/>
-
-          <!-- ── Text inside the bow hole ── -->
-          <!-- "MO-ARK" — big, centered -->
-          <text x="100" y="89" text-anchor="middle" font-family="'DM Sans', system-ui, sans-serif"
-                font-size="13.5" font-weight="700" letter-spacing="1.5"
-                fill="#F0C14B">
-            MO-ARK
-            <animate attributeName="opacity" values="0;1" dur="1s" begin="0.3s" fill="freeze"/>
-          </text>
-          <!-- "KEY CLUB" — smaller, below -->
-          <text x="100" y="103" text-anchor="middle" font-family="'DM Sans', system-ui, sans-serif"
-                font-size="7.5" font-weight="500" letter-spacing="2.2"
-                fill="#C8962A" fill-opacity="0.85">
-            KEY CLUB
-            <animate attributeName="opacity" values="0;1" dur="1s" begin="0.6s" fill="freeze"/>
-          </text>
-          <!-- Thin divider line between the two text lines -->
-          <line x1="72" y1="93.5" x2="128" y2="93.5" stroke="#C8962A" stroke-width="0.6" stroke-opacity="0.4">
-            <animate attributeName="opacity" values="0;1" dur="0.8s" begin="0.4s" fill="freeze"/>
-          </line>
-
-          <!-- ── Shank ── -->
-          <rect x="86" y="158" width="28" height="262" rx="5" fill="url(#shankGrad)"/>
-          <!-- Shank edge highlight -->
-          <rect x="86" y="158" width="6" height="262" rx="3" fill="#F0C14B" fill-opacity="0.3"/>
-          <!-- Shank edge shadow -->
-          <rect x="108" y="158" width="6" height="262" rx="3" fill="#5A3A08" fill-opacity="0.35"/>
-          <!-- Shimmer on shank -->
-          <rect x="86" y="158" width="28" height="262" rx="5" fill="url(#shimmer)"/>
-
-          <!-- "DISTRICT" text rotated along the shank -->
-          <text transform="rotate(-90, 100, 289)" x="100" y="293"
-                text-anchor="middle" font-family="'DM Sans', system-ui, sans-serif"
-                font-size="6" font-weight="600" letter-spacing="3.5"
-                fill="#0A1628" fill-opacity="0.55">
-            DISTRICT
-            <animate attributeName="opacity" values="0;0.55" dur="1.2s" begin="0.9s" fill="freeze"/>
-          </text>
-
-          <!-- ── Teeth ── -->
-          <rect x="114" y="205" width="34" height="24" rx="4" fill="url(#toothGrad)"/>
-          <rect x="114" y="205" width="34" height="6" rx="3" fill="#F0C14B" fill-opacity="0.25"/>
-
-          <rect x="114" y="262" width="27" height="20" rx="4" fill="url(#toothGrad)"/>
-          <rect x="114" y="262" width="27" height="6" rx="3" fill="#F0C14B" fill-opacity="0.25"/>
-
-          <rect x="114" y="316" width="32" height="18" rx="4" fill="url(#toothGrad)"/>
-          <rect x="114" y="316" width="32" height="5" rx="3" fill="#F0C14B" fill-opacity="0.22"/>
-
-          <!-- ── Tip cap ── -->
-          <rect x="86" y="408" width="28" height="12" rx="4" fill="#E8B840"/>
-
-          <!-- ── Animated gold pulse ring on the bow ── -->
-          <circle cx="100" cy="95" r="72" fill="none" stroke="#F0C14B" stroke-width="1.5" stroke-opacity="0">
-            <animate attributeName="r" values="72;90" dur="2.5s" repeatCount="indefinite" begin="0.5s"/>
-            <animate attributeName="stroke-opacity" values="0.35;0" dur="2.5s" repeatCount="indefinite" begin="0.5s"/>
-          </circle>
-          <circle cx="100" cy="95" r="72" fill="none" stroke="#F0C14B" stroke-width="1" stroke-opacity="0">
-            <animate attributeName="r" values="72;90" dur="2.5s" repeatCount="indefinite" begin="1.75s"/>
-            <animate attributeName="stroke-opacity" values="0.2;0" dur="2.5s" repeatCount="indefinite" begin="1.75s"/>
-          </circle>
-          <!-- ── Full-key transparent hit area (ensures entire key is clickable) ── -->
-          <rect x="28" y="23" width="144" height="437" rx="10" fill="transparent" pointer-events="all" style="cursor:pointer"/>
-        </svg>
-        <div class="key-click-hint">🔑 Press the Key · DLC 2026 Memories &amp; Countdown</div>
-      </div>
+    <!-- The engraved DLC key is a still, clickable print on the hero. -->
+    <div class="parallax-layer" id="pl-key">
+      <button class="key-wrap" id="keyWrap" type="button" aria-label="Open DLC 2027 countdown" title="DLC 2027 countdown">
+        <span class="key-art" aria-hidden="true">
+          <img src="paper-assets/dlc-key-woodcut.png" alt="" width="1024" height="1536">
+        </span>
+      </button>
     </div>
 
     <!-- Layer 5: floating particles (fast) -->
@@ -1647,15 +1525,15 @@
       <span class="hero-accent-rule" aria-hidden="true"></span>
       <div class="hero-eyebrow">
         <div class="hero-eyebrow-dot"></div>
-        Missouri-Arkansas District
+        Student service since 1947
       </div>
       <h1 class="hero-title">
-        <span class="hero-title-line"><span class="hero-title-line-inner">Caring —</span></span>
+        <span class="hero-title-line"><span class="hero-title-line-inner">Caring –</span></span>
         <span class="hero-title-line"><span class="hero-title-line-inner"><em>Our Way</em></span></span>
         <span class="hero-title-line"><span class="hero-title-line-inner">of Life.</span></span>
       </h1>
       <p class="hero-desc">
-        MO-ARK is one of 33 districts of Key Club International — the world's oldest and largest student-led service organization. 122 clubs. 10 divisions. One mission.
+        MO-ARK is one of 34 districts of Key Club International, the world's oldest and largest student-led service organization. 122 clubs. 10 divisions. One mission.
       </p>
       <div class="hero-actions">
         <a href="about.html" class="btn btn-primary">
@@ -1668,19 +1546,19 @@
       </div>
       <div class="hero-stats">
         <div>
-          <div class="hero-stat-value" data-count="3576" data-suffix="">3576</div>
+          <div class="hero-stat-value">3,576</div>
           <div class="hero-stat-label">Key Clubbers</div>
         </div>
         <div>
-          <div class="hero-stat-value" data-count="122" data-suffix="">122</div>
+          <div class="hero-stat-value">122</div>
           <div class="hero-stat-label">Clubs</div>
         </div>
         <div>
-          <div class="hero-stat-value" data-count="10" data-suffix="">10</div>
+          <div class="hero-stat-value">10</div>
           <div class="hero-stat-label">Divisions</div>
         </div>
         <div>
-          <div class="hero-stat-value" data-count="2" data-suffix="">2</div>
+          <div class="hero-stat-value">2</div>
           <div class="hero-stat-label">States</div>
         </div>
       </div>
@@ -1691,12 +1569,12 @@
         <div class="hero-card-label">Upcoming Event</div>
         <div class="hero-card-title">District Leadership Conference</div>
         <div class="hero-card-sub">University Plaza Hotel · Springfield, MO</div>
-        <div class="hero-card-badge">March 4–6, 2027</div>
+        <div class="hero-card-badge">March 4-6, 2027</div>
       </div>
       <div class="hero-card">
         <div class="hero-card-label">DLC 2027 Theme</div>
         <div class="hero-card-title">Patriotic</div>
-        <div class="hero-card-sub">Red, White & You — Making a Difference</div>
+        <div class="hero-card-sub">Red, White &amp; You, Making a Difference</div>
       </div>
       <div class="hero-card">
         <div class="hero-card-label">Resources</div>
@@ -1709,6 +1587,75 @@
        MARTY THE MEERKAT — HERO VERSION (bottom-center of hero)
        ============================================================ -->
 </section>
+
+<a class="home-dues-wave" id="home-dues-wave" href="https://members.kiwanis.org" target="_blank" rel="noopener" aria-label="Open the Membership Update Center to pay club dues">
+  <span class="dues-word dues-word-service" aria-hidden="true">SERVICE</span>
+  <span class="dues-word dues-word-leadership" aria-hidden="true">LEADERSHIP</span>
+  <span class="dues-word dues-word-community" aria-hidden="true">COMMUNITY</span>
+  <span class="dues-word dues-word-clubs" aria-hidden="true">CLUBS</span>
+  <span class="dues-word dues-word-key" aria-hidden="true">KEY CLUB</span>
+  <span class="dues-print-key" aria-hidden="true"><img src="paper-assets/dlc-key-woodcut.png" alt=""></span>
+  <span class="dues-bottom-tear" aria-hidden="true"></span>
+  <svg class="home-dues-wave-svg" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Please remember to pay your club dues. Visit the Membership Update Center.">
+    <defs>
+      <path id="duesWavePath"></path>
+    </defs>
+    <text class="home-dues-wave-text"><textPath href="#duesWavePath"></textPath></text>
+  </svg>
+</a>
+<script>
+  (() => {
+    const wave = document.querySelector('.home-dues-wave');
+    if (!wave) return;
+    const svg = wave.querySelector('svg');
+    const path = wave.querySelector('#duesWavePath');
+    const textPath = wave.querySelector('textPath');
+    const phrase = 'Please remember to pay your club dues. Visit the Membership Update Center!   ';
+    const svgNS = 'http://www.w3.org/2000/svg';
+    for (let i = 0; i < 12; i++) {
+      textPath.append(document.createTextNode(phrase));
+      const separator = document.createElementNS(svgNS, 'tspan');
+      separator.setAttribute('class', 'home-dues-wave-separator');
+      separator.textContent = '✦   ';
+      textPath.append(separator);
+    }
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let width = 0, height = 0, phraseLength = 0, start = 0, elapsed = 0;
+    let paused = false;
+    const layout = () => {
+      width = wave.clientWidth;
+      height = wave.clientHeight;
+      svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+      // The curve stays in the same place. Only the text's start offset moves.
+      const mid = height * .53;
+      let d = `M -8000 ${mid}`;
+      for (let x = -8000; x < width + 8000; x += 1000) {
+        d += ` C ${x + 250} ${mid - 32}, ${x + 250} ${mid - 32}, ${x + 500} ${mid}`;
+        d += ` C ${x + 750} ${mid + 32}, ${x + 750} ${mid + 32}, ${x + 1000} ${mid}`;
+      }
+      path.setAttribute('d', d);
+      phraseLength = textPath.getComputedTextLength() / 12;
+      textPath.setAttribute('startOffset', `${8000 - phraseLength * 3}px`);
+    };
+    document.fonts.ready.then(layout);
+    window.addEventListener('resize', layout);
+    wave.addEventListener('pointerenter', () => { paused = true; });
+    wave.addEventListener('pointerleave', () => {
+      start = performance.now() - elapsed;
+      paused = false;
+    });
+    const flow = (now) => {
+      if (!start) start = now;
+      if (!paused && phraseLength && !reducedMotion.matches) {
+        elapsed = now - start;
+        const distance = (elapsed * 60 / 1000) % phraseLength;
+        textPath.setAttribute('startOffset', `${8000 - phraseLength * 3 - distance}px`);
+      }
+      requestAnimationFrame(flow);
+    };
+    requestAnimationFrame(flow);
+  })();
+</script>
 
 <!-- ============================================================
      MARTY THE MEERKAT — STICKY CORNER VERSION
@@ -1736,55 +1683,31 @@
         </div>
         <div class="quicklinks-grid">
           <a href="about.html" class="quicklink-card fade-in">
-            <div class="quicklink-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
-              </svg>
-            </div>
+            <div class="quicklink-icon"><img class="woodcut-icon" src="paper-assets/about-moark-woodcut.png" alt=""></div>
             <h3>About MO-ARK</h3>
             <p>Learn about the Missouri-Arkansas district, our history, and our mission.</p>
             <span class="quicklink-arrow">Learn more →</span>
           </a>
           <a href="our-district.html#board" class="quicklink-card fade-in">
-            <div class="quicklink-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
-              </svg>
-            </div>
+            <div class="quicklink-icon"><img class="woodcut-icon" src="paper-assets/district-board-woodcut.png" alt=""></div>
             <h3>District Board</h3>
-            <p>Meet your ‘26–27 executive and lieutenant governors across all 10 divisions.</p>
+          <p>Meet your ‘26-27 executive and lieutenant governors across all 10 divisions.</p>
             <span class="quicklink-arrow">Meet the board →</span>
           </a>
           <a href="resources.html" class="quicklink-card fade-in">
-            <div class="quicklink-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                <polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/>
-                <line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/>
-              </svg>
-            </div>
+            <div class="quicklink-icon"><img class="woodcut-icon" src="paper-assets/resources-woodcut.png" alt=""></div>
             <h3>Resources</h3>
             <p>Forms, officer guidebooks, monthly reports, style guides, and more.</p>
             <span class="quicklink-arrow">Browse resources →</span>
           </a>
           <a href="newsletters.html" class="quicklink-card fade-in">
-            <div class="quicklink-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-                <polyline points="22,6 12,13 2,6"/>
-              </svg>
-            </div>
+            <div class="quicklink-icon"><img class="woodcut-icon" src="paper-assets/newsletters-woodcut.png" alt=""></div>
             <h3>Newsletters</h3>
             <p>Read division newsletters, the Key Way, and Kiwanigram publications.</p>
             <span class="quicklink-arrow">Read newsletters →</span>
           </a>
           <a href="contact.html" class="quicklink-card fade-in">
-            <div class="quicklink-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-              </svg>
-            </div>
+            <div class="quicklink-icon"><img class="woodcut-icon" src="paper-assets/contact-us-woodcut.png" alt=""></div>
             <h3>Contact Us</h3>
             <p>Reach out to the board, find individual member contact info, or ask a question.</p>
             <span class="quicklink-arrow">Get in touch →</span>
@@ -1832,14 +1755,15 @@
         <div class="mission-pillar-num">03</div>
         <div class="mission-pillar-content">
           <h4>Our Scale</h4>
-          <p>One of 33 districts of Key Club International — the world's oldest and largest youth service organization.</p>
+      <p>One of 34 districts of Key Club International, the world's oldest and largest youth service organization.</p>
         </div>
       </div>
     </div>
   </div>
 </div>
 
-<div class="section">
+<div class="section home-news-section">
+  <button class="secret-letter" type="button" aria-label="Open hidden DLC memories" title="A note from DLC"><svg class="secret-letter-icon" aria-hidden="true" viewBox="0 0 24 24" focusable="false"><rect x="3" y="5" width="18" height="14" rx="1"></rect><path d="m4 7 8 6 8-6"></path></svg></button>
   <div class="section-header">
     <div class="section-label">What's Happening</div>
     <h2 class="section-title">News &amp; <em>Events</em></h2>
@@ -1851,25 +1775,25 @@
 
       <!-- Slide 1: DLC (default) -->
       <a href="dlc.html" id="news-slide-dlc" class="news-featured" aria-label="DLC 2027" style="position:absolute;inset:0;min-height:unset;opacity:1;transition:opacity 0.7s ease;z-index:2;">
-        <div class="news-featured-bg"></div>
+        <div class="news-featured-bg" style="background:linear-gradient(135deg,#6b5b9a 0%,#493e79 55%,#242946 100%);"></div>
         <div class="news-featured-art" id="heroStars"></div>
         <div class="news-featured-content">
-          <span class="news-tag">Featured Event</span>
+          <span class="news-tag" style="background:linear-gradient(90deg,#9a7dd4,#6b5b9a);color:white;">Featured Event</span>
           <h3>Missouri-Arkansas District Leadership Conference 2027</h3>
-          <p>Join us March 4–6, 2027 at University Plaza Hotel in Springfield, Missouri for forums, contests, elections, and a year of celebration.</p>
-          <div class="news-featured-meta">March 4–6, 2027 · Springfield, MO · Theme: Patriotic</div>
+          <p>Join us March 4-6, 2027 at University Plaza Hotel in Springfield, Missouri for forums, contests, elections, and a year of celebration.</p>
+          <div class="news-featured-meta">March 4-6, 2027 · Springfield, MO · Theme: Patriotic</div>
         </div>
       </a>
 
-      <!-- Slide 2: ICON -->
-      <a href="https://www.keyclub.org/events/convention/" target="_blank" id="news-slide-icon" class="news-featured" aria-label="Key Club International Convention 2026" style="position:absolute;inset:0;min-height:unset;opacity:0;transition:opacity 0.7s ease;z-index:1;pointer-events:none;">
-        <div class="news-featured-bg" style="background:linear-gradient(135deg,#2A1A60 0%,#1A0A40 60%,#0A1628 100%);"></div>
+      <!-- Slide 2: ICON 2027 -->
+      <a href="https://www.keyclub.org/news/conventions-and-other-events/" target="_blank" id="news-slide-icon" class="news-featured" aria-label="Key Club International Convention 2027" style="position:absolute;inset:0;min-height:unset;opacity:0;transition:opacity 0.7s ease;z-index:1;pointer-events:none;">
+        <div class="news-featured-bg" style="background:linear-gradient(135deg,#1A3A6B 0%,#0A1628 60%,#2A1A40 100%);"></div>
         <div class="news-featured-art" id="iconStars"></div>
         <div class="news-featured-content">
-          <span class="news-tag" style="background:linear-gradient(90deg,#7C3AED,#A855F7);color:white;">Featured Event</span>
-          <h3>2026 Key Club International Convention</h3>
-          <p>Thousands of Key Clubbers from around the world gather in Dallas, Texas — make lifelong connections, compete, and celebrate service on an international stage.</p>
-          <div class="news-featured-meta">July 1–5, 2026 · Dallas, Texas · ICON 2026</div>
+          <span class="news-tag">Featured Event</span>
+          <h3>2027 Key Club International Convention</h3>
+          <p>Key Clubbers from around the world will gather in Washington, D.C. for leadership, service, workshops, and the biggest celebration of the Key Club year.</p>
+          <div class="news-featured-meta">July 17-21, 2027 · Washington, D.C. · ICON 2027</div>
         </div>
       </a>
 
@@ -1884,22 +1808,22 @@
     <div class="news-sidebar">
       <a href="dlc.html#calendar" class="news-item fade-in">
         <div class="news-item-date">
-          <div class="news-item-date-month">Apr</div>
-          <div class="news-item-date-day">17</div>
+          <div class="news-item-date-month">Jan</div>
+          <div class="news-item-date-day">8</div>
         </div>
         <div class="news-item-body">
           <h4>District Board Meeting</h4>
-          <p>All board members and LTGs meet to discuss district updates and upcoming events.</p>
+          <p>January 8-10, 2027. Board members and LTGs meet to discuss district updates and upcoming events.</p>
         </div>
       </a>
-      <a href="https://www.keyclub.org/events/convention/" target="_blank" class="news-item fade-in">
-        <div class="news-item-date" style="background:linear-gradient(135deg,#2A1A60,#1A0A40);border-color:#7C3AED;">
-          <div class="news-item-date-month" style="color:#A855F7;">Jul</div>
-          <div class="news-item-date-day" style="color:white;">1</div>
+      <a href="dlc.html" class="news-item fade-in">
+        <div class="news-item-date" style="background:linear-gradient(135deg,#6b5b9a,#493e79);border-color:#9a7dd4;">
+          <div class="news-item-date-month" style="color:#d9c9ff;">Mar</div>
+          <div class="news-item-date-day" style="color:white;">4</div>
         </div>
         <div class="news-item-body">
-          <h4>🌐 ICON — International Convention</h4>
-          <p>Key Club International's global convention in Dallas, TX. Compete, connect, and celebrate.</p>
+          <h4>DLC 2027</h4>
+          <p>March 4-6 in Springfield, Missouri. Forums, contests, elections, and a year of celebration.</p>
         </div>
       </a>
       <a href="dlc.html#calendar" class="news-item fade-in" id="news-live-date">
@@ -1969,34 +1893,27 @@
     </div>
     <div class="snapshot-grid">
       <div class="snapshot-card fade-in">
-        <div class="snapshot-card-num">126<span class="snapshot-card-unit">+</span></div>
-        <h4>Member Schools</h4>
-        <p>Active Key Club chapters across Missouri and Arkansas</p>
-        <div class="snapshot-card-bar"><div class="snapshot-card-fill" style="--bar-target:84%"></div></div>
+        <img class="snapshot-engraving" src="paper-assets/stat-schools-woodcut.png" alt="" loading="lazy">
+        <div class="snapshot-card-copy"><div class="snapshot-card-num">118<span class="snapshot-card-unit">+</span></div><h4>Member Schools</h4><p>Active Key Club chapters across Missouri and Arkansas</p></div>
       </div>
       <div class="snapshot-card fade-in">
-        <div class="snapshot-card-num">10</div>
-        <h4>Divisions</h4>
-        <p>Each led by an elected lieutenant governor</p>
-        <div class="snapshot-card-bar"><div class="snapshot-card-fill" style="--bar-target:100%"></div></div>
+        <img class="snapshot-engraving" src="paper-assets/stat-divisions-woodcut.png" alt="" loading="lazy">
+        <div class="snapshot-card-copy"><div class="snapshot-card-num">10</div><h4>Divisions</h4><p>Each led by an elected lieutenant governor</p></div>
       </div>
       <div class="snapshot-card fade-in">
-        <div class="snapshot-card-num">1947</div>
-        <h4>Est. Founding Year</h4>
-        <p>First organizational conference held in Hollister, Missouri</p>
-        <div class="snapshot-card-bar"><div class="snapshot-card-fill" style="--bar-target:60%"></div></div>
+        <img class="snapshot-engraving" src="paper-assets/stat-founding-woodcut.png" alt="" loading="lazy">
+        <div class="snapshot-card-copy"><div class="snapshot-card-num">1947</div><h4>Est. Founding Year</h4><p>First organizational conference held in Hollister, Missouri</p></div>
       </div>
       <div class="snapshot-card fade-in">
-        <div class="snapshot-card-num">14<span class="snapshot-card-unit">th</span></div>
-        <h4>of 33 Districts</h4>
-        <p>One district in Key Club International's global network</p>
-        <div class="snapshot-card-bar"><div class="snapshot-card-fill" style="--bar-target:50%"></div></div>
+        <img class="snapshot-engraving" src="paper-assets/stat-international-woodcut.png" alt="" loading="lazy">
+        <div class="snapshot-card-copy"><div class="snapshot-card-num">14<span class="snapshot-card-unit">th</span></div><h4>of 34 Districts</h4><p>One district in Key Club International's global network</p></div>
       </div>
     </div>
   </div>
 </div>
 
-<div class="section">
+<div class="section values-section">
+  <button class="secret-letter" type="button" aria-label="Open hidden DLC memories" title="A note from DLC"><svg class="secret-letter-icon" aria-hidden="true" viewBox="0 0 24 24" focusable="false"><rect x="3" y="5" width="18" height="14" rx="1"></rect><path d="m4 7 8 6 8-6"></path></svg></button>
   <div class="section-header fade-in">
     <div class="section-label">What We Stand For</div>
     <h2 class="section-title">Our Core <em>Values</em></h2>
@@ -2005,7 +1922,7 @@
     <div class="value-card fade-in">
       <div class="value-num">01</div>
       <h3 class="value-title">Trust</h3>
-      <p class="value-desc">We act with integrity and transparency in every interaction — between members, clubs, and our community partners.</p>
+      <p class="value-desc">We act with integrity and transparency in every interaction, between members, clubs, and our community partners.</p>
     </div>
     <div class="value-card fade-in">
       <div class="value-num">02</div>
@@ -2028,12 +1945,7 @@
       <p class="section-desc">From monthly report forms to officer guidebooks and DLC registration, it's all in one place.</p>
       <div class="resources-links">
         <a href="resources.html#forms" class="resource-link">
-          <div class="resource-link-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-              <polyline points="14,2 14,8 20,8"/>
-            </svg>
-          </div>
+          <div class="resource-link-icon"><img class="woodcut-icon" src="paper-assets/monthly-reports-woodcut.png" alt=""></div>
           <div class="resource-link-text">
             <strong>Monthly Report Forms</strong>
             <span>Submit your club's monthly activity reports</span>
@@ -2041,11 +1953,7 @@
           <span class="resource-link-arrow">→</span>
         </a>
         <a href="resources.html#club" class="resource-link">
-          <div class="resource-link-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-            </svg>
-          </div>
+          <div class="resource-link-icon"><img class="woodcut-icon" src="paper-assets/officer-guidebooks-woodcut.png" alt=""></div>
           <div class="resource-link-text">
             <strong>Club Officer Guidebooks</strong>
             <span>PDF guides for every officer position</span>
@@ -2053,12 +1961,7 @@
           <span class="resource-link-arrow">→</span>
         </a>
         <a href="resources.html#style-guide" class="resource-link">
-          <div class="resource-link-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="13.5" cy="6.5" r="3.5"/><circle cx="17.5" cy="13.5" r="3.5"/>
-              <circle cx="8.5" cy="14.5" r="3.5"/>
-            </svg>
-          </div>
+          <div class="resource-link-icon"><img class="woodcut-icon" src="paper-assets/style-guide-woodcut.png" alt=""></div>
           <div class="resource-link-text">
             <strong>Style Guide &amp; Graphics</strong>
             <span>Official Key Club wordmarks, seals, and branding</span>
@@ -2069,8 +1972,9 @@
     </div>
 
     <div class="resources-cta-box fade-in">
+      <button class="secret-letter" type="button" aria-label="Open the hidden DLC memories room" title="A note from DLC"><svg class="secret-letter-icon" aria-hidden="true" viewBox="0 0 24 24" focusable="false"><rect x="3" y="5" width="18" height="14" rx="1"></rect><path d="m4 7 8 6 8-6"></path></svg></button>
       <h3>District Leadership Conference</h3>
-      <p>The 2027 DLC will be held March 4–6 at the University Plaza Hotel in Springfield, Missouri. Theme: <strong style="color:var(--gold-lt)">Patriotic</strong></p>
+      <p>The 2027 DLC will be held March 4-6 at the University Plaza Hotel in Springfield, Missouri. Theme: <strong style="color:var(--gold-lt)">Patriotic</strong></p>
       <p style="margin-top:0.5rem">Access registration forms, award applications, candidate packets, and contest entries.</p>
       <a href="dlc.html" class="btn btn-primary" style="margin-top:0.5rem">
         View DLC Info &amp; Forms
@@ -2083,52 +1987,10 @@
 <!-- ============================================================
      UNLOCK OVERLAY
 ============================================================ -->
-<div id="unlockOverlay" role="dialog" aria-modal="true" aria-label="DLC Memories">
+<div id="unlockOverlay" role="dialog" aria-modal="true" aria-label="DLC 2027 countdown and memories">
 
   <!-- Close button (appears after animation) -->
   <button id="unlockClose" aria-label="Close">✕</button>
-
-  <!-- Animation stage -->
-  <div id="animStage">
-    <div id="unlockBurst"></div>
-
-    <!-- Lock SVG -->
-    <div id="lockWrap">
-      <svg viewBox="0 0 180 220" xmlns="http://www.w3.org/2000/svg" width="180">
-        <defs>
-          <linearGradient id="lockBodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#2A4A8A"/>
-            <stop offset="100%" stop-color="#0A1628"/>
-          </linearGradient>
-          <linearGradient id="lockGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#F5D170"/>
-            <stop offset="50%" stop-color="#C8962A"/>
-            <stop offset="100%" stop-color="#8A6018"/>
-          </linearGradient>
-        </defs>
-        <!-- Shackle -->
-        <g id="lockShackle">
-          <path d="M54 110 L54 68 Q54 28 90 28 Q126 28 126 68 L126 110"
-                fill="none" stroke="url(#lockGoldGrad)" stroke-width="18" stroke-linecap="round"/>
-          <path d="M54 110 L54 68 Q54 28 90 28 Q126 28 126 68 L126 110"
-                fill="none" stroke="#F5D170" stroke-width="5" stroke-linecap="round" stroke-opacity="0.3"/>
-        </g>
-        <!-- Body -->
-        <rect x="18" y="100" width="144" height="110" rx="14" fill="url(#lockBodyGrad)"/>
-        <rect x="18" y="100" width="144" height="110" rx="14" fill="none" stroke="url(#lockGoldGrad)" stroke-width="2" stroke-opacity="0.6"/>
-        <!-- Keyhole -->
-        <circle cx="90" cy="148" r="16" fill="#0A1628" stroke="#C8962A" stroke-width="1.5" stroke-opacity="0.5"/>
-        <rect x="84" y="156" width="12" height="20" rx="4" fill="#0A1628"/>
-        <!-- Keyhole highlight (animates when unlocked) -->
-        <circle id="keyholeGlow" cx="90" cy="148" r="16" fill="rgba(200,150,42,0)" />
-        <!-- Body sheen -->
-        <rect x="22" y="104" width="60" height="40" rx="10" fill="white" fill-opacity="0.04"/>
-      </svg>
-    </div>
-
-    <!-- Flying key clone (built by JS) -->
-    <div id="flyKey"></div>
-  </div>
 
   <!-- Content revealed after animation -->
   <div id="unlockContent">
@@ -2256,7 +2118,7 @@
             <span class="nav-logo-sub">Key Club International</span>
           </div>
         </div>
-        <p>Serving the home, school, and community across Missouri and Arkansas since 1947. One of 33 districts of Key Club International.</p>
+        <p>Serving the home, school, and community across Missouri and Arkansas since 1947. One of 34 districts of Key Club International.</p>
       </div>
       <div class="footer-col">
         <h4>About</h4>
@@ -2345,44 +2207,12 @@
     const hero = document.getElementById('heroSection');
     if (!hero) return;
 
-    // Dynamically fit the key to the available hero height
-    function fitKey() {
-      const heroH = hero.offsetHeight;
-      const heroW = hero.offsetWidth;
-      const keyWraps = document.querySelectorAll('.key-wrap');
-      // Key SVG is 200w × 480h → aspect ratio 200/480 = 0.4167
-      const KEY_ASPECT = 200 / 480;
-      // Max height = hero height minus nav + top/bottom padding
-      const maxH = heroH - 68 - 48;
-      // Max width = 38% of hero width (so text content has space)
-      const maxW = heroW * 0.38;
-      // Pick the smaller constraint
-      const targetH = Math.min(maxH, maxW / KEY_ASPECT);
-      const targetW = Math.min(maxW, targetH * KEY_ASPECT);
-
-      keyWraps.forEach(kw => {
-        // Only apply on screens wide enough to show the key
-        if (heroW > 768) {
-          kw.style.width = Math.round(targetW) + 'px';
-        }
-      });
-    }
-
-    fitKey();
-    window.addEventListener('resize', fitKey);
-
     // Layer elements and their parallax speeds (px moved per 100px scrolled)
     const layers = [
       { el: document.getElementById('pl-glow'),      speed: 0.06 },
       { el: document.getElementById('pl-ring1'),     speed: 0.12 },
       { el: document.getElementById('pl-ring2'),     speed: 0.22 },
       { el: document.getElementById('pl-particles'), speed: 0.62 },
-    ];
-
-    // Key elements moved directly (position:fixed, so layer transform won't affect them)
-    const keyLayers = [
-      { el: document.querySelector('#pl-shadow .key-wrap'), speed: 0.30 },
-      { el: document.getElementById('keyWrap'),             speed: 0.45 },
     ];
 
     // Scroll-driven parallax
@@ -2392,13 +2222,6 @@
       layers.forEach(({ el, speed }) => {
         if (!el) return;
         el.style.transform = `translateY(${-sy * speed}px)`;
-      });
-      // Key-wraps are position:fixed so we adjust their translateY directly
-      // and hide them once the hero scrolls out of view
-      keyLayers.forEach(({ el, speed }) => {
-        if (!el) return;
-        el.style.transform = `translateY(calc(-50% + ${-sy * speed}px))`;
-        el.style.visibility = sy > heroBottom ? 'hidden' : 'visible';
       });
     }
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -2545,133 +2368,28 @@
   /* ── CONFIG ─────────────────────────────────────────────── */
   //  Change this to next year's DLC date/time (local time)
   const DLC_DATE = new Date("March 4, 2027 08:00:00");
-  const DLC_LABEL = "March 4–6, 2027 · Springfield, MO";
+  const DLC_LABEL = "March 4-6, 2027 · Springfield, MO";
   /* ────────────────────────────────────────────────────────── */
 
   const keyWrap   = document.getElementById('keyWrap');
   const overlay   = document.getElementById('unlockOverlay');
   const closeBtn  = document.getElementById('unlockClose');
-  const flyKey    = document.getElementById('flyKey');
-  const lockWrap  = document.getElementById('lockWrap');
-  const lockShackle = document.getElementById('lockShackle');
-  const burst     = document.getElementById('unlockBurst');
   const content   = document.getElementById('unlockContent');
   const dateDisp  = document.getElementById('dlcDateDisplay');
-  const animStage = document.getElementById('animStage');
 
   if (dateDisp) dateDisp.textContent = DLC_LABEL;
 
-  let animDone = false;
   let cdInterval = null;
 
-  /* Build a clone of the real key SVG into flyKey */
-  function buildFlyKey() {
-    const realSvg = keyWrap.querySelector('svg');
-    if (!realSvg) return;
-    flyKey.innerHTML = realSvg.outerHTML;
-    flyKey.querySelector('svg').style.cssText =
-      'width:140px;height:auto;filter:drop-shadow(0 12px 60px rgba(200,150,42,0.7));display:block;';
-  }
-
-  /* Get centre position of keyWrap relative to viewport */
-  function keyCenter() {
-    const r = keyWrap.getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-  }
-
-  /* Position flyKey absolutely in the animStage (which is 100vh centred) */
-  function placeFlyKeyAt(vx, vy) {
-    // animStage is position:relative; its centre is (50vw, 50vh)
-    const sx = vx - window.innerWidth / 2;
-    const sy = vy - window.innerHeight / 2;
-    flyKey.style.transform = `translate(${sx}px, ${sy}px) scale(0.9)`;
-    flyKey.style.opacity   = '1';
-  }
-
-  /* Main animation sequence */
   function runUnlock() {
-    if (animDone) { showContent(); return; }
-    animDone = true;
-
-    buildFlyKey();
-    const kc = keyCenter();
-    flyKey.style.transition = 'none';
-    flyKey.style.opacity = '0';
-    flyKey.style.transform = `translate(${kc.x - window.innerWidth/2}px, ${kc.y - window.innerHeight/2}px) scale(0.9)`;
-
-    // Show overlay
+    if (overlay.classList.contains('visible')) return;
     overlay.classList.add('visible');
-    document.body.style.overflow = 'hidden';
-
-    // Step 1: fade in flyKey at key's original position
-    requestAnimationFrame(() => {
-      flyKey.style.transition = 'opacity 0.35s ease';
-      flyKey.style.opacity = '1';
-
-      // Step 2: animate key flying toward camera (scale up + move centre)
-      setTimeout(() => {
-        flyKey.style.transition = 'transform 0.65s cubic-bezier(0.34,1.56,0.64,1), opacity 0.4s ease';
-        flyKey.style.transform = `translate(0px, -60px) scale(1.6) perspective(800px) rotateX(18deg)`;
-
-        // Step 3: slam back to centre, key shrinks to go-into-lock size
-        setTimeout(() => {
-          flyKey.style.transition = 'transform 0.5s cubic-bezier(0.4,0,0.2,1), opacity 0.4s ease';
-          flyKey.style.transform = `translate(0px, -20px) scale(0.7)`;
-
-          // Step 4: fade in lock
-          setTimeout(() => {
-            lockWrap.classList.add('visible');
-
-            // Step 5: key slides down into keyhole
-            setTimeout(() => {
-              flyKey.style.transition = 'transform 0.55s cubic-bezier(0.4,0,0.2,1), opacity 0.4s ease';
-              flyKey.style.transform = `translate(0px, 48px) scale(0.38)`;
-
-              // Step 6: key twist + shackle open
-              setTimeout(() => {
-                flyKey.style.transition = 'transform 0.45s cubic-bezier(0.4,0,0.2,1), opacity 0.3s ease';
-                flyKey.style.transform = `translate(0px, 48px) scale(0.38) rotate(90deg)`;
-
-                setTimeout(() => {
-                  lockShackle.classList.add('open');
-
-                  // Glow the keyhole
-                  const glow = document.getElementById('keyholeGlow');
-                  if (glow) {
-                    glow.style.transition = 'fill 0.4s ease';
-                    glow.setAttribute('fill', 'rgba(200,150,42,0.45)');
-                    setTimeout(() => glow.setAttribute('fill', 'rgba(200,150,42,0)'), 800);
-                  }
-
-                  // Step 7: burst + fade out stage
-                  setTimeout(() => {
-                    burst.classList.add('pop');
-                    flyKey.style.opacity = '0';
-
-                    setTimeout(() => {
-                      // Fade out stage, slide in content
-                      animStage.style.transition = 'opacity 0.6s ease, max-height 0.8s ease';
-                      animStage.style.opacity = '0';
-                      animStage.style.maxHeight = '0';
-                      animStage.style.overflow = 'hidden';
-                      animStage.style.minHeight = '0';
-
-                      showContent();
-                      closeBtn.classList.add('visible');
-                    }, 600);
-                  }, 400);
-                }, 350);
-              }, 500);
-            }, 600);
-          }, 300);
-        }, 500);
-      }, 200);
-    });
-  }
-
-  function showContent() {
+    closeBtn.classList.add('visible');
     content.classList.add('visible');
+    document.body.style.overflow = 'hidden';
+    overlay.scrollTop = 0;
     startCountdown();
+    closeBtn.focus({ preventScroll: true });
   }
 
   /* Close overlay */
@@ -2682,24 +2400,9 @@
     if (cdInterval) { clearInterval(cdInterval); cdInterval = null; }
   }
 
-  /* Click detection: attach to the SVG so hitting the actual gold key shape
-     triggers the animation — not just the bounding box around it.
-     pointer-events on the SVG paths means only visible key pixels are clickable. */
-  const keySvg = keyWrap.querySelector('svg');
-  if (keySvg) {
-    keySvg.style.pointerEvents = 'all';
-    keySvg.style.cursor = 'pointer';
-    /* Set pointer-events:none on the SVG container, then visibleFill on child shapes
-       so only the gold parts are hot — not empty transparent areas */
-    keySvg.setAttribute('pointer-events', 'none');
-    keySvg.querySelectorAll('circle, rect, path, text').forEach(el => {
-      el.setAttribute('pointer-events', 'visibleFill');
-    });
-    keySvg.addEventListener('click', runUnlock);
-  } else {
-    keyWrap.addEventListener('click', runUnlock);
-  }
+  keyWrap.addEventListener('click', runUnlock);
   closeBtn.addEventListener('click', closeOverlay);
+  document.querySelectorAll('.secret-letter').forEach(button => button.addEventListener('click', runUnlock));
 
   // Also close on Escape
   document.addEventListener('keydown', e => {
@@ -2817,26 +2520,26 @@ setTimeout(sizeMarty, 350);
 (function() {
   /* ── Speech bubble message lists ── */
   const heroMessages = [
-    "Find all the resources you need! 🔑",
-    "Red, White & You — Making a Difference! 🇺🇸",
-    "2027 DLC — Springfield, MO! Let's go!",
-    "Serving MO-ARK since 1947 💛",
-    "Browse forms, guidebooks & more! 📄",
-    "Caring is our way of life! 🤝",
+    "Find all the resources you need.",
+    "Red, White & You, Making a Difference.",
+    "2027 DLC, Springfield, MO. Let's go!",
+    "Serving MO-ARK since 1947.",
+    "Browse forms, guidebooks & more.",
+    "Caring is our way of life.",
     "Patriotism is this year's theme!",
     "Officer guidebooks available now! →",
-    "Howdy, Key Clubber! 🤠",
+    "Howdy, Key Clubber.",
     "122 clubs. 10 divisions. One mission."
   ];
   const stickyMessages = [
-    "Howdy! 🤠",
-    "Go MO-ARK! 🔑",
-    "Serve boldly! 🌟",
-    "DLC 2027! 🎉",
-    "Red, White & You! 🇺🇸",
+    "Howdy.",
+    "Go MO-ARK.",
+    "Serve boldly.",
+    "DLC 2027.",
+    "Red, White & You.",
     "122 clubs strong!",
     "Click the key!",
-    "Caring — our way of life!"
+    "Caring – our way of life!"
   ];
 
   /* ── Cycle hero bubble ── */

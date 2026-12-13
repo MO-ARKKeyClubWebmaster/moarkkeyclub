@@ -1,0 +1,159 @@
+/* District statistics: four deckled paper strips on a deeper paper ground. */
+.snapshot-bg{
+  background:#efece4 url('paper-assets/paper-crumpled.jpg') center/1450px auto!important;
+  background-blend-mode:multiply!important;
+}
+.snapshot-bg::before{opacity:.045!important}
+.snapshot-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:clamp(20px,3vw,40px)!important;
+  max-width:1240px;
+  margin-inline:auto;
+}
+.snapshot-card{
+  display:grid!important;
+  grid-template-columns:minmax(95px,30%) minmax(0,1fr);
+  align-items:center;
+  gap:clamp(14px,2vw,26px);
+  min-height:clamp(190px,19vw,240px);
+  padding:clamp(26px,3vw,43px)!important;
+  overflow:visible!important;
+  background:none!important;
+  border:0!important;
+  box-shadow:none!important;
+  filter:drop-shadow(0 9px 9px rgba(30,31,31,.18)) drop-shadow(0 2px 2px rgba(30,31,31,.12));
+  transform:none!important;
+}
+.snapshot-card::before{
+  content:'';
+  position:absolute;
+  z-index:0;
+  inset:0;
+  background:#faf8f2 url('paper-assets/paper-cotton.jpg') center/860px auto;
+  -webkit-mask:url('paper-assets/stats-torn-paper.png') center/100% 100% no-repeat;
+  mask:url('paper-assets/stats-torn-paper.png') center/100% 100% no-repeat;
+}
+.snapshot-card::after{content:none!important}
+.snapshot-card-copy,.snapshot-engraving{position:relative;z-index:1}
+.snapshot-card:nth-child(2){transform:rotate(1deg)!important}
+.snapshot-card:nth-child(3){transform:rotate(-.7deg)!important}
+.snapshot-card:nth-child(4){transform:rotate(.55deg)!important}
+.snapshot-engraving{
+  width:100%;
+  max-height:145px;
+  object-fit:contain;
+  mix-blend-mode:multiply;
+  opacity:.92;
+}
+.snapshot-card-copy{min-width:0}
+.snapshot-card-num{
+  font-size:clamp(3.65rem,5.5vw,6.4rem)!important;
+  line-height:.82!important;
+  letter-spacing:-.065em!important;
+  color:#303334!important;
+  white-space:nowrap;
+  margin-bottom:13px!important;
+}
+.snapshot-card-unit{font-size:.47em!important;vertical-align:baseline;color:#303334!important}
+.snapshot-card h4{
+  font-family:var(--ff-display)!important;
+  font-size:clamp(1.3rem,1.9vw,2rem)!important;
+  font-weight:500!important;
+  letter-spacing:-.035em!important;
+  line-height:1.08!important;
+  color:#ad7132!important;
+  margin-bottom:6px!important;
+}
+.snapshot-card p{font-size:clamp(.88rem,1.05vw,1rem)!important;line-height:1.3!important;color:#52514c!important}
+.snapshot-card-bar{display:none!important}
+/* The reference uses a fixed wave path, and moves the text along that path. */
+.home-dues-wave{height:clamp(220px,20vw,310px)!important}
+.home-dues-wave text{font-size:clamp(62px,5.7vw,95px)!important;letter-spacing:0!important;font-weight:500!important}
+.home-dues-wave::before{top:12%!important}
+.home-dues-wave::after{bottom:12%!important}
+@media(max-width:760px){
+  .snapshot-grid{grid-template-columns:1fr!important;gap:22px!important}
+  .snapshot-card{grid-template-columns:100px minmax(0,1fr);min-height:165px;padding:24px!important}
+  .snapshot-engraving{max-height:110px}
+  .snapshot-card-num{font-size:clamp(3.4rem,12vw,5rem)!important}
+  .snapshot-card h4{font-size:1.5rem!important}
+  .home-dues-wave{height:220px!important}
+  .home-dues-wave text{font-size:58px!important}
+}
+@media(max-width:420px){.snapshot-card{grid-template-columns:78px minmax(0,1fr);gap:10px;padding:20px!important}.snapshot-card-num{font-size:3.25rem!important}}
+
+/* The DLC key is a still engraving and its bow carries a printed postmark. */
+#keyWrap{
+  display:block!important;
+  position:absolute;
+  right:clamp(20px,5vw,90px)!important;
+  top:32%!important;
+  bottom:auto!important;
+  width:clamp(315px,31vw,440px)!important;
+  max-height:none!important;
+  padding:0;
+  border:0;
+  background:none;
+  cursor:pointer;
+  transform:translateY(-30%)!important;
+  opacity:1!important;
+  -webkit-tap-highlight-color:transparent;
+}
+#keyWrap:focus-visible{outline:3px solid #ad7132;outline-offset:8px}
+.key-art{position:relative;display:block;width:100%;aspect-ratio:2/3}
+.key-art img{display:block;width:100%;height:100%;object-fit:contain;transform:rotate(12deg);filter:drop-shadow(2px 7px 2px rgba(32,52,71,.14))}
+.key-postmark{display:none!important}
+.key-postmark text{fill:#203447;stroke:none;font:500 12.5px var(--ff-display,Georgia),Georgia,serif;letter-spacing:.7px}
+.key-postmark-star{fill:#a57736;stroke:none}
+#keyWrap:hover .key-postmark,#keyWrap:focus-visible .key-postmark{opacity:1}
+@media(max-width:760px){
+  #keyWrap{width:clamp(125px,35vw,155px)!important;right:clamp(22px,6vw,36px)!important;top:auto!important;bottom:25px!important;transform:none!important}
+  .key-postmark{display:none!important}
+  .key-postmark text{font-size:12px;letter-spacing:.55px}
+}
+
+/* The existing DLC spread opens in a short fade without the old lock scene. */
+#unlockOverlay{transition:opacity .34s ease!important}
+#unlockOverlay #unlockContent{opacity:1!important;transform:none!important;transition:none!important}
+#unlockOverlay #unlockClose{transition:opacity .34s ease,background .2s ease!important}
+
+/* A printed blue paper strip, with a real torn lower edge and small ink details. */
+.hero{z-index:11!important}
+.home-dues-wave{
+  position:relative;
+  z-index:10!important;
+  margin-bottom:-25px;
+  overflow:visible!important;
+  background-color:#2b3e63!important;
+  background-image:linear-gradient(#2b3e63ce,#2b3e63ce),url('paper-assets/paper-blue.jpg')!important;
+  background-position:center!important;
+  background-size:cover,cover!important;
+}
+.home-dues-wave-svg{overflow:hidden!important}
+.dues-bottom-tear{
+  position:absolute;
+  z-index:1;
+  left:0;
+  right:0;
+  bottom:-31px;
+  height:43px;
+  background-color:#2b3e63;
+  background-image:linear-gradient(#2b3e63ce,#2b3e63ce),url('paper-assets/paper-blue.jpg');
+  background-position:center;
+  background-size:cover;
+  -webkit-mask:url('paper-assets/edge-mask-bottom.png') center/100% 100% no-repeat;
+  mask:url('paper-assets/edge-mask-bottom.png') center/100% 100% no-repeat;
+  filter:drop-shadow(0 5px 3px rgba(22,42,76,.16));
+  pointer-events:none;
+}
+.home-dues-wave::before{content:'✣'!important;top:13%!important;font-size:clamp(1.6rem,3vw,3rem)!important;opacity:.4!important}
+.home-dues-wave::after{content:'✦'!important;top:13%!important;bottom:auto!important;font-size:clamp(1.3rem,2.4vw,2.4rem)!important;opacity:.6!important}
+.dues-word{position:absolute;z-index:2;color:#faf7f0;opacity:.56;letter-spacing:.16em;font:700 clamp(.58rem,.9vw,.82rem)/1 Arial,sans-serif;pointer-events:none;text-transform:uppercase;white-space:nowrap}
+.dues-word-service{left:clamp(24px,6vw,92px);top:19%;transform:rotate(-12deg)}
+.dues-word-leadership{left:clamp(90px,17vw,250px);bottom:17%;transform:rotate(8deg)}
+.dues-word-community{right:clamp(150px,25vw,360px);top:15%;transform:rotate(9deg)}
+.dues-word-clubs{right:clamp(28px,6vw,90px);bottom:18%;transform:rotate(-9deg)}
+.dues-word-key{left:46%;bottom:10%;transform:rotate(-5deg);color:#e3bf7c;opacity:.68}
+.dues-print-key{position:absolute;z-index:2;right:clamp(30px,8vw,130px);bottom:-10px;width:clamp(70px,8vw,120px);height:clamp(100px,12vw,165px);transform:rotate(18deg);opacity:.48;pointer-events:none;filter:brightness(0) invert(1) opacity(.78)}
+.dues-print-key img{display:block;width:100%;height:100%;object-fit:contain}
+@media(max-width:760px){.dues-word{font-size:.55rem;letter-spacing:.1em}.dues-word-service{left:18px;top:18%}.dues-word-leadership{left:26px;bottom:16%}.dues-word-community{right:74px;top:14%}.dues-word-clubs{right:18px;bottom:17%}.dues-word-key{left:42%;bottom:9%}.dues-print-key{right:18px;width:76px;height:108px;bottom:-4px}}

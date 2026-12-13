@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="marty-chat.js"></script>
+<script src="marty-chat.js?v=4"></script>
 <script src="site-search.js"></script>
 
 <meta charset="UTF-8">
@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="base.css">
-<script src="components.js"></script>
+<script src="components.js?v=2"></script>
 <style>
 
   .page-header{padding-top:68px;background:var(--navy);position:relative;overflow:hidden;}
@@ -118,6 +118,9 @@
   .arc-mbody{display:none;padding:1rem;}
   .arc-mrow.open .arc-mbody{display:block;}
 </style>
+<link rel="stylesheet" href="paper-revision.css?v=4">
+<link rel="stylesheet" href="paper-v2.css?v=9">
+<link rel="stylesheet" href="paper-v3.css?v=2">
 </head>
 <body>
 
@@ -307,7 +310,13 @@
 </div>
 
 <!-- LIVE DIVISION NEWSLETTER ARCHIVE (from the officer portal) -->
-<section class="arc-section">
+<nav class="section-tabs" aria-label="Newsletter sections">
+  <div class="section-tabs-inner" data-count="2">
+    <a href="#archive" class="section-tab active">Live Archive</a>
+    <a href="#publications" class="section-tab">Publications</a>
+  </div>
+</nav>
+<section class="arc-section" id="archive">
   <div class="arc-wrap">
     <div class="arc-eyebrow">Live Archive</div>
     <h2 class="arc-h2">Division <em>Newsletter</em> Archive</h2>
@@ -318,7 +327,7 @@
   </div>
 </section>
 
-<div class="section">
+<div class="section" id="publications">
   <div class="info-box fade-in">
     <div class="info-icon">ℹ</div>
     <div>
@@ -406,7 +415,7 @@
             <span class="nav-logo-sub">Key Club International</span>
           </div>
         </div>
-        <p>Serving the home, school, and community across Missouri and Arkansas since 1947. One of 33 districts of Key Club International.</p>
+        <p>Serving the home, school, and community across Missouri and Arkansas since 1947. One of 34 districts of Key Club International.</p>
       </div>
       <div class="footer-col">
         <h4>About</h4>
@@ -530,5 +539,6 @@
   }
 })();
 </script>
+<script src="paper-tabs.js"></script>
 </body>
 </html>

@@ -1,0 +1,51 @@
+/* Simple MO-ARK woodcut marks: inked, quiet, and deliberately less literal than emojis. */
+.woodcut-icon{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  object-position:center;
+  mix-blend-mode:multiply;
+  filter:saturate(.78) contrast(1.04);
+}
+.quicklink-icon{
+  width:clamp(94px,9vw,126px)!important;
+  height:clamp(94px,9vw,126px)!important;
+  background:none!important;
+  border:0!important;
+  border-radius:0!important;
+  overflow:visible!important;
+}
+.quicklink-icon .woodcut-icon{width:100%;height:100%}
+.resource-link-icon{
+  width:76px!important;
+  height:76px!important;
+  background:none!important;
+  border:0!important;
+  border-radius:0!important;
+  overflow:visible!important;
+}
+.resource-link-icon .woodcut-icon{width:100%;height:100%}
+
+/* Reuse the contact engraving anywhere the site previously showed a generic mail glyph. */
+:is(.profile-email,.contact-strip-email,.ltg-profile-email) svg{display:none!important}
+:is(.profile-email,.contact-strip-email,.ltg-profile-email)::before{
+  content:"";
+  display:inline-block;
+  width:1.2em;
+  height:1.2em;
+  margin-right:.45em;
+  vertical-align:-.2em;
+  background:url("paper-assets/contact-us-woodcut.png") center/contain no-repeat;
+  filter:saturate(.7) contrast(1.08);
+}
+.contact-detail-icon{
+  background-image:url("paper-assets/contact-us-woodcut.png")!important;
+  background-position:center!important;
+  background-repeat:no-repeat!important;
+  background-size:68% auto!important;
+}
+
+/* The DLC key is clickable, but its engraving never shifts on hover. */
+#keyWrap,#keyWrap:hover,#keyWrap:focus-visible{transition:none!important;transform:translateY(-30%)!important}
+@media(max-width:760px){#keyWrap,#keyWrap:hover,#keyWrap:focus-visible{transform:none!important}}

@@ -1,0 +1,245 @@
+/* Second paper pass: one coherent print language across the public site. */
+:root{--navy:#203447;--blue:#456a80;--gold:#a97527;--gold-lt:#c89b4d;--cream:#eee9df;--white:#faf8f3;--text:#25343d;--muted:#4b5960;--border:#b9b3a7;--paper:#f7f3e9}
+html,body{margin:0;background:#f3efe7 url('paper-assets/paper-cotton.jpg') center top/1450px auto repeat;color:var(--text)}
+body{font-size:19px;line-height:1.48}
+p,li{color:inherit}
+h1,h2,h3,h4{color:var(--navy)}
+.nav,.nav.scrolled{background:#f8f5ec url('paper-assets/paper-cotton.jpg') center/1200px auto!important;box-shadow:0 2px 7px #27384318!important}
+.nav-inner{height:78px}
+.nav-logo-name{font-size:1.5rem!important;letter-spacing:-.035em!important}
+.nav-logo-sub{color:#775522!important}
+.nav-link{color:#253848!important}.nav-link:hover,.nav-link.active{color:#885c21!important}
+.page-header,.exec-hero,.adult-hero,.div-hero,.dlc-hero{padding-top:78px;background:#f3efe7 url('paper-assets/paper-crumpled.jpg') center/cover!important;border-bottom:0!important}
+.page-header-inner{padding-top:clamp(75px,7vw,115px)!important;padding-bottom:clamp(70px,7vw,105px)!important}
+.page-title,.hero-title{letter-spacing:-.055em!important}.page-title{font-size:clamp(4rem,8vw,8.4rem)!important}
+.page-desc{color:#33454e!important;font-size:clamp(1.25rem,1.8vw,1.65rem)!important}
+.page-eyebrow,.section-label{color:#805619!important}
+.breadcrumb{background:#eee9df url('paper-assets/paper-cotton.jpg') center/cover;border-top:1px solid #c7bfb1;border-bottom:1px solid #c7bfb1}
+.breadcrumb-inner{padding-block:.8rem}
+.section-title{font-size:clamp(3.4rem,5.2vw,6.5rem)!important;letter-spacing:-.05em!important}
+.section-title em,.page-title em{color:#a97527!important}
+.section-desc{color:#41525a!important;font-size:clamp(1.22rem,1.7vw,1.5rem)!important}
+.btn,.resource-btn,.form-submit,.newsletter-btn{min-height:50px;border-radius:0!important}
+.btn-primary,.form-submit{background:#203447!important;color:#fff!important}
+.btn-outline{border-color:#203447!important;color:#203447!important}
+/* The home photograph is a whole printed sheet, rather than a floating frame. */
+.hero{position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(760px,92svh,1080px)!important;width:100%;padding-top:78px!important;background:linear-gradient(90deg,#f5f1e9f7 0%,#f5f1e9e8 29%,#f5f1e9aa 47%,#f5f1e914 76%),url('paper-assets/moark-group-crumpled.png') center 62%/cover no-repeat!important;overflow:visible!important;border:0!important}
+.hero::before{content:none!important;display:none!important}
+.hero::after{content:''!important;display:block!important;position:absolute;z-index:8;left:0;right:0;bottom:-27px;height:57px;background:url('paper-assets/edge-crumpled-a.png') center/100% 100% no-repeat;pointer-events:none}
+.hero-inner{position:relative;z-index:2;width:100%;max-width:1600px!important;min-height:0!important;display:block!important;padding:clamp(90px,10vw,170px) clamp(32px,6vw,110px) clamp(150px,10vw,190px)!important}
+.hero-content{width:min(100%,760px);max-width:55%!important}
+.hero-eyebrow{font-size:.72rem!important;color:#6f4f23!important;letter-spacing:.13em!important;border:0!important;padding:0!important;margin-bottom:1.2rem!important}
+.hero-eyebrow-dot,.hero-accent-rule{display:none!important}
+.hero-title{font-size:clamp(5.4rem,8.4vw,10.8rem)!important;line-height:.82!important;margin-bottom:1.5rem!important;color:#1c3043!important}
+.hero-title em{color:#986920!important}.hero-title::after{width:min(29vw,340px);margin-top:.22em}
+.hero-desc{font-size:clamp(1.35rem,1.75vw,1.78rem)!important;line-height:1.36!important;color:#293b46!important;max-width:34rem!important}
+.hero-stats{max-width:580px!important;margin-top:2.6rem;border-top:1px solid #7b847f!important;padding-top:1.3rem}
+.hero-stat-value{font-size:clamp(2rem,3vw,3.1rem)!important}.hero-stat-label{color:#42515a!important}
+.hero .parallax-scene{display:block!important;z-index:3;pointer-events:none}.hero .parallax-layer:not(#pl-key){display:none!important}
+#pl-key{display:block!important;pointer-events:none!important}
+#keyWrap{display:block!important;right:clamp(20px,4vw,85px)!important;top:54%!important;width:clamp(105px,11vw,190px)!important;max-height:none!important;transform:translateY(-50%) rotate(7deg)!important;pointer-events:auto!important;filter:none!important}
+#keyWrap svg{filter:none!important;overflow:visible}
+#keyWrap:hover{transform:translateY(-53%) rotate(2deg)!important}
+.key-click-hint{bottom:-2.2rem!important;padding:.3rem .5rem!important;background:#f9f5ec!important;border:1px solid #8f8472!important;border-radius:0!important;box-shadow:3px 4px 0 #20344718!important;color:#263b48!important;font:700 .6rem/1.2 Arial,sans-serif!important;animation:none!important;opacity:1!important;white-space:normal!important;text-align:center;width:155px}
+/* Rips are placed only where one full paper section meets the next. */
+.quicklinks-bg,.mission-strip,.snapshot-bg,.values-section,.resources-strip,.social-section{position:relative;isolation:isolate;overflow:visible!important}
+.quicklinks-bg::after,.mission-strip::after,.snapshot-bg::after,.values-section::after,.resources-strip::after,.social-section::after{content:'';position:absolute;z-index:7;left:0;right:0;bottom:-27px;height:56px;background:url('paper-assets/edge-cotton-a.png') center/100% 100% no-repeat;pointer-events:none}
+.mission-strip::after,.snapshot-bg::after{background-image:url('paper-assets/edge-crumpled-b.png')}
+.resources-strip::after{background-image:url('paper-assets/edge-blue.png')}
+.page-header::after,.exec-hero::after,.adult-hero::after,.div-hero::after,.dlc-hero::after{content:none!important}
+/* Three primary service choices, colored like softly printed cardstock. */
+.quicklinks-bg{background:#f5f1e8 url('paper-assets/paper-cotton.jpg') center/1300px auto!important;padding-block:clamp(70px,7vw,115px)}
+.quicklinks-bg .section{max-width:1600px!important;padding-block:0!important}
+.quicklinks-bg .section>div{display:block!important;padding-left:0!important}
+#marty-ql-wrap{display:none!important}
+#marty-cards-col{width:100%}
+.quicklinks-bg .section-header{margin-bottom:2.6rem!important}
+.quicklinks-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:clamp(14px,2vw,30px)!important}
+.quicklink-card{position:relative;isolation:isolate;overflow:hidden;display:flex;min-height:clamp(335px,26vw,445px);padding:clamp(24px,3vw,48px)!important;border:0!important;box-shadow:5px 7px 0 #263b491c!important;background:linear-gradient(#d9e6e5d6,#d9e6e5d6),url('paper-assets/paper-crumpled.jpg') center/cover!important;transition:filter .22s,transform .22s!important}
+.quicklink-card:nth-child(2){background-image:linear-gradient(#ead6cbd6,#ead6cbd6),url('paper-assets/paper-crumpled.jpg')!important}
+.quicklink-card:nth-child(3){background-image:linear-gradient(#eddfbcd9,#eddfbcd9),url('paper-assets/paper-crumpled.jpg')!important}
+.quicklink-card:hover,.quicklink-card:focus-visible{filter:saturate(1.28) contrast(1.04);transform:translateY(-5px)!important}
+.quicklink-card::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:38px;background:url('paper-assets/paper-tear-light.svg') center/100% 100% no-repeat;pointer-events:none}
+.quicklink-icon{width:76px;height:76px;background:none!important;border:1px solid #50616a;border-radius:50%!important}
+.quicklink-icon svg{width:38px!important;height:38px!important;stroke:#253947!important}
+.quicklink-card h3{margin-top:auto;font-size:clamp(2.5rem,3.1vw,4rem)!important;line-height:.95!important;color:#233a49!important}
+.quicklink-card p{font-size:1.15rem!important;color:#334750!important;max-width:28ch}
+.quicklink-arrow{margin-bottom:1.7rem;color:#6d4b20!important;font:700 .72rem Arial,sans-serif!important;text-transform:uppercase;letter-spacing:.07em}
+.quicklinks-more{display:flex;gap:2rem;flex-wrap:wrap;margin-top:1.5rem;padding:.85rem 0;border-top:1px solid #aeb5ae}
+.quicklinks-more .quicklink-card{min-height:0;padding:0!important;display:inline-flex;flex-direction:row;gap:.5rem;align-items:center;background:none!important;border:0!important;box-shadow:none!important;filter:none!important}
+.quicklinks-more .quicklink-card::after,.quicklinks-more .quicklink-icon,.quicklinks-more .quicklink-card p{display:none!important}
+.quicklinks-more .quicklink-card h3{margin:0;font:700 .78rem Arial,sans-serif!important;letter-spacing:.06em;text-transform:uppercase}
+.quicklinks-more .quicklink-arrow{margin:0;font-size:.73rem!important}
+/* A quiet editorial opening for the district story. */
+.mission-strip{background:#e7e5dd url('paper-assets/paper-crumpled.jpg') center/1450px auto!important;padding:clamp(105px,10vw,165px) clamp(24px,5vw,70px)!important}
+.mission-strip::before{content:none!important}
+.mission-watermark{display:none!important}
+.mission-inner{max-width:1450px!important;grid-template-columns:.9fr 1.1fr!important;gap:clamp(3rem,7vw,9rem)!important;align-items:start!important}
+.mission-label{display:inline-block;color:#835e27!important;border-top:1px solid #a97527;padding-top:.7rem;font:700 .75rem Arial,sans-serif!important;letter-spacing:.14em}
+.mission-heading{font-size:clamp(4.6rem,6vw,8rem)!important;line-height:.9!important;color:#203447!important;letter-spacing:-.05em;max-width:10ch}
+.mission-heading em{color:#a97527!important;font-style:normal!important}
+.mission-pillars{gap:0!important}
+.mission-pillar{display:grid!important;grid-template-columns:70px 1fr;gap:1.3rem!important;padding:1.9rem 0!important;background:none!important;border:0!important;border-top:1px solid #9fa9a5!important;border-radius:0!important}
+.mission-pillar:last-child{border-bottom:1px solid #9fa9a5!important}
+.mission-pillar-num{font-size:2.3rem!important;color:#9c6c25!important;text-align:left!important;width:auto!important}
+.mission-pillar-content h4{font-size:clamp(2.2rem,2.5vw,3.3rem)!important;line-height:1!important;color:#203447!important}
+.mission-pillar-content p{font-size:1.27rem!important;line-height:1.4!important;color:#384c56!important}
+/* News and statistics read as clippings, not dashboard widgets. */
+.home-news-section{background:#f4f0e7 url('paper-assets/paper-cotton.jpg') center/1300px auto!important;position:relative;max-width:none!important;padding-inline:max(5vw,24px)!important}
+.home-news-section>.section-header,.home-news-section>.news-grid{max-width:1450px;margin-inline:auto}
+.home-news-section::before{content:'';position:absolute;right:3%;top:1%;width:min(32vw,490px);height:65%;background:url('paper-assets/compass-engraving.svg') center/contain no-repeat;opacity:.055;pointer-events:none}
+.news-featured{background:#263c4b url('paper-assets/paper-blue.jpg') center/cover!important}
+.news-featured-bg{background:#263c4b!important}.news-featured-art,.star{display:none!important}
+.news-featured h3{color:#fff!important;font-size:clamp(2rem,3vw,3.3rem)!important}
+.news-featured p,.news-featured-meta{color:#f0eee9!important}
+.news-item-date{border-radius:0!important;background:#eee3c9!important}
+.snapshot-bg{background:#e5e5dd url('paper-assets/paper-crumpled.jpg') center/1450px auto!important;padding-block:clamp(95px,9vw,145px)!important}
+.snapshot-card{background:transparent!important;border:0!important;border-top:1px solid #82929a!important;box-shadow:none!important;padding-inline:.4rem!important}
+.snapshot-card-bar{height:2px;background:#bdc5c3!important}.snapshot-card-fill{background:#a97527!important}
+.values-section{max-width:none!important;background:#f3eee4 url('paper-assets/paper-cotton.jpg') center/1350px auto!important;padding:clamp(100px,9vw,145px) max(5vw,24px)!important}
+.values-section>.section-header,.values-grid{max-width:1450px;margin-inline:auto}
+.values-section::before{content:'';position:absolute;right:3%;top:2%;width:min(32vw,460px);height:45%;background:url('paper-assets/proof-engraving.svg') center/contain no-repeat;opacity:.055;pointer-events:none}
+.values-grid{gap:clamp(14px,2vw,28px)!important}
+.value-card:nth-child(n){position:relative;min-height:390px;padding:clamp(28px,3.4vw,55px)!important;background:#e6ebea url('paper-assets/paper-cotton.jpg') center/cover!important;border:1px solid #aab4b2!important;color:#263947!important;box-shadow:5px 7px 0 #263b4918!important}
+.value-card:nth-child(2){background-color:#eee2d3!important;border-color:#c8b3a3!important}
+.value-card:nth-child(3){background-color:#eee7cc!important;border-color:#c6ba8d!important}
+.value-card::before{content:none!important}
+.value-card:nth-child(2)::before{background-image:url('paper-assets/compass-engraving.svg')}
+.value-card:nth-child(3)::before{background-image:url('paper-assets/elephant-engraving.svg')}
+.value-num{opacity:1!important;color:#916728!important;font-size:clamp(4rem,6vw,7rem)!important;margin-bottom:2.3rem!important}
+.value-title{font-size:clamp(2.6rem,3vw,4rem)!important;line-height:.95!important;color:#24394a!important}
+.value-desc{font-size:1.26rem!important;line-height:1.4!important;color:#334952!important}
+/* Resources is a light illustrated paper spread. */
+.resources-strip{background:#d7e3e5 url('paper-assets/paper-crumpled.jpg') center/1450px auto!important;padding:clamp(110px,10vw,165px) clamp(24px,5vw,70px)!important}
+.resources-strip::before{content:'';position:absolute;right:1%;top:1%;width:min(38vw,550px);height:80%;background:url('paper-assets/letter-engraving.svg') center/contain no-repeat;opacity:.075;pointer-events:none}
+.resources-strip::after{background-image:url('paper-assets/edge-crumpled-a.png')}
+.resources-inner{max-width:1450px!important;grid-template-columns:1fr .86fr!important;gap:clamp(3rem,6vw,8rem)!important;align-items:start!important}
+.resources-content .section-title,.resources-content .section-desc{color:#213747!important}
+.resources-content .section-title em{color:#946821!important}
+.resources-content .section-label{color:#79531e!important}
+.resource-link{border-top-color:#7f969a!important;color:#213747!important}
+.resource-link:last-child{border-bottom-color:#7f969a!important}
+.resource-link-text strong{color:#213747!important}
+.resource-link-text span{color:#43565d!important}
+.resource-link-icon{border-color:#8f6a2b!important}.resource-link-icon svg{stroke:#294554!important}
+.resources-cta-box{transform:rotate(1deg);background:#f7f3e9 url('paper-assets/paper-cotton.jpg') center/cover!important;box-shadow:8px 10px 0 #2238471b!important}
+.resources-cta-box h3{color:#203447!important}
+/* Internal pages retain their layouts, with paper carried through every chapter. */
+.section-bg,.forms-bg,.arc-section,.timeline-wrap,.social-section,.gallery,.news,.values,.schools-bg,.board-section,.contact-section{background:#eee9df url('paper-assets/paper-cotton.jpg') center/1300px auto!important}
+.section,.section-inner,.forms-inner,.timeline-inner{position:relative}
+.section:not(.values-section):not(.home-news-section){background:transparent}
+.resource-card,.forms-group,.dues-card,.org-card,.newsletter-card,.arc-card,.timeline-card,.detail-panel,.board-intro{background:#f8f5ed url('paper-assets/paper-cotton.jpg') center/1100px auto!important}
+.section-tabs{top:78px!important}
+.resource-card p,.forms-group,.org-desc,.newsletter-desc,.bylaws-card p{color:#354951!important}
+.intro-banner{background:#345268 url('paper-assets/paper-blue.jpg') center/cover!important}
+.intro-banner p{color:#fff!important}
+/* The contact page becomes a readable two-column letter and form. */
+.contact-section{max-width:1500px!important;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important;gap:clamp(3rem,6vw,7rem)!important;padding:clamp(100px,9vw,150px) clamp(24px,5vw,70px)!important;align-items:start!important}
+.contact-section>div:first-child{min-width:0}
+.contact-section>div:first-child h2{font-size:clamp(3.7rem,5vw,6rem)!important;line-height:.93!important;letter-spacing:-.05em!important;margin-bottom:1.5rem;color:#203447!important}
+.contact-section>div:first-child h2 em{color:#a97527!important;font-style:normal!important}
+.contact-section>div:first-child>p{font-size:1.35rem!important;line-height:1.42!important;color:#354951!important;max-width:31rem}
+.contact-note{background:transparent!important;border:0!important;border-top:1px solid #9a9f98!important;border-radius:0!important;padding:1rem 0!important;font-size:1.05rem!important;color:#4b5960!important}
+.contact-detail{background:transparent!important;border:0!important;border-top:1px solid #adb2aa!important;box-shadow:none!important;padding:1.2rem 0!important;align-items:start!important}
+.contact-detail-icon{background:none!important;border:1px solid #a97527!important;border-radius:0!important;width:42px!important;height:42px!important;font-size:0!important;color:#775421!important}
+.contact-detail-icon::before{content:'01';font:700 .7rem Arial,sans-serif;letter-spacing:.06em}
+.contact-detail:nth-child(2) .contact-detail-icon::before{content:'02'}
+.contact-detail:nth-child(3) .contact-detail-icon::before{content:'03'}
+.contact-detail:nth-child(4) .contact-detail-icon::before{content:'04'}
+.contact-detail-text{min-width:0;overflow-wrap:anywhere}
+.contact-detail-text strong{font-family:var(--ff-display)!important;font-size:1.6rem!important;font-weight:500!important;color:#203447!important}
+.contact-detail-text span,.contact-detail-text a{font-size:1.05rem!important;color:#344a56!important}
+.contact-form-wrap{background:#f9f6ef url('paper-assets/paper-cotton.jpg') center/1050px auto!important;border:1px solid #b7b0a2!important;box-shadow:7px 9px 0 #20344718!important;padding:clamp(28px,4vw,65px)!important}
+.contact-form-wrap h3{font-size:clamp(2.8rem,3vw,4rem)!important;line-height:1!important}
+.contact-form-wrap>p{font-size:1.2rem!important;color:#3b4d55!important}
+.form-label{color:#263c4a!important;font:700 .72rem Arial,sans-serif!important;text-transform:uppercase;letter-spacing:.06em}
+.form-input,.form-textarea,.form-select{background:#fffdf8!important;color:#243846!important;border:1px solid #9da7a3!important;font:1.12rem var(--ff-body)!important}
+.form-input::placeholder,.form-textarea::placeholder{color:#616c6e!important;opacity:1}
+.form-input:focus,.form-textarea:focus{outline:2px solid #a97527!important;outline-offset:2px}
+.social-section{text-align:center}
+/* Utility page contrast. */
+.notfound{background:#e8e4da url('paper-assets/paper-crumpled.jpg') center/cover!important;color:#203447!important}
+.notfound-bg,.notfound-shape{display:none!important}
+.notfound-number{color:#203447!important;-webkit-text-stroke:0!important;font-size:clamp(7rem,16vw,12rem)!important}
+.notfound-eyebrow,.notfound-title{color:#203447!important}
+.notfound-title em{color:#946821!important}
+.notfound-desc{color:#364a55!important;font-size:1.35rem!important;line-height:1.4!important}
+.notfound-link{background:#f8f5ed!important;color:#203447!important;border:1px solid #b7b0a2!important}
+.notfound-link:hover{background:#e5d5b3!important}
+.notfound-cta{background:#203447!important;color:#fff!important}
+footer{background:#203447 url('paper-assets/paper-blue.jpg') center/cover!important;border-top:0!important}
+footer::before{content:''!important;display:block!important;position:absolute;z-index:8;left:0;right:0;top:-29px;height:57px;background:url('paper-assets/edge-cotton-b.png') center/100% 100% no-repeat;pointer-events:none}
+.footer-col a,.footer-brand p,.footer-copy{color:#f0eee8!important}
+@media(max-width:1100px){.hero-content{max-width:63%!important}.mission-inner,.resources-inner{gap:3rem!important}}
+@media(max-width:900px){.hero-content{max-width:74%!important}.quicklinks-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}.quicklink-card{min-height:360px;padding:25px!important}.quicklink-card h3{font-size:2.4rem!important}.mission-inner,.resources-inner{grid-template-columns:1fr!important}.mission-heading{max-width:13ch}.contact-section{grid-template-columns:1fr!important}}
+@media(max-width:680px){.nav-inner{height:68px}.page-header,.hero{padding-top:68px!important}.section-tabs{top:68px!important}.hero{min-height:850px!important;align-items:flex-start;background-image:linear-gradient(#f5f1e9ed 0%,#f5f1e9d7 48%,#f5f1e951 78%),url('paper-assets/moark-group-crumpled.png')!important;background-position:center,center bottom!important}.hero-inner{padding:72px 24px 220px!important}.hero-content{max-width:100%!important}.hero-title{font-size:clamp(4.1rem,15vw,6.5rem)!important}.hero-desc{font-size:1.22rem!important;max-width:25rem!important}.hero-stats{grid-template-columns:repeat(2,1fr);max-width:95%!important}.hero-stat-value{font-size:2rem!important}#keyWrap{display:block!important;top:auto!important;bottom:60px!important;right:20px!important;width:75px!important;transform:rotate(8deg)!important}.key-click-hint{display:none!important}.quicklinks-bg{padding-block:90px}.quicklinks-grid,.values-grid{grid-template-columns:1fr!important}.quicklink-card{min-height:320px!important}.quicklink-card h3{font-size:3rem!important}.quicklinks-more{display:grid;gap:1rem}.mission-strip,.resources-strip{padding-inline:24px!important}.mission-heading{font-size:clamp(4rem,13vw,6.2rem)!important}.value-card:nth-child(n){min-height:300px}.value-num{margin-bottom:1rem!important}.resources-cta-box{transform:none!important}.contact-section{padding:85px 24px!important}.contact-section>div:first-child h2{font-size:clamp(3.3rem,12vw,5rem)!important}.form-row{grid-template-columns:1fr!important}.notfound{padding-top:7rem!important}}
+@media(prefers-reduced-motion:reduce){.quicklink-card,#keyWrap{transition:none!important}}
+/* Color the paper itself and give neighboring sheets a visible cast shadow. */
+.mission-strip,.snapshot-bg,.resources-strip,.values-section,.section-bg,.forms-bg,.arc-section,.timeline-wrap,.social-section{background-blend-mode:multiply!important}
+.value-card:nth-child(n),.resources-cta-box{background-blend-mode:multiply!important}
+.hero{z-index:8}.quicklinks-bg{z-index:7}.mission-strip{z-index:6}.home-news-section{z-index:5}.snapshot-bg{z-index:4}.values-section{z-index:3}.resources-strip{z-index:2}
+.hero::after,.quicklinks-bg::after,.mission-strip::after,.snapshot-bg::after,.values-section::after,.resources-strip::after,.social-section::after{filter:drop-shadow(0 5px 4px #263b4938)}
+/* Subtle diagrams behind inner-page opening spreads. */
+.page-header{position:relative;isolation:isolate}
+.page-header::before{content:none!important}
+body:has(.resource-grid) .page-header::before{background-image:url('paper-assets/letter-engraving.svg')}
+body:has(.board-grid) .page-header::before{background-image:url('paper-assets/compass-engraving.svg')}
+body:has(.contact-section) .page-header::before{background-image:url('paper-assets/typewriter-engraving.svg')}
+body:has(.timeline-grid) .page-header::before{background-image:url('paper-assets/hourglass-engraving.svg')}
+body:has(.arc-section) .page-header::before{background-image:url('paper-assets/letter-engraving.svg')}
+.page-header-inner{position:relative;z-index:1}
+/* Emblems and numbered marks replace large emoji tiles. */
+.org-logo{background:#e4ded1!important;border:1px solid #aeb0a4!important;border-radius:0!important;color:#263c49!important}
+.org-logo span{font:700 .82rem Arial,sans-serif!important;letter-spacing:.04em;color:#263c49!important}
+.intro-banner-icon{font-size:0!important;opacity:1!important;width:92px;height:92px;background:url('paper-assets/compass-engraving.svg') center/contain no-repeat;filter:brightness(0) invert(1);flex-shrink:0}
+.dlc-detail-icon,.packet-icon,.bylaws-icon{font-size:0!important;background:none!important;border:1px solid #a97527!important;color:#805a22!important;border-radius:0!important}
+.dlc-detail-icon::before,.packet-icon::before,.bylaws-icon::before{content:'◆';font:700 1rem Georgia,serif}
+.dlc-detail:nth-child(2) .dlc-detail-icon::before{content:'○'}
+.dlc-detail:nth-child(3) .dlc-detail-icon::before{content:'□'}
+.dlc-detail:nth-child(4) .dlc-detail-icon::before{content:'✦'}
+.cal-empty-icon,.detail-empty .icon{font-size:0!important}.cal-empty-icon::before,.detail-empty .icon::before{content:'—';font:2rem var(--ff-display)}
+@media(max-width:680px){.page-header::before{width:67vw;right:-12%;opacity:.045}.mission-strip::before,.resources-strip::before{opacity:.045}.quicklinks-bg::after,.mission-strip::after,.snapshot-bg::after,.values-section::after,.resources-strip::after{height:38px;bottom:-18px}footer::before{height:40px;top:-20px}}
+/* The photograph and colored cards are the torn sheets themselves. */
+.hero{background-image:linear-gradient(90deg,#f5f1e9f2 0%,#f5f1e9da 23%,#f5f1e980 42%,#f5f1e900 65%),url('paper-assets/moark-group-crumpled.png')!important;margin-bottom:-35px;-webkit-mask-image:linear-gradient(#000 0 0),url('paper-assets/edge-mask-bottom.png');mask-image:linear-gradient(#000 0 0),url('paper-assets/edge-mask-bottom.png');-webkit-mask-size:100% calc(100% - 60px),100% 60px;mask-size:100% calc(100% - 60px),100% 60px;-webkit-mask-position:top,bottom;mask-position:top,bottom;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;filter:drop-shadow(0 6px 4px #263b4938)}
+.hero::after{content:none!important;display:none!important}
+.hero::before{content:''!important;display:block!important;position:absolute;inset:0;z-index:1;background:url('paper-assets/paper-crumpled.jpg') center/cover;mix-blend-mode:multiply;opacity:.25;pointer-events:none}
+.quicklink-card{-webkit-mask-image:linear-gradient(#000 0 0),url('paper-assets/edge-mask-bottom.png');mask-image:linear-gradient(#000 0 0),url('paper-assets/edge-mask-bottom.png');-webkit-mask-size:100% calc(100% - 46px),100% 46px;mask-size:100% calc(100% - 46px),100% 46px;-webkit-mask-position:top,bottom;mask-position:top,bottom;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;padding-bottom:62px!important;box-shadow:none!important;filter:drop-shadow(5px 7px 2px #263b4925)}
+.quicklink-card::after{content:none!important;display:none!important}
+.quicklinks-more .quicklink-card{-webkit-mask-image:none;mask-image:none;padding-bottom:0!important;filter:none!important}
+/* Restore the original gold key and every parallax layer from the monorepo. */
+.hero .parallax-layer:not(#pl-key){display:block!important}
+#keyWrap{top:50%!important;right:5%!important;bottom:auto!important;width:min(38vw,42vh,420px)!important;max-height:calc(100svh - 78px - 3rem)!important;transform:translateY(-50%)!important;filter:none!important}
+#keyWrap:hover{transform:translateY(-50%)!important}
+#keyWrap svg{filter:drop-shadow(0 8px 40px rgba(200,150,42,.35)) drop-shadow(0 2px 8px rgba(200,150,42,.2))!important}
+#keyWrap:hover svg{filter:drop-shadow(0 8px 40px rgba(200,150,42,.55)) drop-shadow(0 2px 8px rgba(200,150,42,.35))!important}
+.key-click-hint{bottom:-3.5rem!important;width:auto!important;padding:.45rem 1.1rem .45rem .9rem!important;border:1.5px solid rgba(200,150,42,.55)!important;border-radius:100px!important;background:rgba(10,22,40,.75)!important;color:#f0c14b!important;box-shadow:0 0 18px #c8962a33!important;font:600 .72rem Arial,sans-serif!important;letter-spacing:.1em!important;white-space:nowrap!important;animation:hintpulse 2.8s ease-in-out infinite!important}
+@media(max-width:900px){#keyWrap{right:2%!important;width:min(24vw,33vh,235px)!important}}
+@media(max-width:680px){.hero{background-image:linear-gradient(#f5f1e9f5 0%,#f5f1e9e7 39%,#f5f1e995 65%,#f5f1e925 100%),url('paper-assets/moark-group-crumpled.png')!important;background-position:center,center bottom!important}.hero::before{opacity:.18}#keyWrap{display:block!important;top:auto!important;right:17px!important;bottom:67px!important;width:84px!important;max-height:none!important;transform:none!important}.key-click-hint{display:none!important}.quicklink-card{-webkit-mask-size:100% calc(100% - 36px),100% 36px;mask-size:100% calc(100% - 36px),100% 36px;padding-bottom:47px!important}}
+.quicklinks-more .quicklink-card{min-height:0!important;height:auto!important;max-height:none!important;align-self:start!important;justify-content:flex-start!important}
+.quicklinks-more .quicklink-card h3{margin:0!important}
+@media(max-width:680px){.hero{background-image:linear-gradient(#f5f1e9eb 0%,#f5f1e9d2 34%,#f5f1e970 56%,#f5f1e900 85%),url('paper-assets/moark-group-crumpled.png')!important}.quicklinks-more .quicklink-card{padding:0!important}}
+#pl-glow{overflow:hidden!important}
+@media(max-width:680px){.page-header::before{right:0!important}.board-grid{grid-template-columns:minmax(0,1fr)!important}.board-card{min-width:0!important}}
+/* Keep the district figures on a legible printed strip over the photograph. */
+.hero-stats{width:100%!important;max-width:650px!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:0!important;margin-top:2.5rem!important;padding:1.25rem 1.4rem!important;border:1px solid #aeb2aa!important;background:#f4f0e7 url('paper-assets/paper-cotton.jpg') center/1100px auto!important;background-blend-mode:multiply!important;box-shadow:6px 8px 0 #152a3840!important}
+.hero-stats>div{min-width:0;padding:0 .75rem;border-left:1px solid #b6beb9}
+.hero-stats>div:first-child{border-left:0;padding-left:0}
+.hero-stat-value{font-size:clamp(2.15rem,2.8vw,3rem)!important;line-height:1.02!important;color:#203447!important;font-variant-numeric:lining-nums tabular-nums}
+.hero-stat-label{margin-top:.5rem!important;color:#334951!important;font:700 .72rem/1.25 Arial,sans-serif!important;letter-spacing:.045em!important;text-transform:uppercase}
+@media(max-width:680px){.hero-stats{max-width:100%!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:1rem 1.15rem!important}.hero-stats>div{padding:.75rem .4rem!important;border-left:0}.hero-stats>div:nth-child(even){padding-left:1rem!important;border-left:1px solid #b6beb9}.hero-stats>div:nth-child(n+3){border-top:1px solid #b6beb9}.hero-stat-value{font-size:clamp(2.1rem,8vw,2.7rem)!important}.hero-stat-label{font-size:.72rem!important;line-height:1.3!important}}
+/* MO-ARK gold, navy, and Key Club blue printed on textured cardstock. */
+.quicklinks-grid>.quicklink-card{background-image:url('paper-assets/paper-crumpled.jpg')!important;background-blend-mode:multiply!important;transition:background-color .24s,transform .22s,filter .22s!important}
+.quicklinks-grid>.quicklink-card:nth-child(1){background-color:#f1e1b8!important}
+.quicklinks-grid>.quicklink-card:nth-child(2){background-color:#d9e0e8!important}
+.quicklinks-grid>.quicklink-card:nth-child(3){background-color:#cbddec!important}
+.quicklinks-grid>.quicklink-card:nth-child(1):is(:hover,:focus-visible){background-color:#e9cd88!important}
+.quicklinks-grid>.quicklink-card:nth-child(2):is(:hover,:focus-visible){background-color:#b8c9d9!important}
+.quicklinks-grid>.quicklink-card:nth-child(3):is(:hover,:focus-visible){background-color:#a5c7e1!important}
+/* Cut each chapter's own paper instead of laying a mismatched edge image on it. */
+.quicklinks-bg,.mission-strip,.home-news-section,.snapshot-bg,.values-section,.resources-strip,.social-section{margin-bottom:-34px;-webkit-mask-image:linear-gradient(#000 0 0),url('paper-assets/edge-mask-bottom.png');mask-image:linear-gradient(#000 0 0),url('paper-assets/edge-mask-bottom.png');-webkit-mask-size:100% calc(100% - 60px),100% 60px;mask-size:100% calc(100% - 60px),100% 60px;-webkit-mask-position:top,bottom;mask-position:top,bottom;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;filter:drop-shadow(0 5px 4px #263b4938)}
+.quicklinks-bg::after,.mission-strip::after,.home-news-section::after,.snapshot-bg::after,.values-section::after,.resources-strip::after,.social-section::after{content:none!important;display:none!important}
+footer{position:relative;z-index:1}
+footer::before{top:-30px!important;height:62px!important;background:#203447 url('paper-assets/paper-blue.jpg') center/cover!important;background-blend-mode:multiply!important;-webkit-mask-image:url('paper-assets/edge-mask-bottom.png');mask-image:url('paper-assets/edge-mask-bottom.png');-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;transform:rotate(180deg);filter:drop-shadow(0 -5px 4px #11233055)}
+body:has(.resources-strip) footer::before,body:has(.social-section) footer::before{display:none!important}
+@media(max-width:680px){body #marty-chat-btn{width:54px;height:54px;display:grid!important;place-items:center;background:#203447!important;border:2px solid #c8962a!important;border-radius:50%;box-shadow:0 3px 10px #14263355}body #marty-chat-btn svg{width:31px;height:48px;filter:none}body #mc-label,body #mc-notif{display:none!important}}
+@media(max-width:430px){#keyWrap{width:64px!important;right:22px!important}}

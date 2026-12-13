@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="marty-chat.js"></script>
+<script src="marty-chat.js?v=4"></script>
 <script src="site-search.js"></script>
 
 <meta charset="UTF-8">
@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="base.css">
-<script src="components.js"></script>
+<script src="components.js?v=2"></script>
 <style>
   :root{
     --navy:#0A1628;--blue:#1A3A6B;--gold:#C8962A;--gold-lt:#F0C14B;--cream:#F7F4EE;--white:#FFFFFF;
@@ -193,6 +193,10 @@
   @media(max-width:1024px){.footer-top{grid-template-columns:1fr 1fr;gap:2rem;}}
   @media(max-width:768px){.nav-links{display:none;}.nav-toggle{display:flex;}.footer-top{grid-template-columns:1fr;}.timeline-grid{min-width:1300px;}}
 </style>
+<link rel="stylesheet" href="paper-revision.css?v=4">
+<link rel="stylesheet" href="paper-v2.css?v=9">
+<link rel="stylesheet" href="paper-v3.css?v=2">
+<link rel="stylesheet" href="monochrome-woodcuts.css?v=1">
 </head>
 <body>
 
@@ -323,7 +327,7 @@
         <!-- DETAIL PANEL — sits above the timeline -->
         <div class="detail-panel" id="detailPanel">
           <div class="detail-empty">
-            <span class="icon">🗓️</span>
+            <span class="icon" aria-hidden="true"></span>
             <span>Select an initiative from the sidebar or the timeline to see what it's all about. Each colored bar shows when that initiative is active during the service year.</span>
           </div>
         </div>
@@ -349,7 +353,7 @@
             <span class="nav-logo-sub">Key Club International</span>
           </div>
         </div>
-        <p>Serving the home, school, and community across Missouri and Arkansas since 1947. One of 33 districts of Key Club International.</p>
+        <p>Serving the home, school, and community across Missouri and Arkansas since 1947. One of 34 districts of Key Club International.</p>
       </div>
       <div class="footer-col">
         <h4>About</h4>
@@ -602,7 +606,7 @@
     // Detail panel
     const panel = document.getElementById('detailPanel');
     if (!ev){
-      panel.innerHTML = `<div class="detail-empty"><span class="icon">🗓️</span><span>Select an initiative from the sidebar or the timeline to see what it's all about.</span></div>`;
+      panel.innerHTML = `<div class="detail-empty"><span class="icon" aria-hidden="true"></span><span>Select an initiative from the sidebar or the timeline to see what it's all about.</span></div>`;
       return;
     }
     const meta = CAT_META[ev.cat];
@@ -624,7 +628,7 @@
         <div class="detail-body">
           <span class="detail-tag" style="background:${meta.color};">${meta.label}</span>
           <h3 class="detail-title">${ev.name}</h3>
-          <div class="detail-months">📅 ${monthLabels}</div>
+          <div class="detail-months">${monthLabels}</div>
           <p class="detail-desc">${ev.desc}</p>
         </div>
       </div>`;

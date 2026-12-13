@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="marty-chat.js"></script>
+<script src="marty-chat.js?v=4"></script>
 <script src="site-search.js"></script>
 
 <meta charset="UTF-8">
@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="base.css">
-<script src="components.js"></script>
+<script src="components.js?v=2"></script>
 <style>
 
   /* DLC HERO - Space themed */
@@ -336,6 +336,10 @@
   @media(max-width:1024px){.dlc-hero-inner{grid-template-columns:1fr;gap:2.5rem;}.packet-card{flex-direction:column;gap:1.5rem;}.footer-top{grid-template-columns:1fr 1fr;}}
   @media(max-width:768px){.nav-links{display:none;}.nav-toggle{display:flex;}.dlc-actions{flex-direction:column;}.footer-top{grid-template-columns:1fr;}}
 </style>
+<link rel="stylesheet" href="paper-revision.css?v=4">
+<link rel="stylesheet" href="paper-v2.css?v=9">
+<link rel="stylesheet" href="paper-v3.css?v=2">
+<link rel="stylesheet" href="monochrome-woodcuts.css?v=1">
 </head>
 <body>
 
@@ -437,28 +441,28 @@
     <div class="dlc-card">
       <h3>Event Details</h3>
       <div class="dlc-detail">
-        <div class="dlc-detail-icon">📍</div>
+        <div class="dlc-detail-icon" aria-hidden="true"><img class="mono-woodcut" src="paper-assets/event-venue-woodcut.png" alt=""></div>
         <div class="dlc-detail-text">
           <strong>University Plaza Hotel</strong>
           <span>333 S. John Q. Hammons Pkwy, Springfield, MO 65806</span>
         </div>
       </div>
       <div class="dlc-detail">
-        <div class="dlc-detail-icon">📅</div>
+        <div class="dlc-detail-icon" aria-hidden="true"><img class="mono-woodcut" src="paper-assets/event-calendar-woodcut.png" alt=""></div>
         <div class="dlc-detail-text">
           <strong>March 4-6, 2027</strong>
           <span>Thursday through Saturday</span>
         </div>
       </div>
       <div class="dlc-detail">
-        <div class="dlc-detail-icon">📋</div>
+        <div class="dlc-detail-icon" aria-hidden="true"><img class="mono-woodcut" src="paper-assets/event-deadline-woodcut.png" alt=""></div>
         <div class="dlc-detail-text">
           <strong>Forms Deadline: February 1, 2027</strong>
           <span>Submit by Feb 1 to appear on the DLC t-shirt</span>
         </div>
       </div>
       <div class="dlc-detail">
-        <div class="dlc-detail-icon">🏆</div>
+        <div class="dlc-detail-icon" aria-hidden="true"><img class="mono-woodcut" src="paper-assets/event-leadership-woodcut.png" alt=""></div>
         <div class="dlc-detail-text">
           <strong>Forums, contests, elections</strong>
           <span>Celebrate a year of service and elect new board members</span>
@@ -477,14 +481,21 @@
 </div>
 
 <!-- WHAT IS DLC -->
-<div class="section">
+<nav class="section-tabs" aria-label="DLC sections">
+  <div class="section-tabs-inner" data-count="3">
+    <a href="#overview" class="section-tab active">DLC Overview</a>
+    <a href="#packet" class="section-tab">Info Packet</a>
+    <a href="#calendar" class="section-tab">Calendar</a>
+  </div>
+</nav>
+<div class="section" id="overview">
   <div class="section-label fade-in">About DLC</div>
   <h2 class="section-title fade-in">What is <em>DLC?</em></h2>
   <p style="font-size:1.0625rem;color:var(--muted);line-height:1.8;max-width:70ch;margin-top:0.5rem;" class="fade-in">DLC stands for District Leadership Conference. At DLC, Mo-Ark Key Club members can get together, attend various forums, participate in contests, and celebrate a year of service — as well as elect new members to the board. It's the highlight of the Key Club year in the Missouri-Arkansas District.</p>
 
   <!-- INFORMATIONAL PACKET -->
-  <div class="packet-card fade-in" style="margin-top:3rem;">
-    <div class="packet-icon">🚀</div>
+  <div class="packet-card fade-in" id="packet" style="margin-top:3rem;">
+    <div class="packet-icon" aria-hidden="true"><img class="mono-woodcut" src="paper-assets/dlc-packet-woodcut.png" alt=""></div>
     <div class="packet-text">
       <h3>Start Here: DLC Informational Packet</h3>
       <p>The DLC Informational Packet contains important information regarding everything about our DLC! Please go through it to fully understand how to prepare for DLC.</p>
@@ -517,7 +528,7 @@
 
     <!-- EXTENDED CALENDAR BANNER -->
     <a href="extended-calendar.html" data-smooth-nav class="packet-card fade-in" style="margin-bottom:3rem;text-decoration:none;cursor:pointer;transition:transform var(--transition),box-shadow var(--transition);" onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 12px 36px rgba(10,22,40,0.25)';" onmouseout="this.style.transform='';this.style.boxShadow='';">
-      <div class="packet-icon">🗓️</div>
+      <div class="packet-icon" aria-hidden="true"><img class="mono-woodcut" src="paper-assets/dlc-forms-woodcut.png" alt=""></div>
       <div class="packet-text">
         <h3>Extended Calendar — Year-Long Initiatives</h3>
         <p>Explore the full 2026–2027 district timeline of initiatives, promotions, training, and campaigns laid out month by month. Click any item to see what it's all about.</p>
@@ -604,7 +615,7 @@
             <span class="nav-logo-sub">Key Club International</span>
           </div>
         </div>
-        <p>Serving the home, school, and community across Missouri and Arkansas since 1947. One of 33 districts of Key Club International.</p>
+        <p>Serving the home, school, and community across Missouri and Arkansas since 1947. One of 34 districts of Key Club International.</p>
       </div>
       <div class="footer-col">
         <h4>About</h4>
@@ -760,7 +771,7 @@
     const container = document.getElementById('calEventList');
     const filtered = filter === 'all' ? EVENTS : EVENTS.filter(e => e.type === filter);
     if (!filtered.length) {
-      container.innerHTML = `<div class="cal-empty"><div class="cal-empty-icon">📅</div><p>No events match this filter.</p></div>`;
+      container.innerHTML = `<div class="cal-empty"><div class="cal-empty-icon" aria-hidden="true"></div><p>No events match this filter.</p></div>`;
       return;
     }
     const groups = groupEvents(filtered);
@@ -925,5 +936,6 @@
   });
 </script>
 <script src="transitions.js"></script>
+<script src="paper-tabs.js"></script>
 </body>
 </html>

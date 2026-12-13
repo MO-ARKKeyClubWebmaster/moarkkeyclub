@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="marty-chat.js"></script>
+<script src="marty-chat.js?v=4"></script>
 <script src="site-search.js"></script>
 
 <meta charset="UTF-8">
@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="base.css">
-<script src="components.js"></script>
+<script src="components.js?v=2"></script>
 <style>
   :root{--navy:#0A1628;--blue:#1A3A6B;--gold:#C8962A;--gold-lt:#F0C14B;--cream:#F7F4EE;--white:#FFFFFF;--text:#1C1C1C;--muted:#5A5A6A;--border:rgba(10,22,40,0.12);--radius:14px;--radius-sm:8px;--ff-display:'DM Serif Display',Georgia,serif;--ff-body:'DM Sans',system-ui,sans-serif;--transition:0.25s cubic-bezier(0.4,0,0.2,1);--shadow-card:0 2px 12px rgba(10,22,40,0.08),0 1px 3px rgba(10,22,40,0.06);--shadow-hover:0 8px 32px rgba(10,22,40,0.14),0 2px 8px rgba(10,22,40,0.08);}
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
@@ -140,6 +140,9 @@
   @media(max-width:1024px){.intro-banner{flex-direction:column;gap:1.5rem;}.footer-top{grid-template-columns:1fr 1fr;gap:2rem;}}
   @media(max-width:768px){.nav-links{display:none;}.nav-toggle{display:flex;}.cards-grid{grid-template-columns:1fr;}.section-tab{padding:0.75rem 1rem;font-size:0.8rem;}.footer-top{grid-template-columns:1fr;}}
 </style>
+<link rel="stylesheet" href="paper-revision.css?v=4">
+<link rel="stylesheet" href="paper-v2.css?v=9">
+<link rel="stylesheet" href="paper-v3.css?v=2">
 </head>
 <body>
 
@@ -246,7 +249,7 @@
 <div id="partners" class="section">
 
   <div class="intro-banner fade-in">
-    <div class="intro-banner-icon">🤝</div>
+    <div class="intro-banner-icon" aria-hidden="true"></div>
     <div class="intro-banner-text">
       <h3>Why Service Partners?</h3>
       <p>Key Club International partners with select organizations that align with our mission of service, leadership, and community. These partnerships give your club access to resources, opportunities, and causes that extend the impact of your service work beyond your local community.</p>
@@ -285,7 +288,7 @@
     <div class="org-card fade-in">
       <div class="org-card-top">
         <div class="org-logo" style="background:#f4511e;">
-          <span style="font-size:1.5rem;">🏫</span>
+          <span style="font-size:1.5rem;">S</span>
         </div>
         <div>
           <div class="org-name">Schoolhouse</div>
@@ -304,7 +307,7 @@
     <div class="org-card fade-in">
       <div class="org-card-top">
         <div class="org-logo" style="background:#e8f4f8;">
-          <span style="font-size:1.75rem;">🏠</span>
+          <span style="font-size:1.75rem;">EL</span>
         </div>
         <div>
           <div class="org-name">Erika's Lighthouse</div>
@@ -361,7 +364,7 @@
       <div class="org-card fade-in">
         <div class="org-card-top">
           <div class="org-logo" style="background:#009edb;">
-            <span style="font-size:1.75rem;">🌐</span>
+            <span style="font-size:1.75rem;">U</span>
           </div>
           <div>
             <div class="org-name">UNICEF</div>
@@ -399,7 +402,7 @@
     <div class="org-card fade-in">
       <div class="org-card-top">
         <div class="org-logo" style="background:var(--navy);">
-          <span style="font-size:1.75rem;">🎓</span>
+          <span style="font-size:1.75rem;">YOF</span>
         </div>
         <div>
           <div class="org-name">Youth Opportunities Fund</div>
@@ -418,7 +421,7 @@
     <div class="org-card fade-in">
       <div class="org-card-top">
         <div class="org-logo" style="background:var(--navy);">
-          <span style="font-size:1.75rem;">🏅</span>
+          <span style="font-size:1.75rem;">GLC</span>
         </div>
         <div>
           <div class="org-name">Global Leadership Certificate</div>
@@ -458,7 +461,7 @@
             <span class="nav-logo-sub">Key Club International</span>
           </div>
         </div>
-        <p>Serving the home, school, and community across Missouri and Arkansas since 1947. One of 33 districts of Key Club International.</p>
+        <p>Serving the home, school, and community across Missouri and Arkansas since 1947. One of 34 districts of Key Club International.</p>
       </div>
       <div class="footer-col">
         <h4>About</h4>

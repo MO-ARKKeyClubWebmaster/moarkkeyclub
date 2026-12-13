@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="marty-chat.js"></script>
+<script src="marty-chat.js?v=4"></script>
 <script src="site-search.js"></script>
 
 <meta charset="UTF-8">
@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="base.css">
-<script src="components.js"></script>
+<script src="components.js?v=2"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
 <style>
   .page-header{padding-top:68px;background:var(--navy);position:relative;overflow:hidden;}
@@ -317,6 +317,11 @@
     margin-top: 2px;
   }
 </style>
+<link rel="stylesheet" href="paper-revision.css?v=4">
+<link rel="stylesheet" href="paper-v2.css?v=9">
+<link rel="stylesheet" href="paper-v3.css?v=2">
+<link rel="stylesheet" href="monochrome-woodcuts.css?v=1">
+<link rel="stylesheet" href="board-portraits.css?v=1">
 </head>
 <body>
 
@@ -459,86 +464,76 @@
   <div class="board-group-title">Executive Board Members</div>
   <p style="font-size:0.875rem;color:var(--muted);margin-bottom:1.5rem;">These positions are the officers of the board. They fulfill the day-to-day staff and administrative work needed to keep things running.</p>
   <div class="board-grid" id="exec-grid">
-    <div class="board-card fade-in" data-img="Board Photos/governor.png" style="cursor:pointer;" onclick="window.location='exec-profile.html?id=governor'">
-      <div class="board-card-inner">
-        <div class="board-card-front">
-          <div class="board-avatar">G</div>
-          <div class="board-name">Dakota Menning</div>
-          <div class="board-role">Governor</div>
-          <div class="board-email">governor@moarkkeyclub.org</div>
-        </div>
-        <div class="board-card-back">
-          <div class="board-card-back-overlay">
-            <div class="board-card-back-name">Dakota Menning</div>
-            <div class="board-card-back-role">Governor</div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="board-card fade-in" data-img="Board Photos/secretary.png" style="cursor:pointer;" onclick="window.location='exec-profile.html?id=secretary'">
-      <div class="board-card-inner">
-        <div class="board-card-front">
-          <div class="board-avatar">S</div>
-          <div class="board-name">Omar Vargas Garcia</div>
-          <div class="board-role">Secretary</div>
-          <div class="board-email">secretary@moarkkeyclub.org</div>
-        </div>
-        <div class="board-card-back">
-          <div class="board-card-back-overlay">
-            <div class="board-card-back-name">Omar Vargas Garcia</div>
-            <div class="board-card-back-role">Secretary</div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="board-card fade-in" data-img="Board Photos/treasurer.png" style="cursor:pointer;" onclick="window.location='exec-profile.html?id=treasurer'">
-      <div class="board-card-inner">
-        <div class="board-card-front">
-          <div class="board-avatar">T</div>
-          <div class="board-name">Abraham Ireland</div>
-          <div class="board-role">Treasurer</div>
-          <div class="board-email">treasurer@moarkkeyclub.org</div>
-        </div>
-        <div class="board-card-back">
-          <div class="board-card-back-overlay">
-            <div class="board-card-back-name">Abraham Ireland</div>
-            <div class="board-card-back-role">Treasurer</div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="board-card fade-in" data-img="Board Photos/webmaster.png" style="cursor:pointer;" onclick="window.location='exec-profile.html?id=webmaster'">
-      <div class="board-card-inner">
-        <div class="board-card-front">
-          <div class="board-avatar">W</div>
-          <div class="board-name">Rahul Awasthi</div>
-          <div class="board-role">Webmaster</div>
-          <div class="board-email">webmaster@moarkkeyclub.org</div>
-        </div>
-        <div class="board-card-back">
-          <div class="board-card-back-overlay">
-            <div class="board-card-back-name">Rahul Awasthi</div>
-            <div class="board-card-back-role">Webmaster</div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="board-card fade-in" data-img="Board Photos/editor.png" style="cursor:pointer;" onclick="window.location='exec-profile.html?id=editor'">
-      <div class="board-card-inner">
-        <div class="board-card-front">
-          <div class="board-avatar">E</div>
-          <div class="board-name">Nandu Rakesh Nair</div>
-          <div class="board-role">Editor</div>
-          <div class="board-email">editor@moarkkeyclub.org</div>
-        </div>
-        <div class="board-card-back">
-          <div class="board-card-back-overlay">
-            <div class="board-card-back-name">Nandu Rakesh Nair</div>
-            <div class="board-card-back-role">Editor</div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <a class="board-card fade-in" href="exec-profile.html?id=governor" data-img="Board Photos/governor.png" aria-label="View Dakota Menning's page">
+      <span class="board-portrait" aria-hidden="true">
+        <span class="board-portrait-fallback">DM</span>
+        <img class="board-portrait-img" src="Board Photos/governor.png" alt="Portrait of Dakota Menning" loading="lazy">
+      </span>
+      <span class="board-paper">
+        <span class="board-paper-copy">
+          <span class="board-name">Dakota Menning</span>
+          <span class="board-role">Governor</span>
+          <span class="board-email">governor@moarkkeyclub.org</span>
+        </span>
+        <span class="board-plus" aria-hidden="true">+</span>
+      </span>
+    </a>
+    <a class="board-card fade-in" href="exec-profile.html?id=secretary" data-img="Board Photos/secretary.png" aria-label="View Omar Vargas Garcia's page">
+      <span class="board-portrait" aria-hidden="true">
+        <span class="board-portrait-fallback">OV</span>
+        <img class="board-portrait-img" src="Board Photos/secretary.png" alt="Portrait of Omar Vargas Garcia" loading="lazy">
+      </span>
+      <span class="board-paper">
+        <span class="board-paper-copy">
+          <span class="board-name">Omar Vargas Garcia</span>
+          <span class="board-role">Secretary</span>
+          <span class="board-email">secretary@moarkkeyclub.org</span>
+        </span>
+        <span class="board-plus" aria-hidden="true">+</span>
+      </span>
+    </a>
+    <a class="board-card fade-in" href="exec-profile.html?id=treasurer" data-img="Board Photos/treasurer.png" aria-label="View Abraham Ireland's page">
+      <span class="board-portrait" aria-hidden="true">
+        <span class="board-portrait-fallback">AI</span>
+        <img class="board-portrait-img" src="Board Photos/treasurer.png" alt="Portrait of Abraham Ireland" loading="lazy">
+      </span>
+      <span class="board-paper">
+        <span class="board-paper-copy">
+          <span class="board-name">Abraham Ireland</span>
+          <span class="board-role">Treasurer</span>
+          <span class="board-email">treasurer@moarkkeyclub.org</span>
+        </span>
+        <span class="board-plus" aria-hidden="true">+</span>
+      </span>
+    </a>
+    <a class="board-card fade-in" href="exec-profile.html?id=webmaster" data-img="Board Photos/webmaster.png" aria-label="View Rahul Awasthi's page">
+      <span class="board-portrait" aria-hidden="true">
+        <span class="board-portrait-fallback">RA</span>
+        <img class="board-portrait-img" src="Board Photos/webmaster.png" alt="Portrait of Rahul Awasthi" loading="lazy">
+      </span>
+      <span class="board-paper">
+        <span class="board-paper-copy">
+          <span class="board-name">Rahul Awasthi</span>
+          <span class="board-role">Webmaster</span>
+          <span class="board-email">webmaster@moarkkeyclub.org</span>
+        </span>
+        <span class="board-plus" aria-hidden="true">+</span>
+      </span>
+    </a>
+    <a class="board-card fade-in" href="exec-profile.html?id=editor" data-img="Board Photos/editor.png" aria-label="View Nandu Rakesh Nair's page">
+      <span class="board-portrait" aria-hidden="true">
+        <span class="board-portrait-fallback">NR</span>
+        <img class="board-portrait-img" src="Board Photos/editor.png" alt="Portrait of Nandu Rakesh Nair" loading="lazy">
+      </span>
+      <span class="board-paper">
+        <span class="board-paper-copy">
+          <span class="board-name">Nandu Rakesh Nair</span>
+          <span class="board-role">Editor</span>
+          <span class="board-email">editor@moarkkeyclub.org</span>
+        </span>
+        <span class="board-plus" aria-hidden="true">+</span>
+      </span>
+    </a>
   </div>
 
   <div class="board-group-title">Board Members — Lieutenant Governors</div>
@@ -548,251 +543,221 @@
     Click any LTG card to view their division page
   </div>
   <div class="board-grid" id="ltg-grid">
-    <div class="board-card fade-in ltg-card" data-img="Board Photos/ltg1.jpeg" data-div="1" style="cursor:pointer;" onclick="window.location='division.html?div=1'">
-      <div class="board-card-inner">
-        <div class="board-card-front">
-          <div class="board-avatar">1</div>
-          <div class="board-name">Savanna Scruggs</div>
-          <div class="board-role">Division 1 — Lt. Governor</div>
-          <div class="board-email">ltg.01@moarkkeyclub.org</div>
-        </div>
-        <div class="board-card-back">
-          <div class="board-card-back-overlay">
-            <div class="board-card-back-name">Savanna Scruggs</div>
-            <div class="board-card-back-role">Division 1 — Lt. Governor</div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="board-card fade-in ltg-card" data-img="Board Photos/ltg2.jpeg" data-div="2" style="cursor:pointer;" onclick="window.location='division.html?div=2'">
-      <div class="board-card-inner">
-        <div class="board-card-front">
-          <div class="board-avatar">2</div>
-          <div class="board-name">Pritam Avuthu</div>
-          <div class="board-role">Division 2 — Lt. Governor</div>
-          <div class="board-email">ltg.02@moarkkeyclub.org</div>
-        </div>
-        <div class="board-card-back">
-          <div class="board-card-back-overlay">
-            <div class="board-card-back-name">Pritam Avuthu</div>
-            <div class="board-card-back-role">Division 2 — Lt. Governor</div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="board-card fade-in ltg-card" data-img="Board Photos/ltg3.jpeg" data-div="3" style="cursor:pointer;" onclick="window.location='division.html?div=3'">
-      <div class="board-card-inner">
-        <div class="board-card-front">
-          <div class="board-avatar">3</div>
-          <div class="board-name">Mary Ann Gingerich</div>
-          <div class="board-role">Division 3 — Lt. Governor</div>
-          <div class="board-email">ltg.03@moarkkeyclub.org</div>
-        </div>
-        <div class="board-card-back">
-          <div class="board-card-back-overlay">
-            <div class="board-card-back-name">Mary Ann Gingerich</div>
-            <div class="board-card-back-role">Division 3 — Lt. Governor</div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="board-card fade-in ltg-card" data-img="Board Photos/ltg4.jpeg" data-div="4" style="cursor:pointer;" onclick="window.location='division.html?div=4'">
-      <div class="board-card-inner">
-        <div class="board-card-front">
-          <div class="board-avatar">4</div>
-          <div class="board-name">Bethany Liao</div>
-          <div class="board-role">Division 4 — Lt. Governor</div>
-          <div class="board-email">ltg.04@moarkkeyclub.org</div>
-        </div>
-        <div class="board-card-back">
-          <div class="board-card-back-overlay">
-            <div class="board-card-back-name">Bethany Liao</div>
-            <div class="board-card-back-role">Division 4 — Lt. Governor</div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="board-card fade-in ltg-card" data-img="Board Photos/ltg5.jpeg" data-div="5" style="cursor:pointer;" onclick="window.location='division.html?div=5'">
-      <div class="board-card-inner">
-        <div class="board-card-front">
-          <div class="board-avatar">5</div>
-          <div class="board-name">Makenlei Shafferkoetter</div>
-          <div class="board-role">Division 5 — Lt. Governor</div>
-          <div class="board-email">ltg.05@moarkkeyclub.org</div>
-        </div>
-        <div class="board-card-back">
-          <div class="board-card-back-overlay">
-            <div class="board-card-back-name">Makenlei Shafferkoetter</div>
-            <div class="board-card-back-role">Division 5 — Lt. Governor</div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="board-card fade-in ltg-card" data-img="Board Photos/ltg6.jpeg" data-div="6" style="cursor:pointer;" onclick="window.location='division.html?div=6'">
-      <div class="board-card-inner">
-        <div class="board-card-front">
-          <div class="board-avatar">6</div>
-          <div class="board-name">Ava Long</div>
-          <div class="board-role">Division 6 — Lt. Governor</div>
-          <div class="board-email">ltg.06@moarkkeyclub.org</div>
-        </div>
-        <div class="board-card-back">
-          <div class="board-card-back-overlay">
-            <div class="board-card-back-name">Ava Long</div>
-            <div class="board-card-back-role">Division 6 — Lt. Governor</div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="board-card fade-in ltg-card" data-img="" data-div="7" style="cursor:pointer;" onclick="window.location='division.html?div=7'">
-      <div class="board-card-inner">
-        <div class="board-card-front">
-          <div class="board-avatar">7</div>
-          <div class="board-name">[OPEN APPLICATIONS]</div>
-          <div class="board-role">Division 7 — Lt. Governor</div>
-          <div class="board-email">Applications open · ltg.07@moarkkeyclub.org</div>
-        </div>
-        <div class="board-card-back">
-          <div class="board-card-back-overlay">
-            <div class="board-card-back-name">[OPEN APPLICATIONS]</div>
-            <div class="board-card-back-role">Division 7 — Lt. Governor · Applications open</div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="board-card fade-in ltg-card" data-img="Board Photos/ltg8.jpeg" data-div="8" style="cursor:pointer;" onclick="window.location='division.html?div=8'">
-      <div class="board-card-inner">
-        <div class="board-card-front">
-          <div class="board-avatar">8</div>
-          <div class="board-name">Andy Santizo</div>
-          <div class="board-role">Division 8 — Lt. Governor</div>
-          <div class="board-email">ltg.08@moarkkeyclub.org</div>
-        </div>
-        <div class="board-card-back">
-          <div class="board-card-back-overlay">
-            <div class="board-card-back-name">Andy Santizo</div>
-            <div class="board-card-back-role">Division 8 — Lt. Governor</div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="board-card fade-in ltg-card" data-img="Board Photos/ltg9.jpeg" data-div="9" style="cursor:pointer;" onclick="window.location='division.html?div=9'">
-      <div class="board-card-inner">
-        <div class="board-card-front">
-          <div class="board-avatar">9</div>
-          <div class="board-name">Amara Miles</div>
-          <div class="board-role">Division 9 — Lt. Governor</div>
-          <div class="board-email">ltg.09@moarkkeyclub.org</div>
-        </div>
-        <div class="board-card-back">
-          <div class="board-card-back-overlay">
-            <div class="board-card-back-name">Amara Miles</div>
-            <div class="board-card-back-role">Division 9 — Lt. Governor</div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="board-card fade-in ltg-card" data-img="Board Photos/ltg10.jpeg" data-div="10" style="cursor:pointer;" onclick="window.location='division.html?div=10'">
-      <div class="board-card-inner">
-        <div class="board-card-front">
-          <div class="board-avatar">10</div>
-          <div class="board-name">Tanvi Narendhula</div>
-          <div class="board-role">Division 10 — Lt. Governor</div>
-          <div class="board-email">ltg.10@moarkkeyclub.org</div>
-        </div>
-        <div class="board-card-back">
-          <div class="board-card-back-overlay">
-            <div class="board-card-back-name">Tanvi Narendhula</div>
-            <div class="board-card-back-role">Division 10 — Lt. Governor</div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <a class="board-card fade-in ltg-card" href="division.html?div=1" data-img="Board Photos/ltg1.jpeg" data-div="1" aria-label="View Savanna Scruggs's page">
+      <span class="board-portrait" aria-hidden="true">
+        <span class="board-portrait-fallback">SS</span>
+        <img class="board-portrait-img" src="Board Photos/ltg1.jpeg" alt="Portrait of Savanna Scruggs" loading="lazy">
+      </span>
+      <span class="board-paper">
+        <span class="board-paper-copy">
+          <span class="board-name">Savanna Scruggs</span>
+          <span class="board-role">Division 1 — Lt. Governor</span>
+          <span class="board-email">ltg.01@moarkkeyclub.org</span>
+        </span>
+        <span class="board-plus" aria-hidden="true">+</span>
+      </span>
+    </a>
+    <a class="board-card fade-in ltg-card" href="division.html?div=2" data-img="Board Photos/ltg2.jpeg" data-div="2" aria-label="View Pritam Avuthu's page">
+      <span class="board-portrait" aria-hidden="true">
+        <span class="board-portrait-fallback">PA</span>
+        <img class="board-portrait-img" src="Board Photos/ltg2.jpeg" alt="Portrait of Pritam Avuthu" loading="lazy">
+      </span>
+      <span class="board-paper">
+        <span class="board-paper-copy">
+          <span class="board-name">Pritam Avuthu</span>
+          <span class="board-role">Division 2 — Lt. Governor</span>
+          <span class="board-email">ltg.02@moarkkeyclub.org</span>
+        </span>
+        <span class="board-plus" aria-hidden="true">+</span>
+      </span>
+    </a>
+    <a class="board-card fade-in ltg-card" href="division.html?div=3" data-img="Board Photos/ltg3.jpeg" data-div="3" aria-label="View Mary Ann Gingerich's page">
+      <span class="board-portrait" aria-hidden="true">
+        <span class="board-portrait-fallback">MA</span>
+        <img class="board-portrait-img" src="Board Photos/ltg3.jpeg" alt="Portrait of Mary Ann Gingerich" loading="lazy">
+      </span>
+      <span class="board-paper">
+        <span class="board-paper-copy">
+          <span class="board-name">Mary Ann Gingerich</span>
+          <span class="board-role">Division 3 — Lt. Governor</span>
+          <span class="board-email">ltg.03@moarkkeyclub.org</span>
+        </span>
+        <span class="board-plus" aria-hidden="true">+</span>
+      </span>
+    </a>
+    <a class="board-card fade-in ltg-card" href="division.html?div=4" data-img="Board Photos/ltg4.jpeg" data-div="4" aria-label="View Bethany Liao's page">
+      <span class="board-portrait" aria-hidden="true">
+        <span class="board-portrait-fallback">BL</span>
+        <img class="board-portrait-img" src="Board Photos/ltg4.jpeg" alt="Portrait of Bethany Liao" loading="lazy">
+      </span>
+      <span class="board-paper">
+        <span class="board-paper-copy">
+          <span class="board-name">Bethany Liao</span>
+          <span class="board-role">Division 4 — Lt. Governor</span>
+          <span class="board-email">ltg.04@moarkkeyclub.org</span>
+        </span>
+        <span class="board-plus" aria-hidden="true">+</span>
+      </span>
+    </a>
+    <a class="board-card fade-in ltg-card" href="division.html?div=5" data-img="Board Photos/ltg5.jpeg" data-div="5" aria-label="View Makenlei Shafferkoetter's page">
+      <span class="board-portrait" aria-hidden="true">
+        <span class="board-portrait-fallback">MS</span>
+        <img class="board-portrait-img" src="Board Photos/ltg5.jpeg" alt="Portrait of Makenlei Shafferkoetter" loading="lazy">
+      </span>
+      <span class="board-paper">
+        <span class="board-paper-copy">
+          <span class="board-name">Makenlei Shafferkoetter</span>
+          <span class="board-role">Division 5 — Lt. Governor</span>
+          <span class="board-email">ltg.05@moarkkeyclub.org</span>
+        </span>
+        <span class="board-plus" aria-hidden="true">+</span>
+      </span>
+    </a>
+    <a class="board-card fade-in ltg-card" href="division.html?div=6" data-img="Board Photos/ltg6.jpeg" data-div="6" aria-label="View Ava Long's page">
+      <span class="board-portrait" aria-hidden="true">
+        <span class="board-portrait-fallback">AL</span>
+        <img class="board-portrait-img" src="Board Photos/ltg6.jpeg" alt="Portrait of Ava Long" loading="lazy">
+      </span>
+      <span class="board-paper">
+        <span class="board-paper-copy">
+          <span class="board-name">Ava Long</span>
+          <span class="board-role">Division 6 — Lt. Governor</span>
+          <span class="board-email">ltg.06@moarkkeyclub.org</span>
+        </span>
+        <span class="board-plus" aria-hidden="true">+</span>
+      </span>
+    </a>
+    <a class="board-card fade-in ltg-card" href="division.html?div=7" data-img="" data-div="7" aria-label="View Division 7 openings">
+      <span class="board-portrait" aria-hidden="true">
+        <span class="board-portrait-fallback">OA</span>
+        
+      </span>
+      <span class="board-paper">
+        <span class="board-paper-copy">
+          <span class="board-name">[OPEN APPLICATIONS]</span>
+          <span class="board-role">Division 7 — Lt. Governor</span>
+          <span class="board-email">ltg.07@moarkkeyclub.org</span>
+        </span>
+        <span class="board-plus" aria-hidden="true">+</span>
+      </span>
+    </a>
+    <a class="board-card fade-in ltg-card" href="division.html?div=8" data-img="Board Photos/ltg8.jpeg" data-div="8" aria-label="View Andy Santizo's page">
+      <span class="board-portrait" aria-hidden="true">
+        <span class="board-portrait-fallback">AS</span>
+        <img class="board-portrait-img" src="Board Photos/ltg8.jpeg" alt="Portrait of Andy Santizo" loading="lazy">
+      </span>
+      <span class="board-paper">
+        <span class="board-paper-copy">
+          <span class="board-name">Andy Santizo</span>
+          <span class="board-role">Division 8 — Lt. Governor</span>
+          <span class="board-email">ltg.08@moarkkeyclub.org</span>
+        </span>
+        <span class="board-plus" aria-hidden="true">+</span>
+      </span>
+    </a>
+    <a class="board-card fade-in ltg-card" href="division.html?div=9" data-img="Board Photos/ltg9.jpeg" data-div="9" aria-label="View Amara Miles's page">
+      <span class="board-portrait" aria-hidden="true">
+        <span class="board-portrait-fallback">AM</span>
+        <img class="board-portrait-img" src="Board Photos/ltg9.jpeg" alt="Portrait of Amara Miles" loading="lazy">
+      </span>
+      <span class="board-paper">
+        <span class="board-paper-copy">
+          <span class="board-name">Amara Miles</span>
+          <span class="board-role">Division 9 — Lt. Governor</span>
+          <span class="board-email">ltg.09@moarkkeyclub.org</span>
+        </span>
+        <span class="board-plus" aria-hidden="true">+</span>
+      </span>
+    </a>
+    <a class="board-card fade-in ltg-card" href="division.html?div=10" data-img="Board Photos/ltg10.jpeg" data-div="10" aria-label="View Tanvi Narendhula's page">
+      <span class="board-portrait" aria-hidden="true">
+        <span class="board-portrait-fallback">TN</span>
+        <img class="board-portrait-img" src="Board Photos/ltg10.jpeg" alt="Portrait of Tanvi Narendhula" loading="lazy">
+      </span>
+      <span class="board-paper">
+        <span class="board-paper-copy">
+          <span class="board-name">Tanvi Narendhula</span>
+          <span class="board-role">Division 10 — Lt. Governor</span>
+          <span class="board-email">ltg.10@moarkkeyclub.org</span>
+        </span>
+        <span class="board-plus" aria-hidden="true">+</span>
+      </span>
+    </a>
   </div>
 
   <div class="board-group-title">Adult Staff</div>
   <p style="font-size:0.875rem;color:var(--muted);margin-bottom:1.5rem;">Our adult staff mentors the board and ensures operations follow protocol.</p>
   <div class="board-grid" style="grid-template-columns:repeat(5,1fr);" id="staff-grid">
-    <div class="board-card fade-in" data-img="Board Photos/AS1.jpeg" style="cursor:pointer;" onclick="window.location='adult-profile.html?id=as1'">
-      <div class="board-card-inner">
-        <div class="board-card-front">
-          <div class="board-avatar" style="background:var(--blue);">A</div>
-          <div class="board-name">Cheryl Anderson</div>
-          <div class="board-role">District Administrator</div>
-          <div class="board-email">clanderson8247@sbcglobal.net</div>
-        </div>
-        <div class="board-card-back">
-          <div class="board-card-back-overlay">
-            <div class="board-card-back-name">Cheryl Anderson</div>
-            <div class="board-card-back-role">District Administrator</div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="board-card fade-in" data-img="Board Photos/AS2.jpeg" style="cursor:pointer;" onclick="window.location='adult-profile.html?id=as2'">
-      <div class="board-card-inner">
-        <div class="board-card-front">
-          <div class="board-avatar" style="background:var(--blue);">A</div>
-          <div class="board-name">Gaylon Lewis</div>
-          <div class="board-role">Adult Staff</div>
-          <div class="board-email">EMAIL</div>
-        </div>
-        <div class="board-card-back">
-          <div class="board-card-back-overlay">
-            <div class="board-card-back-name">Gaylon Lewis</div>
-            <div class="board-card-back-role">Adult Staff</div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="board-card fade-in" data-img="Board Photos/AS3.jpeg" style="cursor:pointer;" onclick="window.location='adult-profile.html?id=as3'">
-      <div class="board-card-inner">
-        <div class="board-card-front">
-          <div class="board-avatar" style="background:var(--blue);">A</div>
-          <div class="board-name">Carla OBrien</div>
-          <div class="board-role">Adult Staff</div>
-          <div class="board-email">carla.obrien@outlook.com</div>
-        </div>
-        <div class="board-card-back">
-          <div class="board-card-back-overlay">
-            <div class="board-card-back-name">Carla OBrien</div>
-            <div class="board-card-back-role">Adult Staff</div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="board-card fade-in" data-img="Board Photos/AS4.jpeg" style="cursor:pointer;" onclick="window.location='adult-profile.html?id=as4'">
-      <div class="board-card-inner">
-        <div class="board-card-front">
-          <div class="board-avatar" style="background:var(--blue);">A</div>
-          <div class="board-name">Miranda Young</div>
-          <div class="board-role">Adult Staff</div>
-          <div class="board-email">EMAIL</div>
-        </div>
-        <div class="board-card-back">
-          <div class="board-card-back-overlay">
-            <div class="board-card-back-name">Miranda Young</div>
-            <div class="board-card-back-role">Adult Staff</div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="board-card fade-in" data-img="Board Photos/AS5.jpeg" style="cursor:pointer;" onclick="window.location='adult-profile.html?id=as5'">
-      <div class="board-card-inner">
-        <div class="board-card-front">
-          <div class="board-avatar" style="background:var(--blue);">A</div>
-          <div class="board-name">James Sturch</div>
-          <div class="board-role">Adult Staff</div>
-          <div class="board-email">james.sturch@southsideschools.org</div>
-        </div>
-        <div class="board-card-back">
-          <div class="board-card-back-overlay">
-            <div class="board-card-back-name">James Sturch</div>
-            <div class="board-card-back-role">Adult Staff</div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <a class="board-card fade-in" href="adult-profile.html?id=as1" data-img="Board Photos/AS1.jpeg" aria-label="View Cheryl Anderson's page">
+      <span class="board-portrait" aria-hidden="true">
+        <span class="board-portrait-fallback">CA</span>
+        <img class="board-portrait-img" src="Board Photos/AS1.jpeg" alt="Portrait of Cheryl Anderson" loading="lazy">
+      </span>
+      <span class="board-paper">
+        <span class="board-paper-copy">
+          <span class="board-name">Cheryl Anderson</span>
+          <span class="board-role">District Administrator</span>
+          <span class="board-email">clanderson8247@sbcglobal.net</span>
+        </span>
+        <span class="board-plus" aria-hidden="true">+</span>
+      </span>
+    </a>
+    <a class="board-card fade-in" href="adult-profile.html?id=as2" data-img="Board Photos/AS2.jpeg" aria-label="View Gaylon Lewis's page">
+      <span class="board-portrait" aria-hidden="true">
+        <span class="board-portrait-fallback">GL</span>
+        <img class="board-portrait-img" src="Board Photos/AS2.jpeg" alt="Portrait of Gaylon Lewis" loading="lazy">
+      </span>
+      <span class="board-paper">
+        <span class="board-paper-copy">
+          <span class="board-name">Gaylon Lewis</span>
+          <span class="board-role">Adult Staff</span>
+          <span class="board-email">Email not listed</span>
+        </span>
+        <span class="board-plus" aria-hidden="true">+</span>
+      </span>
+    </a>
+    <a class="board-card fade-in" href="adult-profile.html?id=as3" data-img="Board Photos/AS3.jpeg" aria-label="View Carla OBrien's page">
+      <span class="board-portrait" aria-hidden="true">
+        <span class="board-portrait-fallback">CO</span>
+        <img class="board-portrait-img" src="Board Photos/AS3.jpeg" alt="Portrait of Carla OBrien" loading="lazy">
+      </span>
+      <span class="board-paper">
+        <span class="board-paper-copy">
+          <span class="board-name">Carla OBrien</span>
+          <span class="board-role">Adult Staff</span>
+          <span class="board-email">carla.obrien@outlook.com</span>
+        </span>
+        <span class="board-plus" aria-hidden="true">+</span>
+      </span>
+    </a>
+    <a class="board-card fade-in" href="adult-profile.html?id=as4" data-img="Board Photos/AS4.jpeg" aria-label="View Miranda Young's page">
+      <span class="board-portrait" aria-hidden="true">
+        <span class="board-portrait-fallback">MY</span>
+        <img class="board-portrait-img" src="Board Photos/AS4.jpeg" alt="Portrait of Miranda Young" loading="lazy">
+      </span>
+      <span class="board-paper">
+        <span class="board-paper-copy">
+          <span class="board-name">Miranda Young</span>
+          <span class="board-role">Adult Staff</span>
+          <span class="board-email">Email not listed</span>
+        </span>
+        <span class="board-plus" aria-hidden="true">+</span>
+      </span>
+    </a>
+    <a class="board-card fade-in" href="adult-profile.html?id=as5" data-img="Board Photos/AS5.jpeg" aria-label="View James Sturch's page">
+      <span class="board-portrait" aria-hidden="true">
+        <span class="board-portrait-fallback">JS</span>
+        <img class="board-portrait-img" src="Board Photos/AS5.jpeg" alt="Portrait of James Sturch" loading="lazy">
+      </span>
+      <span class="board-paper">
+        <span class="board-paper-copy">
+          <span class="board-name">James Sturch</span>
+          <span class="board-role">Adult Staff</span>
+          <span class="board-email">mlyoung@center.k12.mo.us</span>
+        </span>
+        <span class="board-plus" aria-hidden="true">+</span>
+      </span>
+    </a>
   </div>
 </div>
 
@@ -842,7 +807,7 @@
     <h2 class="section-title">District <em>Bylaws</em></h2>
   </div>
   <div class="bylaws-card fade-in">
-    <div class="bylaws-icon">📋</div>
+    <div class="bylaws-icon" aria-hidden="true"><img class="mono-woodcut" src="paper-assets/bylaws-woodcut.png" alt=""></div>
     <div class="bylaws-text">
       <h3>Missouri-Arkansas District Bylaws</h3>
       <p>The bylaws below are a collection of guidelines for Missouri-Arkansas District Key Clubs. They are reviewed and amended each year by the District Board and should be referred to as necessary.</p>
@@ -862,7 +827,7 @@
             <span class="nav-logo-sub">Key Club International</span>
           </div>
         </div>
-        <p>Serving the home, school, and community across Missouri and Arkansas since 1947. One of 33 districts of Key Club International.</p>
+        <p>Serving the home, school, and community across Missouri and Arkansas since 1947. One of 34 districts of Key Club International.</p>
       </div>
       <div class="footer-col">
         <h4>About</h4>
@@ -1149,25 +1114,6 @@ document.querySelectorAll('.fade-in').forEach(el=>obs.observe(el));
 
 const nt=document.getElementById('navToggle'),nm=document.getElementById('navMobile');
 if(nt)nt.addEventListener('click',()=>{const o=nm.classList.toggle('open');nt.setAttribute('aria-expanded',o);});
-
-document.querySelectorAll('.ltg-card').forEach(card=>{
-  const front=card.querySelector('.board-card-front');
-  if(front){const hint=document.createElement('span');hint.className='ltg-nav-hint';hint.title='Click to view division page';hint.innerHTML=`<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h6M5 2l3 3-3 3"/></svg>`;front.appendChild(hint);}
-});
-
-document.querySelectorAll('.board-card[data-img]').forEach(card=>{
-  const src=card.dataset.img;if(!src)return;
-  const probe=new Image();
-  probe.onload=function(){
-    const back=card.querySelector('.board-card-back');if(!back)return;
-    const img=document.createElement('img');img.src=src;img.alt=(card.querySelector('.board-name')?.textContent||'')+' photo';img.loading='lazy';
-    back.insertBefore(img,back.firstChild);
-    card.classList.add('has-photo');
-    const front=card.querySelector('.board-card-front');
-    if(front){const hint=document.createElement('span');hint.className='flip-hint';hint.title='Hover to see photo';hint.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 .49-4"/></svg>`;front.appendChild(hint);}
-  };
-  probe.src=src;
-});
 
 /* ═══════════════════════════════════════════════════════════════
    BOARD PHOTO INTERACTIVE OVERLAY
@@ -1501,7 +1447,7 @@ document.querySelectorAll('.board-card[data-img]').forEach(card=>{
     infoTip.textContent = 'Drag=move • Shift+drag=resize • Scroll=resize';
 
     const copyBtn = document.createElement('button');
-    copyBtn.textContent = '📋 Copy Coords';
+    copyBtn.textContent = 'Copy Coords';
     copyBtn.style.cssText = 'background:#C8962A;color:#0a1628;font-weight:700;border:none;border-radius:8px;padding:8px 16px;cursor:pointer;font-size:0.85rem;';
     copyBtn.addEventListener('click', copyCoords);
 
@@ -1668,8 +1614,8 @@ document.querySelectorAll('.board-card[data-img]').forEach(card=>{
       });
       const text = lines.join('\n');
       navigator.clipboard.writeText(text).then(function() {
-        copyBtn.textContent = '✅ Copied!';
-        setTimeout(function() { copyBtn.textContent = '📋 Copy Coords'; }, 2000);
+        copyBtn.textContent = 'Copied.';
+        setTimeout(function() { copyBtn.textContent = 'Copy Coords'; }, 2000);
       }).catch(function() {
         // Fallback
         const ta = document.createElement('textarea');
@@ -1677,8 +1623,8 @@ document.querySelectorAll('.board-card[data-img]').forEach(card=>{
         document.body.appendChild(ta); ta.select();
         document.execCommand('copy');
         document.body.removeChild(ta);
-        copyBtn.textContent = '✅ Copied!';
-        setTimeout(function() { copyBtn.textContent = '📋 Copy Coords'; }, 2000);
+        copyBtn.textContent = 'Copied.';
+        setTimeout(function() { copyBtn.textContent = 'Copy Coords'; }, 2000);
       });
     }
 
@@ -1725,16 +1671,16 @@ document.querySelectorAll('.board-card[data-img]').forEach(card=>{
   var R=null;
   function txt(card,sel,val){ if(val==null||val==='')return; var e=card.querySelector(sel); if(e) e.textContent=val; }
   function maps(){ var byId={},byDiv={},byPub={}; (R.members||[]).forEach(function(m){ byId[m.id]=m; if(m.division) byDiv[m.division]=m; if(m.publicId) byPub[m.publicId]=m; }); return {byId:byId,byDiv:byDiv,byPub:byPub}; }
-  function setPhoto(card,url){ if(!url)return; card.setAttribute('data-img',url); var back=card.querySelector('.board-card-back'); var img=back&&back.querySelector('img'); if(img) img.src=url; }
+  function setPhoto(card,url){ if(!url)return; card.setAttribute('data-img',url); var portrait=card.querySelector('.board-portrait'); if(!portrait)return; var img=portrait.querySelector('.board-portrait-img'); if(!img){img=document.createElement('img');img.className='board-portrait-img';img.loading='lazy';portrait.appendChild(img);} img.src=url; img.alt='Portrait of '+(card.querySelector('.board-name')?.textContent||'board member'); }
   function forEachCard(sel,fn){ document.querySelectorAll(sel).forEach(fn); }
-  function pickExec(card,M){ var oc=card.getAttribute('onclick')||''; var mm=oc.match(/id=([a-z0-9_-]+)/i); return mm?M.byId[mm[1]]:null; }
+  function pickExec(card,M){ var href=card.getAttribute('href')||''; var mm=href.match(/id=([a-z0-9_-]+)/i); return mm?M.byId[mm[1]]:null; }
   function pickLtg(card,M){ var d=card.getAttribute('data-div'); return d?M.byDiv[parseInt(d,10)]:null; }
-  function pickAdult(card,M){ var oc=card.getAttribute('onclick')||''; var mm=oc.match(/id=(as\d+)/i); return mm?M.byPub[mm[1]]:null; }
+  function pickAdult(card,M){ var href=card.getAttribute('href')||''; var mm=href.match(/id=(as\d+)/i); return mm?M.byPub[mm[1]]:null; }
   function applyText(){
     if(!R||!R.members) return; var M=maps();
     forEachCard('#exec-grid .board-card',function(c){ var m=pickExec(c,M); if(!m)return; txt(c,'.board-name',m.name); txt(c,'.board-role',m.publicRole||m.title); txt(c,'.board-email',m.email); txt(c,'.board-card-back-name',m.name); txt(c,'.board-card-back-role',m.publicRole||m.title); });
     forEachCard('#ltg-grid .board-card',function(c){ var m=pickLtg(c,M); if(!m||m.vacant)return; txt(c,'.board-name',m.name); txt(c,'.board-role',m.publicRole||m.title); txt(c,'.board-email',m.email); txt(c,'.board-card-back-name',m.name); txt(c,'.board-card-back-role',m.publicRole||m.title); });
-    forEachCard('#staff-grid .board-card',function(c){ var m=pickAdult(c,M); if(!m)return; txt(c,'.board-name',m.name); txt(c,'.board-role',m.publicRole||m.title); txt(c,'.board-card-back-name',m.name); txt(c,'.board-card-back-role',m.publicRole||m.title); });
+    forEachCard('#staff-grid .board-card',function(c){ var m=pickAdult(c,M); if(!m)return; txt(c,'.board-name',m.name); txt(c,'.board-role',m.publicRole||m.title); txt(c,'.board-email',m.email); });
     if(R.groupImage){ var g=document.getElementById('bpoImg'); if(g) g.src=R.groupImage; }
     if(R.martyImage){ var mel=document.querySelector('.board-photo-mascot img'); if(mel) mel.src=R.martyImage; }
   }

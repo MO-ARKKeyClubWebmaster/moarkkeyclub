@@ -1,0 +1,154 @@
+/* District board: portrait circles with one linked paper label per person. */
+#board .board-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: clamp(2.5rem, 5vw, 4.5rem) clamp(1.25rem, 4vw, 3.5rem) !important;
+  align-items: start !important;
+  margin-bottom: 4.5rem !important;
+}
+
+#board .board-card {
+  display: block;
+  min-width: 0;
+  position: relative;
+  color: var(--navy);
+  text-decoration: none;
+  border: 0 !important;
+  background: transparent !important;
+  cursor: pointer;
+  perspective: none;
+  transition: opacity .6s ease, transform .35s cubic-bezier(.2,.7,.2,1) !important;
+}
+
+#board .board-card.fade-in.visible:hover,
+#board .board-card.fade-in.visible:focus-visible {
+  transform: scale(1.035) !important;
+  z-index: 2;
+}
+
+#board .board-card:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 8px;
+}
+
+#board .board-portrait {
+  display: grid;
+  place-items: center;
+  width: min(71%, 310px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  position: relative;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #c8d0cd url('paper-assets/paper-cotton.jpg') center/cover;
+  box-shadow: 0 3px 12px #20344721;
+}
+
+#board .board-portrait-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  border-radius: 50%;
+}
+
+#board .board-portrait-fallback {
+  font: 500 clamp(3rem, 6vw, 5rem)/1 var(--ff-display), Georgia, serif;
+  color: #596e79;
+  letter-spacing: -.07em;
+}
+
+#board .board-paper {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  position: relative;
+  width: 100%;
+  min-height: 162px;
+  margin-top: -49px;
+  padding: 1.65rem clamp(1.75rem, 3vw, 2.7rem);
+  isolation: isolate;
+  filter: drop-shadow(0 6px 7px #20344735);
+}
+
+#board .board-paper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(#fbfaf6e8, #fbfaf6e8), url('paper-assets/paper-cotton.jpg') center/950px auto;
+  -webkit-mask: url('paper-assets/stats-torn-paper.png') center/100% 100% no-repeat;
+  mask: url('paper-assets/stats-torn-paper.png') center/100% 100% no-repeat;
+}
+
+#board .board-paper-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+#board .board-name {
+  display: block;
+  font: 500 clamp(2rem, 3.1vw, 3.1rem)/.98 var(--ff-display), Georgia, serif;
+  letter-spacing: -.045em;
+  color: var(--navy);
+  margin: 0 0 .35rem;
+  overflow-wrap: anywhere;
+}
+
+#board .board-role {
+  display: block;
+  font: 400 clamp(1.12rem, 1.6vw, 1.45rem)/1.15 var(--ff-body), Georgia, serif;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #9a412e;
+  margin: 0;
+}
+
+#board .board-email {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  margin: .28rem 0 0;
+  font: 400 clamp(.94rem, 1.15vw, 1.1rem)/1.2 var(--ff-body), Georgia, serif;
+  color: #48565d;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}
+
+#board .board-plus {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--navy);
+  border-radius: 50%;
+  font: 400 2rem/1 Arial, sans-serif;
+  color: var(--navy);
+  transition: background .25s ease, color .25s ease, transform .25s ease;
+}
+
+#board .board-card:hover .board-plus,
+#board .board-card:focus-visible .board-plus {
+  background: var(--navy);
+  color: #faf8f2;
+  transform: rotate(90deg);
+}
+
+@media (max-width: 760px) {
+  #board .board-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 3rem !important; }
+  #board .board-portrait { width: min(72%, 280px); }
+  #board .board-paper { min-height: 135px; margin-top: -43px; padding: 1.4rem 1.8rem; }
+  #board .board-name { font-size: clamp(1.75rem, 8vw, 2.5rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #board .board-card,
+  #board .board-plus { transition: none !important; }
+  #board .board-card.fade-in.visible:hover,
+  #board .board-card.fade-in.visible:focus-visible { transform: none !important; }
+}

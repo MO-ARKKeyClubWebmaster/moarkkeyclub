@@ -14,18 +14,18 @@ const BANNER_CONFIG = {
 
   messages: [
     {
-      icon: '📋',
-      text: 'Officer Applications are due in <strong>14 days</strong> — don\'t miss your chance to lead!',
+      icon: 'FORM',
+      text: 'Officer Applications are due in <strong>14 days</strong>, don\'t miss your chance to lead!',
       link: { label: 'Apply Now', href: '/resources.html' },
     },
     {
-      icon: '🏆',
-      text: '<strong>District Convention</strong> registration opens March 1st — secure your spot early.',
+      icon: 'DLC',
+      text: '<strong>District Convention</strong> registration opens March 1st, secure your spot early.',
       link: { label: 'Learn More', href: '/dlc.html' },
     },
     {
-      icon: '📰',
-      text: 'The Spring Newsletter is live — catch up on everything MO-ARK.',
+      icon: 'NEWS',
+      text: 'The Spring Newsletter is live, catch up on everything MO-ARK.',
       link: { label: 'Read It', href: '/newsletters.html' },
     },
   ],
@@ -38,6 +38,31 @@ const BANNER_CONFIG = {
 /* ============================================================
    END CONFIG
    ============================================================ */
+
+/* Keep visible editorial copy free of hard-to-read dash glyphs. */
+(function () {
+  function cleanVisibleCopy() {
+    if (!document.body) return;
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    var node;
+    while ((node = walker.nextNode())) {
+      if (node.parentElement && node.parentElement.closest('script,style,noscript')) continue;
+      var value = node.nodeValue;
+      var cleaned = value.replace(/Caring –/g, 'Caring __MOARK_EN_DASH__')
+        .replace(/—/g, ',')
+        .replace(/–/g, '-')
+        .replace(/__MOARK_EN_DASH__/g, '–');
+      if (cleaned !== value) node.nodeValue = cleaned;
+    }
+    if (document.title) document.title = document.title.replace(/[—–]/g, ' - ');
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    cleanVisibleCopy();
+    var observer = new MutationObserver(cleanVisibleCopy);
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+  });
+})();
 
 document.addEventListener('DOMContentLoaded', function () {
 

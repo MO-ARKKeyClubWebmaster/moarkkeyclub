@@ -111,18 +111,18 @@
 
       /* Messages */
       '<div id="mc-msgs">',
-        '<div class="mc-msg mc-marty">Howdy, partner! 🤠 I\'m Marty — MO-ARK\'s official meerkat guide. Ask me anything about DLC, forms, the district board, resources, or anything on this site. I\'ll point you right to it!</div>',
+        '<div class="mc-msg mc-marty">Howdy, partner! I\'m Marty, MO-ARK\'s official meerkat guide. Ask me anything about DLC, forms, the district board, resources, or anything on this site. I\'ll point you right to it!</div>',
       '</div>',
       '<div id="mc-typing"><span></span><span></span><span></span></div>',
 
       /* Quick chips */
       '<div id="mc-chips">',
-        '<button class="mc-chip" onclick="window.mcAsk(\'When is DLC 2027?\')">📅 DLC dates</button>',
-        '<button class="mc-chip" onclick="window.mcAsk(\'Where are the DLC registration forms?\')">📋 DLC forms</button>',
-        '<button class="mc-chip" onclick="window.mcAsk(\'Who is the district governor?\')">👤 Governor</button>',
-        '<button class="mc-chip" onclick="window.mcAsk(\'Where are the officer guidebooks?\')">📚 Guidebooks</button>',
-        '<button class="mc-chip" onclick="window.mcAsk(\'How do I submit monthly reports?\')">📊 Monthly reports</button>',
-        '<button class="mc-chip" onclick="window.mcAsk(\'When is ICON 2026?\')">🌐 ICON 2026</button>',
+        '<button class="mc-chip" onclick="window.mcAsk(\'When is DLC 2027?\')">DLC dates</button>',
+        '<button class="mc-chip" onclick="window.mcAsk(\'Where are the DLC registration forms?\')">DLC forms</button>',
+        '<button class="mc-chip" onclick="window.mcAsk(\'Who is the district governor?\')">Governor</button>',
+        '<button class="mc-chip" onclick="window.mcAsk(\'Where are the officer guidebooks?\')">Guidebooks</button>',
+        '<button class="mc-chip" onclick="window.mcAsk(\'How do I submit monthly reports?\')">Monthly reports</button>',
+        '<button class="mc-chip" onclick="window.mcAsk(\'When is ICON 2026?\')">ICON 2026</button>',
       '</div>',
 
       /* Input */
