@@ -1,0 +1,173 @@
+/* Final paper pass for the isolated public-site preview. */
+:root{--ink:#203447;--paper:#f4f0e7;--muted-ink:#3c4c55;--print-gold:#896121}
+/* The original MO-ARK seal and all five destinations form one spread. */
+.quicklinks-bg .section>div{display:grid!important;grid-template-columns:clamp(180px,23vw,320px) minmax(0,1fr)!important;gap:clamp(24px,3vw,48px)!important;align-items:start!important}
+#marty-ql-wrap{display:flex!important;width:100%!important;max-width:none!important;align-self:center}
+#marty-ql-wrap img{max-width:300px!important}
+#marty-cards-col{min-width:0!important}
+.quicklinks-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.quicklinks-grid>.quicklink-card:nth-child(4){background-color:#e7e0d4!important}
+.quicklinks-grid>.quicklink-card:nth-child(5){background-color:#e2e9e4!important}
+.quicklinks-grid>.quicklink-card:nth-child(4):is(:hover,:focus-visible){background-color:#d6c5a7!important}
+.quicklinks-grid>.quicklink-card:nth-child(5):is(:hover,:focus-visible){background-color:#bad4c9!important}
+.quicklinks-grid>.quicklink-card{min-width:0!important;min-height:360px!important}
+.quicklinks-grid>.quicklink-card h3{font-size:clamp(2.1rem,2.65vw,3.5rem)!important;overflow-wrap:normal!important}
+.quicklinks-grid>.quicklink-card p{font-size:1.06rem!important}
+/* About: readable editorial mission on textured paper. */
+.mission-bg{background:#eae6dc url('paper-assets/paper-crumpled.jpg') center/1450px auto!important;padding:clamp(90px,8vw,145px) clamp(24px,5vw,70px)!important;position:relative}
+.mission-bg::before{content:none!important}
+.mission-bg .mission-inner{max-width:1400px!important;position:relative}
+.mission-bg .mission-label-light{font:700 .75rem Arial,sans-serif!important;letter-spacing:.14em!important;color:#805a22!important}
+.mission-bg .mission-title-light{font-size:clamp(3.5rem,6vw,7rem)!important;line-height:.95!important;color:var(--ink)!important;max-width:13ch}
+.mission-bg .mission-title-light em{color:var(--print-gold)!important}
+.mission-bg .mission-grid{gap:clamp(30px,5vw,80px)!important;margin-top:clamp(40px,5vw,75px)!important}
+.mission-bg .mission-block{background:transparent!important;border:0!important;border-top:1px solid #a1aaa6!important;border-radius:0!important;padding:1.5rem 0 1rem!important}
+.mission-bg .mission-block h3{font-size:clamp(2.4rem,3vw,3.7rem)!important;color:var(--ink)!important;line-height:1!important}
+.mission-bg .mission-block p{font-size:clamp(1.18rem,1.6vw,1.45rem)!important;line-height:1.45!important;color:var(--muted-ink)!important}
+.mission-bg .values-list{gap:0!important}
+.mission-bg .value-item{background:transparent!important;border:0!important;border-top:1px solid #a1aaa6!important;border-radius:0!important;padding:1.25rem 0!important;align-items:start!important}
+.mission-bg .value-item:last-child{border-bottom:1px solid #a1aaa6!important}
+.mission-bg .value-item .value-num{font-size:2rem!important;line-height:1!important;color:var(--print-gold)!important;opacity:1!important;width:3rem!important}
+.mission-bg .value-info h4{font-size:clamp(2rem,2.5vw,3rem)!important;line-height:1!important;color:var(--ink)!important}
+.mission-bg .value-info p{font-size:1.1rem!important;line-height:1.4!important;color:var(--muted-ink)!important}
+.kfam-section{background:#eee9dd url('paper-assets/paper-cotton.jpg') center/1100px auto!important;border:0!important;padding-block:clamp(50px,5vw,90px)!important}
+.kfam-card{background:#f8f5ee url('paper-assets/paper-cotton.jpg') center/900px auto!important}
+.kfam-card .kfam-seal img{mix-blend-mode:multiply!important}
+.kfam-tier{color:#76521e!important}
+/* Cards retain a light paper surface, so their type must be printed in ink. */
+.bylaws-card,.packet-card{background:#f8f5ee url('paper-assets/paper-cotton.jpg') center/1100px auto!important;color:var(--ink)!important}
+.bylaws-card h3,.packet-card h3{color:var(--ink)!important;font-size:clamp(2.2rem,3vw,3.7rem)!important;line-height:1.02!important}
+.bylaws-card p,.packet-card p{color:var(--muted-ink)!important;font-size:clamp(1.1rem,1.4vw,1.3rem)!important;line-height:1.45!important}
+.bylaws-btn,.packet-btn{background:var(--ink)!important;color:#fffdf7!important;border:1px solid var(--ink)!important;border-radius:0!important;display:inline-flex!important;align-items:center!important;gap:.5rem!important}
+.bylaws-btn:hover,.packet-btn:hover{background:#315a74!important;color:#fff!important}
+/* Same paper navigation on every page with chapters; never an inner horizontal scroller. */
+.section-tabs{background:#f6f2e9 url('paper-assets/paper-cotton.jpg') center/1100px auto!important;top:78px!important;z-index:250!important}
+.section-tabs-inner{display:flex!important;flex-wrap:wrap!important;gap:0!important;overflow:visible!important;scrollbar-width:none!important;max-width:1380px!important}
+.section-tab{white-space:normal!important;line-height:1.2!important;color:#314754!important;text-align:center!important}
+.section-tab.active,.section-tab:hover{color:#7d581f!important}
+[id="story"],[id="mission"],[id="history"],[id="family"],[id="board"],[id="clubs"],[id="bylaws"],[id="club"],[id="style-guide"],[id="forms"],[id="overview"],[id="packet"],[id="calendar"],[id="archive"],[id="publications"]{scroll-margin-top:160px}
+/* Controls carry the same ink and gold as the printed page. */
+body #ss-nav-btn{width:40px!important;height:40px!important;color:var(--ink)!important;border-color:#aab3af!important;border-radius:0!important;background:#f4f0e7!important;margin-right:.5rem!important}
+body #ss-nav-btn:hover{background:#e5d6b4!important;color:var(--ink)!important;border-color:#896121!important}
+.nav-cta,.nav-link.nav-cta.active{background:var(--ink)!important;color:#fffdf7!important;border:1px solid var(--ink)!important;padding:.85rem 1.15rem!important;min-height:44px;display:inline-flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap}
+.nav-cta:hover,.nav-link.nav-cta.active:hover{background:#315a74!important;border-color:#315a74!important;color:#fff!important}
+.form-submit{background:var(--ink)!important;color:#fffdf7!important;font:700 .88rem Arial,sans-serif!important;letter-spacing:.06em!important;text-transform:uppercase!important;min-height:56px!important}
+.form-submit:hover{background:#315a74!important;color:#fff!important}
+/* The existing footer stays a deep navy sheet with a visibly torn edge. */
+footer{background:#203447 url('paper-assets/paper-blue.jpg') center/cover!important}
+footer::before{display:block!important;top:-36px!important;height:72px!important;background:#203447 url('paper-assets/paper-blue.jpg') center/cover!important;transform:rotate(180deg)!important}
+.footer-col h4{color:#e1bd73!important}
+.footer-col a{color:#f1eee6!important}
+/* The secret DLC room is another layered paper spread, with visible controls. */
+#unlockOverlay{background:#e7e3d9 url('paper-assets/paper-crumpled.jpg') center/1450px auto!important;backdrop-filter:none!important}
+#unlockOverlay #animStage{background:#203447 url('paper-assets/paper-blue.jpg') center/cover!important;min-height:100svh!important}
+#unlockOverlay #unlockContent{max-width:1200px!important;padding:clamp(70px,6vw,110px) 24px 110px!important;color:var(--ink)!important}
+#unlockOverlay .unlock-divider{background:#9fa9a5!important;margin-bottom:3rem!important}
+#unlockOverlay #unlockClose{background:#f7f1e5!important;color:var(--ink)!important;border:1px solid #8d9a99!important;border-radius:0!important;width:48px!important;height:48px!important;top:18px!important;right:18px!important;box-shadow:4px 5px 0 #15273633!important}
+#unlockOverlay .countdown-label,#unlockOverlay .gallery-label{color:#805a22!important;font:700 .75rem Arial,sans-serif!important;letter-spacing:.14em!important}
+#unlockOverlay .countdown-headline,#unlockOverlay .gallery-title{color:var(--ink)!important;font-size:clamp(3.1rem,6vw,6.5rem)!important;line-height:.95!important;margin:1rem auto!important;max-width:14ch}
+#unlockOverlay .countdown-headline em,#unlockOverlay .gallery-title em{color:#896121!important}
+#unlockOverlay .countdown-sub,#unlockOverlay .gallery-desc{color:#43535a!important;font-size:1.2rem!important}
+#unlockOverlay .countdown-tile{min-width:0!important;flex:1 1 125px!important;max-width:200px!important}
+#unlockOverlay .countdown-num{background:#f7f3e9 url('paper-assets/paper-cotton.jpg') center/700px auto!important;color:var(--ink)!important;border:1px solid #aeb6b0!important;border-radius:0!important;font-size:clamp(2.7rem,6vw,5.5rem)!important;min-width:0!important}
+#unlockOverlay .countdown-unit{color:#40535b!important;font:700 .7rem Arial,sans-serif!important}
+#unlockOverlay .countdown-sep{display:none!important}
+body:has(#unlockOverlay.visible) #marty-chat-btn{display:none!important}
+/* A tucked away letter in the DLC panel opens the same room as the key. */
+.secret-letter{position:absolute;right:clamp(16px,2vw,35px);top:clamp(16px,2vw,35px);display:grid;place-items:center;width:48px;height:48px;border:1px solid #8b6a30;background:#eee0bb url('paper-assets/paper-cotton.jpg') center/500px auto;color:#203447;box-shadow:3px 4px 0 #2034472a;transform:rotate(7deg);font-size:1.35rem;cursor:pointer;z-index:2}
+.secret-letter:hover,.secret-letter:focus-visible{background:#e5ca87;transform:rotate(0deg)}
+.secret-letter::after{display:none!important}
+.secret-letter-icon{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+/* Responsive spreads. */
+@media(max-width:1200px){.quicklinks-bg .section>div{grid-template-columns:220px minmax(0,1fr)!important}.quicklinks-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:760px){.quicklinks-bg .section>div{display:block!important}.quicklinks-grid{grid-template-columns:1fr!important}#marty-ql-wrap{width:min(45vw,190px)!important;margin:0 auto 2.5rem!important}.quicklinks-grid>.quicklink-card{min-height:300px!important}.mission-bg .mission-grid{grid-template-columns:1fr!important}.section-tabs{top:68px!important}.section-tabs-inner{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;padding:0 10px!important}.section-tabs-inner[data-count="4"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}.section-tabs-inner[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}.section-tab{padding:.8rem .45rem!important;font-size:.72rem!important;min-width:0!important}#unlockOverlay .countdown-tiles{gap:.6rem!important}#unlockOverlay .countdown-tile{flex-basis:40%!important}#unlockOverlay #unlockContent{padding-top:65px!important}.secret-letter{width:42px;height:42px}}
+@media(max-width:420px){.kfam-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.section-tab{font-size:.67rem!important}}
+#unlockOverlay #animStage.finished{min-height:0!important;height:0!important;max-height:0!important;opacity:0!important;overflow:hidden!important;pointer-events:none!important;transition:min-height .4s ease,opacity .4s ease!important}
+.resources-cta-box{position:relative!important;padding-right:clamp(70px,7vw,110px)!important}
+.home-news-section,.values-section{position:relative!important}
+.home-news-section>.secret-letter,.values-section>.secret-letter{right:clamp(30px,5vw,80px);top:clamp(40px,6vw,90px)}
+@media(max-width:760px){.resources-cta-box{padding-right:24px!important;padding-top:80px!important}.home-news-section>.secret-letter,.values-section>.secret-letter{top:30px;right:24px}}
+.section-tabs{position:sticky!important;left:0;right:0;border-bottom:1px solid #aca99f!important;box-shadow:0 3px 8px #20344712!important}
+.section-tabs-inner{margin-inline:auto!important;padding-inline:clamp(24px,5vw,68px)!important;align-items:stretch!important}
+.section-tab{display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:1rem 1.3rem!important;font:700 .76rem/1.2 Arial,sans-serif!important;letter-spacing:.055em!important;text-transform:uppercase!important;text-decoration:none!important;border-bottom:2px solid transparent!important;margin-bottom:-1px!important;min-height:49px!important}
+.section-tab.active{border-bottom-color:#a97527!important}
+@media(max-width:760px){.section-tabs-inner{padding-inline:10px!important}.section-tab{padding:.7rem .35rem!important;min-height:44px!important;font-size:.65rem!important;letter-spacing:.025em!important}}
+/* Seal cards need enough width for a name and a short description. */
+.kfam-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:1.3rem!important}
+.kfam-card{padding:2rem 1.5rem!important}
+.kfam-seal{width:112px!important;height:112px!important}
+.kfam-name{font-size:clamp(1.45rem,2vw,2rem)!important;line-height:1.06!important}
+.kfam-desc{font-size:1.06rem!important;line-height:1.4!important}
+.section-title,.mission-title-light,.mission-block h3,.packet-card h3,.bylaws-card h3{word-spacing:.1em!important}
+@media(max-width:760px){.kfam-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.kfam-card{padding:1.4rem .9rem!important}.kfam-seal{width:86px!important;height:86px!important}.kfam-name{font-size:1.35rem!important}.kfam-desc{font-size:.96rem!important}}
+@media(max-width:480px){.kfam-grid{grid-template-columns:1fr!important}}
+.quicklink-card h3,.contact-form-wrap h3,.notfound-title,.page-title{word-spacing:.1em!important}
+body:has(.resources-strip) footer::before,body:has(.social-section) footer::before{display:block!important}
+/* Profile role cards use light stock now, so every line is printed in ink. */
+.role-card{background:#f8f5ef url('paper-assets/paper-cotton.jpg') center/1050px auto!important;border:1px solid #bdb5a7!important;border-left:4px solid var(--gold)!important;color:var(--ink)!important}
+.role-card-label{color:#805a22!important}
+.role-card h3{color:var(--ink)!important}
+.role-item{border-bottom-color:#bdb5a7!important}
+.role-item p{color:#424a4d!important}
+.role-item .role-dot{background:var(--gold)!important}
+/* Existing footer, printed on the same crumpled stock as the rest of the site. */
+footer{background:#203447 url('paper-assets/paper-crumpled.jpg') center/1300px auto!important;background-blend-mode:multiply!important}
+footer::before{background:#203447 url('paper-assets/paper-crumpled.jpg') center/1300px auto!important;background-blend-mode:multiply!important}
+.footer-brand .nav-logo{align-items:center!important;gap:1rem!important}
+.footer-brand .nav-logo img{width:62px!important;height:62px!important}
+.footer-brand .nav-logo-name{font-size:clamp(1.75rem,2.6vw,3rem)!important;line-height:1!important;color:#f7f2e6!important;word-spacing:.08em!important}
+.footer-brand .nav-logo-sub{font-size:.65rem!important;letter-spacing:.14em!important;color:#e6bf76!important}
+.footer-brand p{font-size:1.05rem!important;line-height:1.45!important;color:#f1eee8!important;max-width:31ch!important}
+.footer-top{gap:clamp(2rem,4vw,4rem)!important}
+.footer-col h4{border-top:1px solid #c0995699;padding-top:.7rem!important;margin-bottom:1.4rem!important}
+.footer-col a:hover{color:#e6bf76!important}
+/* Homepage refinements: keep the photo full-bleed and crop more ceiling from the top. */
+.hero{position:relative!important;background-image:linear-gradient(90deg,#f5f1e9f2 0%,#f5f1e9da 23%,#f5f1e980 42%,#f5f1e900 65%),url('paper-assets/moark-group-crumpled.png')!important;background-position:center bottom!important;background-size:auto 155%!important;background-repeat:no-repeat!important;margin-bottom:-35px!important;-webkit-mask-image:linear-gradient(#000 0 0),url('paper-assets/edge-mask-bottom.png')!important;mask-image:linear-gradient(#000 0 0),url('paper-assets/edge-mask-bottom.png')!important;-webkit-mask-size:100% calc(100% - 60px),100% 60px!important;mask-size:100% calc(100% - 60px),100% 60px!important;-webkit-mask-position:top,bottom!important;mask-position:top,bottom!important;-webkit-mask-repeat:no-repeat!important;mask-repeat:no-repeat!important;filter:drop-shadow(0 6px 4px #263b4938)!important;overflow:visible!important}
+.hero::before{content:none!important;display:none!important}
+.hero-inner{z-index:2!important}
+.quicklinks-bg .section>div{grid-template-columns:clamp(240px,28vw,400px) minmax(0,1fr)!important}
+#marty-ql-wrap img{max-width:380px!important}
+/* A fixed wave window with the linked dues reminder traveling along its curve. */
+.home-dues-wave{position:relative;isolation:isolate;display:block;height:clamp(250px,25vw,390px);overflow:hidden;background:#2b3e63;color:#faf7f0;border:0!important;text-decoration:none!important;cursor:pointer}
+.home-dues-wave:focus-visible{outline:3px solid #d8ad58;outline-offset:-8px}
+.home-dues-wave::before{content:'*';position:absolute;left:clamp(20px,5vw,90px);top:19%;font:500 clamp(2rem,4vw,4.5rem)/1 var(--ff-display),Georgia,serif;color:#faf7f0;opacity:.48;transform:rotate(-15deg);z-index:1;pointer-events:none}
+.home-dues-wave::after{content:'↓';position:absolute;right:clamp(30px,7vw,130px);bottom:22%;font:500 clamp(2rem,4vw,4.5rem)/1 var(--ff-display),Georgia,serif;color:#d8ad58;opacity:.76;transform:rotate(-14deg);z-index:1;pointer-events:none}
+.home-dues-wave-svg{display:block;width:100%;height:100%;overflow:visible}
+.home-dues-wave text{fill:#faf7f0;font-family:var(--ff-display),Georgia,serif;font-size:52px;font-weight:500;letter-spacing:.02em;stroke:none;animation-play-state:running}
+.home-dues-wave-separator{fill:#d8ad58;stroke:#d8ad58}
+.home-dues-wave:hover .home-dues-wave-text{animation-play-state:paused}
+.home-dues-wave:hover text{fill:#f2d28a;stroke:#f2d28a}
+.home-dues-wave:hover .home-dues-wave-separator{fill:#f5db93;stroke:#f5db93}
+@media(max-width:760px){.quicklinks-bg .section>div{grid-template-columns:1fr!important}.hero{background-position:center bottom!important;background-size:auto 155%!important}.home-dues-wave{height:245px}.home-dues-wave text{font-size:42px}.home-dues-wave::before{left:14px;top:12%}.home-dues-wave::after{right:20px;bottom:16%}}
+/* News colors: DLC owns the purple glow, while ICON 2027 stays the navy slide. */
+#news-slide-dlc{background:#5a4b8b!important}
+#news-slide-dlc::before{background:linear-gradient(to top,rgba(43,28,73,.48) 10%,rgba(126,105,184,.08) 100%)!important}
+#news-slide-dlc .news-featured-bg{display:block!important;background:radial-gradient(circle at 78% 18%,#d1bbff 0%,#8975c0 28%,#5f4d91 62%,#382d61 100%)!important;opacity:1!important}
+#news-slide-icon{background:#203447 url('paper-assets/paper-blue.jpg') center/cover!important}
+#news-slide-icon .news-featured-bg{display:block!important;background:linear-gradient(135deg,#315a74 0%,#203447 58%,#2a1a40 100%)!important}
+.news-sidebar .news-item:nth-child(2){background:#f0ebfa url('paper-assets/paper-cotton.jpg') center/1050px auto!important;border-color:#9a7dd4!important}
+.news-sidebar .news-item:nth-child(2) .news-item-date{background:linear-gradient(135deg,#6b5b9a,#493e79)!important;border-color:#9a7dd4!important}
+/* Distinct low-contrast engravings keep each paper section from feeling repeated. */
+.quicklinks-bg,.home-news-section,.snapshot-bg,.values-section,.resources-strip{position:relative!important;isolation:isolate!important;overflow:hidden}
+.quicklinks-bg::before,.home-news-section::before,.snapshot-bg::before,.values-section::before,.resources-strip::before{content:'';position:absolute;z-index:0;pointer-events:none;background-repeat:no-repeat;background-position:center;background-size:contain;opacity:.075}
+.quicklinks-bg::before{right:2%;top:9%;width:min(22vw,320px);height:52%;background-image:url('paper-assets/compass-engraving.svg')}
+.home-news-section::before{background-image:none!important}
+.snapshot-bg::before{right:2%;top:7%;width:min(19vw,280px);height:42%;background-image:url('paper-assets/elephant-engraving.svg')}
+.values-section::before{left:2%;bottom:4%;width:min(21vw,300px);height:45%;background-image:url('paper-assets/proof-engraving.svg')}
+.resources-strip::before{right:3%;top:14%;width:min(21vw,300px);height:48%;background-image:url('paper-assets/typewriter-engraving.svg')}
+.quicklinks-bg .section,.home-news-section>.section-header,.home-news-section>.news-grid,.snapshot-bg>.section,.values-section>.section-header,.values-section>.values-grid,.resources-strip>.resources-inner{position:relative;z-index:1}
+/* 1517-style torn paper treatment, kept horizontal for MO-ARK's existing information flow. */
+.snapshot-grid{gap:clamp(14px,2vw,28px)!important}
+.snapshot-card{position:relative!important;isolation:isolate!important;overflow:hidden!important;background:#faf8f2 url('paper-assets/paper-cotton.jpg') center/1050px auto!important;border:1px solid #bdb5a7!important;box-shadow:5px 7px 0 #16263913!important;padding:clamp(24px,3vw,42px)!important}
+.snapshot-card::after,.news-sidebar .news-item::after{content:'';position:absolute;z-index:2;left:0;right:0;bottom:-1px;height:26px;background:url('paper-assets/edge-cotton-b.png') center/100% 100% no-repeat;pointer-events:none}
+.snapshot-card-num{color:var(--ink)!important;font-size:clamp(3rem,5vw,5rem)!important;line-height:.9!important}
+.snapshot-card-unit{color:#896121!important}
+.snapshot-card h4{color:var(--ink)!important;font-family:var(--ff-display)!important;font-size:clamp(1.3rem,1.7vw,1.9rem)!important}
+.snapshot-card p{color:#424a4d!important;font-size:1rem!important;line-height:1.45!important}
+.snapshot-card-bar{background:#d8d2c7!important}
+.news-sidebar{gap:clamp(16px,2vw,26px)!important}
+.news-sidebar .news-item{position:relative!important;isolation:isolate!important;overflow:hidden!important;background:#faf8f2 url('paper-assets/paper-cotton.jpg') center/1050px auto!important;border:1px solid #bdb5a7!important;box-shadow:5px 7px 0 #16263913!important;padding:clamp(18px,2vw,28px)!important}
+.news-sidebar .news-item-date{border-radius:0!important;background:#e7dfd1!important;color:#6f4f23!important}
+.news-sidebar .news-item-body h4{font-family:var(--ff-display)!important;font-size:clamp(1.35rem,1.8vw,2rem)!important;color:var(--ink)!important}
+.news-sidebar .news-item-body p{font-size:1rem!important;color:#424a4d!important;line-height:1.45!important}
+@media(max-width:760px){.quicklinks-bg::before,.home-news-section::before,.snapshot-bg::before,.values-section::before,.resources-strip::before{width:150px;height:170px;opacity:.045}.snapshot-card{padding:24px!important}.news-sidebar .news-item{padding:22px!important}}

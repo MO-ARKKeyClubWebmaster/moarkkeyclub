@@ -274,7 +274,7 @@
       .map(function(x){ return x.it; });
     currentMatches = scored;
     if (!scored.length){
-      results.innerHTML = '<div class="ss-empty"><div class="ss-empty-icon">🔍</div>No results for "' + escapeHtml(q) + '". Try DLC, calendar, board, or a charity name.</div>';
+      results.innerHTML = '<div class="ss-empty"><div class="ss-empty-icon" aria-hidden="true">Search</div>No results for "' + escapeHtml(q) + '". Try DLC, calendar, board, or a charity name.</div>';
       return;
     }
     var html = '';

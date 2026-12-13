@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="marty-chat.js"></script>
+<script src="marty-chat.js?v=4"></script>
 <script src="site-search.js"></script>
 <meta charset="UTF-8">
 <link rel="icon" type="image/png" href="keyclub_logo.png">
@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="base.css">
-<script src="components.js"></script>
+<script src="components.js?v=2"></script>
 <style>
   /* PAGE HEADER */
   .page-header{padding-top:68px;background:var(--navy);position:relative;overflow:hidden;}
@@ -130,6 +130,9 @@
   @media(max-width:1024px){.about-intro{grid-template-columns:1fr;gap:3rem;}.mission-grid{grid-template-columns:1fr;gap:2rem;}.footer-top{grid-template-columns:1fr 1fr;gap:2rem;}}
   @media(max-width:768px){.nav-links{display:none;}.nav-toggle{display:flex;}.about-stats{grid-template-columns:1fr 1fr;}.history-timeline::before{left:4.5rem;}.footer-top{grid-template-columns:1fr;gap:2rem;}.marty-reading{display:none;}}
 </style>
+<link rel="stylesheet" href="paper-revision.css?v=4">
+<link rel="stylesheet" href="paper-v2.css?v=9">
+<link rel="stylesheet" href="paper-v3.css?v=2">
 </head>
 <body>
 
@@ -222,17 +225,25 @@
 </div>
 
 <!-- ABOUT INTRO -->
-<div class="section">
+<nav class="section-tabs" aria-label="About page sections">
+  <div class="section-tabs-inner" data-count="4">
+    <a href="#story" class="section-tab active">Our Story</a>
+    <a href="#mission" class="section-tab">Mission &amp; Values</a>
+    <a href="#history" class="section-tab">History</a>
+    <a href="#family" class="section-tab">K-Family</a>
+  </div>
+</nav>
+<div class="section" id="story">
   <div class="about-intro">
     <div class="about-intro-text fade-in">
       <div class="section-label">Our Story</div>
-      <h2 class="section-title">One of 33 districts. <em>Built to serve.</em></h2>
-      <p>Missouri-Arkansas is one of 33 districts of Key Club International — the world's oldest and largest youth service organization, aiming to serve the home, school, and community around the globe.</p>
-      <p>The Missouri-Arkansas District is made up of approximately <strong>126 schools</strong> across two states, organized into <strong>10 divisions</strong>, each led by an elected lieutenant governor. Our members represent the best of high school volunteerism, leadership, and community impact.</p>
+      <h2 class="section-title">One of 34 districts. <em>Built to serve.</em></h2>
+      <p>Missouri-Arkansas is one of 34 districts of Key Club International, the world's oldest and largest youth service organization, aiming to serve the home, school, and community around the globe.</p>
+      <p>The Missouri-Arkansas District is made up of approximately <strong>118 schools</strong> across two states, organized into <strong>10 divisions</strong>, each led by an elected lieutenant governor. Our members represent the best of high school volunteerism, leadership, and community impact.</p>
       <p>We exist to give students the opportunity to grow through character building, service leadership, and community outreach — one club at a time.</p>
       <div class="about-stats">
         <div class="about-stat">
-          <div class="about-stat-num">126<span class="about-stat-unit">+</span></div>
+          <div class="about-stat-num">118<span class="about-stat-unit">+</span></div>
           <div class="about-stat-label">Member Schools</div>
         </div>
         <div class="about-stat">
@@ -244,7 +255,7 @@
           <div class="about-stat-label">Founded</div>
         </div>
         <div class="about-stat">
-          <div class="about-stat-num">33</div>
+          <div class="about-stat-num">34</div>
           <div class="about-stat-label">Districts Worldwide</div>
         </div>
       </div>
@@ -406,7 +417,7 @@
   <div class="section-header fade-in" style="position:relative;z-index:1;max-width:calc(100% - 150px);">
     <div class="section-label">Our Past</div>
     <h2 class="section-title">Our <em>History</em></h2>
-    <p class="section-desc">From a founding conference in Hollister, Missouri to 126 schools across two states — here's how we got here.</p>
+    <p class="section-desc">From a founding conference in Hollister, Missouri to 118 schools across two states — here's how we got here.</p>
   </div>
   <div class="history-timeline">
     <div class="history-item fade-in">
@@ -453,15 +464,15 @@
       <div class="history-year">Today</div>
       <div class="history-dot"></div>
       <div class="history-content">
-        <h4>126 Schools & Growing</h4>
-        <p>Today, MO-ARK spans approximately 126 schools in 10 divisions, with elected leaders, active clubs, and thousands of students making a difference in their communities every day.</p>
+        <h4>118 Schools & Growing</h4>
+        <p>Today, MO-ARK spans approximately 118 schools in 10 divisions, with elected leaders, active clubs, and thousands of students making a difference in their communities every day.</p>
       </div>
     </div>
   </div>
 </div>
 
 <!-- K-FAMILY -->
-<div class="kfam-section">
+<div class="kfam-section" id="family">
   <div class="section">
     <div class="section-header fade-in">
       <div class="section-label">The K-Family</div>
@@ -534,7 +545,7 @@
             <span class="nav-logo-sub">Key Club International</span>
           </div>
         </div>
-        <p>Serving the home, school, and community across Missouri and Arkansas since 1947. One of 33 districts of Key Club International.</p>
+        <p>Serving the home, school, and community across Missouri and Arkansas since 1947. One of 34 districts of Key Club International.</p>
       </div>
       <div class="footer-col">
         <h4>About</h4>
@@ -599,5 +610,6 @@
   document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
 </script>
 <script src="transitions.js"></script>
+<script src="paper-tabs.js"></script>
 </body>
 </html>
