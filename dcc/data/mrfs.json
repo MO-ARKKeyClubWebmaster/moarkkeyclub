@@ -1221,5 +1221,29 @@
       "divProject": "No",
       "additionalNotes": "Nope"
     }
+  },
+  {
+    "id": "mrf-1797177550095-oxsn",
+    "submittedAt": "2026-12-13T15:59:09.748Z",
+    "updatedAt": "2026-12-13T15:59:10.095Z",
+    "division": 10,
+    "ltgEmail": "moarkkcltg010@gmail.com",
+    "ltgName": "Tanvi Narendhula",
+    "month": "December",
+    "year": "2026-2027",
+    "clubs": [],
+    "committee": {
+      "name": "Membership",
+      "workWith": "Omar, Maryann",
+      "evaluation": "Met at the district board meeting and discussed ways to develop membership growth (strategized using resources such as the video outlining Kiwanis Engage).",
+      "wantMore": "busy"
+    },
+    "personal": {
+      "clubContactFreq": "once",
+      "staffContact": "No",
+      "newsletterQs": "No",
+      "divProject": "Have a DCM scheduled this 30th!",
+      "additionalNotes": "Nope"
+    }
   }
 ]
