@@ -39,7 +39,7 @@
   position: relative;
   overflow: hidden;
   border-radius: 50%;
-  background: #c8d0cd url('paper-assets/paper-cotton.jpg') center/cover;
+  background: #c8d0cd url('paper-assets/paper-cotton.webp') center/cover;
   box-shadow: 0 3px 12px #20344721;
 }
 
@@ -77,9 +77,9 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(#fbfaf6e8, #fbfaf6e8), url('paper-assets/paper-cotton.jpg') center/950px auto;
-  -webkit-mask: url('paper-assets/stats-torn-paper.png') center/100% 100% no-repeat;
-  mask: url('paper-assets/stats-torn-paper.png') center/100% 100% no-repeat;
+  background: linear-gradient(#fbfaf6e8, #fbfaf6e8), url('paper-assets/paper-cotton.webp') center/950px auto;
+  -webkit-mask: url('paper-assets/stats-torn-paper.webp') center/100% 100% no-repeat;
+  mask: url('paper-assets/stats-torn-paper.webp') center/100% 100% no-repeat;
 }
 
 #board .board-paper-copy {

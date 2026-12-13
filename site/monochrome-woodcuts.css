@@ -10,6 +10,6 @@
 .resource-icon svg{display:none!important}
 .resource-icon .mono-woodcut{width:100%;height:100%;filter:brightness(0)}
 .cal-empty-icon::before,.detail-empty .icon::before{content:none!important}
-.cal-empty-icon,.detail-empty .icon{display:block;width:4rem;height:4rem;margin:0 auto 1rem;background:url("paper-assets/event-calendar-woodcut.png") center/contain no-repeat;filter:brightness(0);opacity:.7}
+.cal-empty-icon,.detail-empty .icon{display:block;width:4rem;height:4rem;margin:0 auto 1rem;background:url("paper-assets/event-calendar-woodcut.webp") center/contain no-repeat;filter:brightness(0);opacity:.7}
 #keyWrap,#keyWrap:hover,#keyWrap:focus-visible{transition:none!important;transform:translateY(-30%)!important}
 @media(max-width:760px){#keyWrap,#keyWrap:hover,#keyWrap:focus-visible{transform:none!important}.packet-icon,.bylaws-icon{width:5.5rem!important;height:5.5rem!important;flex-basis:5.5rem}.dlc-detail-icon{width:3rem!important;height:3rem!important}}

@@ -1,6 +1,6 @@
 /* District statistics: four deckled paper strips on a deeper paper ground. */
 .snapshot-bg{
-  background:#efece4 url('paper-assets/paper-crumpled.jpg') center/1450px auto!important;
+  background:#efece4 url('paper-assets/paper-crumpled.webp') center/1450px auto!important;
   background-blend-mode:multiply!important;
 }
 .snapshot-bg::before{opacity:.045!important}
@@ -29,9 +29,9 @@
   position:absolute;
   z-index:0;
   inset:0;
-  background:#faf8f2 url('paper-assets/paper-cotton.jpg') center/860px auto;
-  -webkit-mask:url('paper-assets/stats-torn-paper.png') center/100% 100% no-repeat;
-  mask:url('paper-assets/stats-torn-paper.png') center/100% 100% no-repeat;
+  background:#faf8f2 url('paper-assets/paper-cotton.webp') center/860px auto;
+  -webkit-mask:url('paper-assets/stats-torn-paper.webp') center/100% 100% no-repeat;
+  mask:url('paper-assets/stats-torn-paper.webp') center/100% 100% no-repeat;
 }
 .snapshot-card::after{content:none!important}
 .snapshot-card-copy,.snapshot-engraving{position:relative;z-index:1}
@@ -125,7 +125,7 @@
   margin-bottom:-25px;
   overflow:visible!important;
   background-color:#2b3e63!important;
-  background-image:linear-gradient(#2b3e63ce,#2b3e63ce),url('paper-assets/paper-blue.jpg')!important;
+  background-image:linear-gradient(#2b3e63ce,#2b3e63ce),url('paper-assets/paper-blue.webp')!important;
   background-position:center!important;
   background-size:cover,cover!important;
 }
@@ -138,11 +138,11 @@
   bottom:-31px;
   height:43px;
   background-color:#2b3e63;
-  background-image:linear-gradient(#2b3e63ce,#2b3e63ce),url('paper-assets/paper-blue.jpg');
+  background-image:linear-gradient(#2b3e63ce,#2b3e63ce),url('paper-assets/paper-blue.webp');
   background-position:center;
   background-size:cover;
-  -webkit-mask:url('paper-assets/edge-mask-bottom.png') center/100% 100% no-repeat;
-  mask:url('paper-assets/edge-mask-bottom.png') center/100% 100% no-repeat;
+  -webkit-mask:url('paper-assets/edge-mask-bottom.webp') center/100% 100% no-repeat;
+  mask:url('paper-assets/edge-mask-bottom.webp') center/100% 100% no-repeat;
   filter:drop-shadow(0 5px 3px rgba(22,42,76,.16));
   pointer-events:none;
 }
