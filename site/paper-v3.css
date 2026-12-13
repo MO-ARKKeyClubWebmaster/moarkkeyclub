@@ -14,7 +14,7 @@
 .quicklinks-grid>.quicklink-card h3{font-size:clamp(2.1rem,2.65vw,3.5rem)!important;overflow-wrap:normal!important}
 .quicklinks-grid>.quicklink-card p{font-size:1.06rem!important}
 /* About: readable editorial mission on textured paper. */
-.mission-bg{background:#eae6dc url('paper-assets/paper-crumpled.jpg') center/1450px auto!important;padding:clamp(90px,8vw,145px) clamp(24px,5vw,70px)!important;position:relative}
+.mission-bg{background:#eae6dc url('paper-assets/paper-crumpled.webp') center/1450px auto!important;padding:clamp(90px,8vw,145px) clamp(24px,5vw,70px)!important;position:relative}
 .mission-bg::before{content:none!important}
 .mission-bg .mission-inner{max-width:1400px!important;position:relative}
 .mission-bg .mission-label-light{font:700 .75rem Arial,sans-serif!important;letter-spacing:.14em!important;color:#805a22!important}
@@ -30,18 +30,18 @@
 .mission-bg .value-item .value-num{font-size:2rem!important;line-height:1!important;color:var(--print-gold)!important;opacity:1!important;width:3rem!important}
 .mission-bg .value-info h4{font-size:clamp(2rem,2.5vw,3rem)!important;line-height:1!important;color:var(--ink)!important}
 .mission-bg .value-info p{font-size:1.1rem!important;line-height:1.4!important;color:var(--muted-ink)!important}
-.kfam-section{background:#eee9dd url('paper-assets/paper-cotton.jpg') center/1100px auto!important;border:0!important;padding-block:clamp(50px,5vw,90px)!important}
-.kfam-card{background:#f8f5ee url('paper-assets/paper-cotton.jpg') center/900px auto!important}
+.kfam-section{background:#eee9dd url('paper-assets/paper-cotton.webp') center/1100px auto!important;border:0!important;padding-block:clamp(50px,5vw,90px)!important}
+.kfam-card{background:#f8f5ee url('paper-assets/paper-cotton.webp') center/900px auto!important}
 .kfam-card .kfam-seal img{mix-blend-mode:multiply!important}
 .kfam-tier{color:#76521e!important}
 /* Cards retain a light paper surface, so their type must be printed in ink. */
-.bylaws-card,.packet-card{background:#f8f5ee url('paper-assets/paper-cotton.jpg') center/1100px auto!important;color:var(--ink)!important}
+.bylaws-card,.packet-card{background:#f8f5ee url('paper-assets/paper-cotton.webp') center/1100px auto!important;color:var(--ink)!important}
 .bylaws-card h3,.packet-card h3{color:var(--ink)!important;font-size:clamp(2.2rem,3vw,3.7rem)!important;line-height:1.02!important}
 .bylaws-card p,.packet-card p{color:var(--muted-ink)!important;font-size:clamp(1.1rem,1.4vw,1.3rem)!important;line-height:1.45!important}
 .bylaws-btn,.packet-btn{background:var(--ink)!important;color:#fffdf7!important;border:1px solid var(--ink)!important;border-radius:0!important;display:inline-flex!important;align-items:center!important;gap:.5rem!important}
 .bylaws-btn:hover,.packet-btn:hover{background:#315a74!important;color:#fff!important}
 /* Same paper navigation on every page with chapters; never an inner horizontal scroller. */
-.section-tabs{background:#f6f2e9 url('paper-assets/paper-cotton.jpg') center/1100px auto!important;top:78px!important;z-index:250!important}
+.section-tabs{background:#f6f2e9 url('paper-assets/paper-cotton.webp') center/1100px auto!important;top:78px!important;z-index:250!important}
 .section-tabs-inner{display:flex!important;flex-wrap:wrap!important;gap:0!important;overflow:visible!important;scrollbar-width:none!important;max-width:1380px!important}
 .section-tab{white-space:normal!important;line-height:1.2!important;color:#314754!important;text-align:center!important}
 .section-tab.active,.section-tab:hover{color:#7d581f!important}
@@ -54,13 +54,13 @@ body #ss-nav-btn:hover{background:#e5d6b4!important;color:var(--ink)!important;b
 .form-submit{background:var(--ink)!important;color:#fffdf7!important;font:700 .88rem Arial,sans-serif!important;letter-spacing:.06em!important;text-transform:uppercase!important;min-height:56px!important}
 .form-submit:hover{background:#315a74!important;color:#fff!important}
 /* The existing footer stays a deep navy sheet with a visibly torn edge. */
-footer{background:#203447 url('paper-assets/paper-blue.jpg') center/cover!important}
-footer::before{display:block!important;top:-36px!important;height:72px!important;background:#203447 url('paper-assets/paper-blue.jpg') center/cover!important;transform:rotate(180deg)!important}
+footer{background:#203447 url('paper-assets/paper-blue.webp') center/cover!important}
+footer::before{display:block!important;top:-36px!important;height:72px!important;background:#203447 url('paper-assets/paper-blue.webp') center/cover!important;transform:rotate(180deg)!important}
 .footer-col h4{color:#e1bd73!important}
 .footer-col a{color:#f1eee6!important}
 /* The secret DLC room is another layered paper spread, with visible controls. */
-#unlockOverlay{background:#e7e3d9 url('paper-assets/paper-crumpled.jpg') center/1450px auto!important;backdrop-filter:none!important}
-#unlockOverlay #animStage{background:#203447 url('paper-assets/paper-blue.jpg') center/cover!important;min-height:100svh!important}
+#unlockOverlay{background:#e7e3d9 url('paper-assets/paper-crumpled.webp') center/1450px auto!important;backdrop-filter:none!important}
+#unlockOverlay #animStage{background:#203447 url('paper-assets/paper-blue.webp') center/cover!important;min-height:100svh!important}
 #unlockOverlay #unlockContent{max-width:1200px!important;padding:clamp(70px,6vw,110px) 24px 110px!important;color:var(--ink)!important}
 #unlockOverlay .unlock-divider{background:#9fa9a5!important;margin-bottom:3rem!important}
 #unlockOverlay #unlockClose{background:#f7f1e5!important;color:var(--ink)!important;border:1px solid #8d9a99!important;border-radius:0!important;width:48px!important;height:48px!important;top:18px!important;right:18px!important;box-shadow:4px 5px 0 #15273633!important}
@@ -69,12 +69,12 @@ footer::before{display:block!important;top:-36px!important;height:72px!important
 #unlockOverlay .countdown-headline em,#unlockOverlay .gallery-title em{color:#896121!important}
 #unlockOverlay .countdown-sub,#unlockOverlay .gallery-desc{color:#43535a!important;font-size:1.2rem!important}
 #unlockOverlay .countdown-tile{min-width:0!important;flex:1 1 125px!important;max-width:200px!important}
-#unlockOverlay .countdown-num{background:#f7f3e9 url('paper-assets/paper-cotton.jpg') center/700px auto!important;color:var(--ink)!important;border:1px solid #aeb6b0!important;border-radius:0!important;font-size:clamp(2.7rem,6vw,5.5rem)!important;min-width:0!important}
+#unlockOverlay .countdown-num{background:#f7f3e9 url('paper-assets/paper-cotton.webp') center/700px auto!important;color:var(--ink)!important;border:1px solid #aeb6b0!important;border-radius:0!important;font-size:clamp(2.7rem,6vw,5.5rem)!important;min-width:0!important}
 #unlockOverlay .countdown-unit{color:#40535b!important;font:700 .7rem Arial,sans-serif!important}
 #unlockOverlay .countdown-sep{display:none!important}
 body:has(#unlockOverlay.visible) #marty-chat-btn{display:none!important}
 /* A tucked away letter in the DLC panel opens the same room as the key. */
-.secret-letter{position:absolute;right:clamp(16px,2vw,35px);top:clamp(16px,2vw,35px);display:grid;place-items:center;width:48px;height:48px;border:1px solid #8b6a30;background:#eee0bb url('paper-assets/paper-cotton.jpg') center/500px auto;color:#203447;box-shadow:3px 4px 0 #2034472a;transform:rotate(7deg);font-size:1.35rem;cursor:pointer;z-index:2}
+.secret-letter{position:absolute;right:clamp(16px,2vw,35px);top:clamp(16px,2vw,35px);display:grid;place-items:center;width:48px;height:48px;border:1px solid #8b6a30;background:#eee0bb url('paper-assets/paper-cotton.webp') center/500px auto;color:#203447;box-shadow:3px 4px 0 #2034472a;transform:rotate(7deg);font-size:1.35rem;cursor:pointer;z-index:2}
 .secret-letter:hover,.secret-letter:focus-visible{background:#e5ca87;transform:rotate(0deg)}
 .secret-letter::after{display:none!important}
 .secret-letter-icon{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
@@ -104,15 +104,15 @@ body:has(#unlockOverlay.visible) #marty-chat-btn{display:none!important}
 .quicklink-card h3,.contact-form-wrap h3,.notfound-title,.page-title{word-spacing:.1em!important}
 body:has(.resources-strip) footer::before,body:has(.social-section) footer::before{display:block!important}
 /* Profile role cards use light stock now, so every line is printed in ink. */
-.role-card{background:#f8f5ef url('paper-assets/paper-cotton.jpg') center/1050px auto!important;border:1px solid #bdb5a7!important;border-left:4px solid var(--gold)!important;color:var(--ink)!important}
+.role-card{background:#f8f5ef url('paper-assets/paper-cotton.webp') center/1050px auto!important;border:1px solid #bdb5a7!important;border-left:4px solid var(--gold)!important;color:var(--ink)!important}
 .role-card-label{color:#805a22!important}
 .role-card h3{color:var(--ink)!important}
 .role-item{border-bottom-color:#bdb5a7!important}
 .role-item p{color:#424a4d!important}
 .role-item .role-dot{background:var(--gold)!important}
 /* Existing footer, printed on the same crumpled stock as the rest of the site. */
-footer{background:#203447 url('paper-assets/paper-crumpled.jpg') center/1300px auto!important;background-blend-mode:multiply!important}
-footer::before{background:#203447 url('paper-assets/paper-crumpled.jpg') center/1300px auto!important;background-blend-mode:multiply!important}
+footer{background:#203447 url('paper-assets/paper-crumpled.webp') center/1300px auto!important;background-blend-mode:multiply!important}
+footer::before{background:#203447 url('paper-assets/paper-crumpled.webp') center/1300px auto!important;background-blend-mode:multiply!important}
 .footer-brand .nav-logo{align-items:center!important;gap:1rem!important}
 .footer-brand .nav-logo img{width:62px!important;height:62px!important}
 .footer-brand .nav-logo-name{font-size:clamp(1.75rem,2.6vw,3rem)!important;line-height:1!important;color:#f7f2e6!important;word-spacing:.08em!important}
@@ -122,7 +122,7 @@ footer::before{background:#203447 url('paper-assets/paper-crumpled.jpg') center/
 .footer-col h4{border-top:1px solid #c0995699;padding-top:.7rem!important;margin-bottom:1.4rem!important}
 .footer-col a:hover{color:#e6bf76!important}
 /* Homepage refinements: keep the photo full-bleed and crop more ceiling from the top. */
-.hero{position:relative!important;background-image:linear-gradient(90deg,#f5f1e9f2 0%,#f5f1e9da 23%,#f5f1e980 42%,#f5f1e900 65%),url('paper-assets/moark-group-crumpled.png')!important;background-position:center bottom!important;background-size:auto 155%!important;background-repeat:no-repeat!important;margin-bottom:-35px!important;-webkit-mask-image:linear-gradient(#000 0 0),url('paper-assets/edge-mask-bottom.png')!important;mask-image:linear-gradient(#000 0 0),url('paper-assets/edge-mask-bottom.png')!important;-webkit-mask-size:100% calc(100% - 60px),100% 60px!important;mask-size:100% calc(100% - 60px),100% 60px!important;-webkit-mask-position:top,bottom!important;mask-position:top,bottom!important;-webkit-mask-repeat:no-repeat!important;mask-repeat:no-repeat!important;filter:drop-shadow(0 6px 4px #263b4938)!important;overflow:visible!important}
+.hero{position:relative!important;background-image:linear-gradient(90deg,#f5f1e9f2 0%,#f5f1e9da 23%,#f5f1e980 42%,#f5f1e900 65%),url('paper-assets/moark-group-crumpled.webp')!important;background-position:center bottom!important;background-size:auto 155%!important;background-repeat:no-repeat!important;margin-bottom:-35px!important;-webkit-mask-image:linear-gradient(#000 0 0),url('paper-assets/edge-mask-bottom.webp')!important;mask-image:linear-gradient(#000 0 0),url('paper-assets/edge-mask-bottom.webp')!important;-webkit-mask-size:100% calc(100% - 60px),100% 60px!important;mask-size:100% calc(100% - 60px),100% 60px!important;-webkit-mask-position:top,bottom!important;mask-position:top,bottom!important;-webkit-mask-repeat:no-repeat!important;mask-repeat:no-repeat!important;filter:drop-shadow(0 6px 4px #263b4938)!important;overflow:visible!important}
 .hero::before{content:none!important;display:none!important}
 .hero-inner{z-index:2!important}
 .quicklinks-bg .section>div{grid-template-columns:clamp(240px,28vw,400px) minmax(0,1fr)!important}
@@ -143,9 +143,9 @@ footer::before{background:#203447 url('paper-assets/paper-crumpled.jpg') center/
 #news-slide-dlc{background:#5a4b8b!important}
 #news-slide-dlc::before{background:linear-gradient(to top,rgba(43,28,73,.48) 10%,rgba(126,105,184,.08) 100%)!important}
 #news-slide-dlc .news-featured-bg{display:block!important;background:radial-gradient(circle at 78% 18%,#d1bbff 0%,#8975c0 28%,#5f4d91 62%,#382d61 100%)!important;opacity:1!important}
-#news-slide-icon{background:#203447 url('paper-assets/paper-blue.jpg') center/cover!important}
+#news-slide-icon{background:#203447 url('paper-assets/paper-blue.webp') center/cover!important}
 #news-slide-icon .news-featured-bg{display:block!important;background:linear-gradient(135deg,#315a74 0%,#203447 58%,#2a1a40 100%)!important}
-.news-sidebar .news-item:nth-child(2){background:#f0ebfa url('paper-assets/paper-cotton.jpg') center/1050px auto!important;border-color:#9a7dd4!important}
+.news-sidebar .news-item:nth-child(2){background:#f0ebfa url('paper-assets/paper-cotton.webp') center/1050px auto!important;border-color:#9a7dd4!important}
 .news-sidebar .news-item:nth-child(2) .news-item-date{background:linear-gradient(135deg,#6b5b9a,#493e79)!important;border-color:#9a7dd4!important}
 /* Distinct low-contrast engravings keep each paper section from feeling repeated. */
 .quicklinks-bg,.home-news-section,.snapshot-bg,.values-section,.resources-strip{position:relative!important;isolation:isolate!important;overflow:hidden}
@@ -158,15 +158,15 @@ footer::before{background:#203447 url('paper-assets/paper-crumpled.jpg') center/
 .quicklinks-bg .section,.home-news-section>.section-header,.home-news-section>.news-grid,.snapshot-bg>.section,.values-section>.section-header,.values-section>.values-grid,.resources-strip>.resources-inner{position:relative;z-index:1}
 /* 1517-style torn paper treatment, kept horizontal for MO-ARK's existing information flow. */
 .snapshot-grid{gap:clamp(14px,2vw,28px)!important}
-.snapshot-card{position:relative!important;isolation:isolate!important;overflow:hidden!important;background:#faf8f2 url('paper-assets/paper-cotton.jpg') center/1050px auto!important;border:1px solid #bdb5a7!important;box-shadow:5px 7px 0 #16263913!important;padding:clamp(24px,3vw,42px)!important}
-.snapshot-card::after,.news-sidebar .news-item::after{content:'';position:absolute;z-index:2;left:0;right:0;bottom:-1px;height:26px;background:url('paper-assets/edge-cotton-b.png') center/100% 100% no-repeat;pointer-events:none}
+.snapshot-card{position:relative!important;isolation:isolate!important;overflow:hidden!important;background:#faf8f2 url('paper-assets/paper-cotton.webp') center/1050px auto!important;border:1px solid #bdb5a7!important;box-shadow:5px 7px 0 #16263913!important;padding:clamp(24px,3vw,42px)!important}
+.snapshot-card::after,.news-sidebar .news-item::after{content:'';position:absolute;z-index:2;left:0;right:0;bottom:-1px;height:26px;background:url('paper-assets/edge-cotton-b.webp') center/100% 100% no-repeat;pointer-events:none}
 .snapshot-card-num{color:var(--ink)!important;font-size:clamp(3rem,5vw,5rem)!important;line-height:.9!important}
 .snapshot-card-unit{color:#896121!important}
 .snapshot-card h4{color:var(--ink)!important;font-family:var(--ff-display)!important;font-size:clamp(1.3rem,1.7vw,1.9rem)!important}
 .snapshot-card p{color:#424a4d!important;font-size:1rem!important;line-height:1.45!important}
 .snapshot-card-bar{background:#d8d2c7!important}
 .news-sidebar{gap:clamp(16px,2vw,26px)!important}
-.news-sidebar .news-item{position:relative!important;isolation:isolate!important;overflow:hidden!important;background:#faf8f2 url('paper-assets/paper-cotton.jpg') center/1050px auto!important;border:1px solid #bdb5a7!important;box-shadow:5px 7px 0 #16263913!important;padding:clamp(18px,2vw,28px)!important}
+.news-sidebar .news-item{position:relative!important;isolation:isolate!important;overflow:hidden!important;background:#faf8f2 url('paper-assets/paper-cotton.webp') center/1050px auto!important;border:1px solid #bdb5a7!important;box-shadow:5px 7px 0 #16263913!important;padding:clamp(18px,2vw,28px)!important}
 .news-sidebar .news-item-date{border-radius:0!important;background:#e7dfd1!important;color:#6f4f23!important}
 .news-sidebar .news-item-body h4{font-family:var(--ff-display)!important;font-size:clamp(1.35rem,1.8vw,2rem)!important;color:var(--ink)!important}
 .news-sidebar .news-item-body p{font-size:1rem!important;color:#424a4d!important;line-height:1.45!important}

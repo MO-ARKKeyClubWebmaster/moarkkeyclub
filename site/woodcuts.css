@@ -36,11 +36,11 @@
   height:1.2em;
   margin-right:.45em;
   vertical-align:-.2em;
-  background:url("paper-assets/contact-us-woodcut.png") center/contain no-repeat;
+  background:url("paper-assets/contact-us-woodcut.webp") center/contain no-repeat;
   filter:saturate(.7) contrast(1.08);
 }
 .contact-detail-icon{
-  background-image:url("paper-assets/contact-us-woodcut.png")!important;
+  background-image:url("paper-assets/contact-us-woodcut.webp")!important;
   background-position:center!important;
   background-repeat:no-repeat!important;
   background-size:68% auto!important;
