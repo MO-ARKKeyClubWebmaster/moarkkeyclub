@@ -9,9 +9,17 @@
   "fileName": "0-2720699327417957284.pdf",
   "fileSize": 204511,
   "pdfUrl": "/pdf/moark-1797177429203-e3iak",
-  "status": "pending-webmaster",
+  "status": "denied",
   "submittedAt": "2026-12-13T15:57:09.203Z",
-  "updatedAt": "2026-12-14T23:33:36.186Z",
+  "updatedAt": "2026-12-15T00:36:53.883Z",
   "deleted": false,
-  "thread": []
+  "thread": [
+    {
+      "from": "webmaster",
+      "fromName": "Rahul Awasthi",
+      "to": "editor",
+      "message": "Doesn't include Abraham's Dues tutorial instagram video link\n\nhttps://www.instagram.com/p/DgpxYGVphNT/\n\nPlease fix",
+      "timestamp": "2026-12-15T00:36:53.883Z"
+    }
+  ]
 }
