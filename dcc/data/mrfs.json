@@ -1245,5 +1245,102 @@
       "divProject": "Have a DCM scheduled this 30th!",
       "additionalNotes": "Nope"
     }
+  },
+  {
+    "id": "mrf-1797452375135-8pb8",
+    "submittedAt": "2026-12-16T20:19:34.752Z",
+    "updatedAt": "2026-12-16T20:19:35.135Z",
+    "division": 4,
+    "ltgEmail": "moarkeyclubltg04@gmail.com",
+    "ltgName": "Bethany Liao",
+    "month": "December",
+    "year": "2026-2027",
+    "clubs": [
+      {
+        "clubName": "Fort Zumwalt West",
+        "contacted": "Advisor",
+        "contactHow": "Email",
+        "problems": "Primarily reminded about dues.",
+        "projects": "",
+        "report": "",
+        "kiwanis": "Yes"
+      },
+      {
+        "clubName": "Francis Howell",
+        "contacted": "Advisor",
+        "contactHow": "",
+        "problems": "Primarily reminded about dues.",
+        "projects": "",
+        "report": "",
+        "kiwanis": "Yes"
+      },
+      {
+        "clubName": "Liberty High",
+        "contacted": "Advisor",
+        "contactHow": "Email",
+        "problems": "I email them frequently, but don't get replies when I ask a question/ask for confirmation on things?",
+        "projects": "",
+        "report": "",
+        "kiwanis": "Yes"
+      },
+      {
+        "clubName": "Lutheran High",
+        "contacted": "Advisor",
+        "contactHow": "Email",
+        "problems": "Primarily reminded about dues.",
+        "projects": "",
+        "report": "",
+        "kiwanis": "Yes"
+      },
+      {
+        "clubName": "Saint Charles West",
+        "contacted": "Advisor",
+        "contactHow": "Email",
+        "problems": "Primarily reminded about dues. Would love to get more replies.",
+        "projects": "",
+        "report": "",
+        "kiwanis": "Yes"
+      },
+      {
+        "clubName": "St. Charles High",
+        "contacted": "Advisor",
+        "contactHow": "Email",
+        "problems": "Primarily reminded about dues. Advisor said they'd send over student leaders's emails, but never received. Already followed up about this, will probably follow up again soon.",
+        "projects": "",
+        "report": "",
+        "kiwanis": "Yes"
+      },
+      {
+        "clubName": "Wentzville Holt",
+        "contacted": "Advisor",
+        "contactHow": "Email",
+        "problems": "Primarily reminded about dues.",
+        "projects": "",
+        "report": "",
+        "kiwanis": "Yes"
+      },
+      {
+        "clubName": "Wright City",
+        "contacted": "Advisor",
+        "contactHow": "Email",
+        "problems": "Primarily reminded about dues.",
+        "projects": "",
+        "report": "",
+        "kiwanis": ""
+      }
+    ],
+    "committee": {
+      "name": "",
+      "workWith": "",
+      "evaluation": "",
+      "wantMore": ""
+    },
+    "personal": {
+      "clubContactFreq": "",
+      "staffContact": "",
+      "newsletterQs": "",
+      "divProject": "",
+      "additionalNotes": "Nope"
+    }
   }
 ]
