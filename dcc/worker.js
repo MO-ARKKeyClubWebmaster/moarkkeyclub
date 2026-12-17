@@ -455,6 +455,24 @@ const DEFAULT_ACCOUNTS = [
     ]
   },
   {
+    "id": "acct-clintbacon",
+    "key": "clintbacon",
+    "username": "CLINTBACON",
+    "role": "international-trustee",
+    "division": null,
+    "name": "Clint Bacon",
+    "position": "International Trustee",
+    "email": "",
+    "alias": "",
+    "password": "",
+    "platform": "",
+    "birthday": "",
+    "needsUpdate": false,
+    "dccUsername": "CLINTBACON",
+    "dccPassword": "Trustee-Beacon-4722",
+    "altLogins": []
+  },
+  {
     "id": "cred-gmail-google-1",
     "key": "cred-gmail-google-1",
     "username": null,

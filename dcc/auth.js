@@ -104,6 +104,7 @@ const AUTH = (() => {
   function isSecretary()      { const u = getUser(); return u && u.role === 'secretary'; }
   function isAdultTreasurer() { const u = getUser(); return u && u.role === 'adult-treasurer'; }
   function isDistrictAdmin()  { const u = getUser(); return u && u.role === 'district-admin'; }
+  function isInternationalTrustee() { const u = getUser(); return u && u.role === 'international-trustee'; }
 
   // Can review/approve newsletters (editor, webmaster)
   function canReview() {
@@ -114,7 +115,7 @@ const AUTH = (() => {
   // Can see all submissions (everyone except LTG sees all; LTG sees own)
   function canSeeAll() {
     const u = getUser();
-    return u && ['editor', 'webmaster', 'governor', 'treasurer', 'secretary', 'adult-treasurer', 'district-admin'].includes(u.role);
+    return u && ['editor', 'webmaster', 'governor', 'treasurer', 'secretary', 'adult-treasurer', 'district-admin', 'international-trustee'].includes(u.role);
   }
 
   // Require login - call at top of every protected page
@@ -131,7 +132,7 @@ const AUTH = (() => {
 
   // ── CONSOLE ACCESS ───────────────────────────────────────────────────
   // Roles that can open the console at all.
-  const CONSOLE_ROLES = ['webmaster', 'editor', 'governor', 'adult-treasurer', 'district-admin', 'treasurer', 'adult-member'];
+  const CONSOLE_ROLES = ['webmaster', 'editor', 'governor', 'adult-treasurer', 'district-admin', 'treasurer', 'adult-member', 'international-trustee'];
 
   // Which panels each role sees inside the console.
   const CONSOLE_SECTIONS = {
@@ -142,6 +143,7 @@ const AUTH = (() => {
     'district-admin':  ['compliance', 'log', 'boardmeetings'],
     treasurer:         ['boardmeetings'],   // board treasurer: reimbursements only
     'adult-member':    ['boardmeetings'],   // adult board members: board meetings only
+    'international-trustee': ['compliance', 'log', 'boardmeetings'], // KCI trustee: full read-only oversight
   };
 
   function canAccessConsole() {
@@ -162,7 +164,7 @@ const AUTH = (() => {
 
   return {
     login, getUser, getToken, authHeader, logout,
-    isLTG, isEditor, isGovernor, isWebmaster, isTreasurer, isSecretary, isAdultTreasurer, isDistrictAdmin,
+    isLTG, isEditor, isGovernor, isWebmaster, isTreasurer, isSecretary, isAdultTreasurer, isDistrictAdmin, isInternationalTrustee,
     canReview, canSeeAll, requireAuth,
     canAccessVault,
     canAccessConsole, consoleSections, canSeeConsoleSection, verifyConsolePassword,

@@ -51,6 +51,8 @@ const OFFICERS = (() => {
     'carlaobrien':                       { name: "Carla O'Brien",   role: 'adult-member',    division: null, photo: '', title: 'Adult Board Member' },
     'hollyhoffman':                      { name: 'Holly Hoffman',   role: 'adult-member',    division: null, photo: '', title: 'Adult Board Member' },
     'carter-stephanie@trojans.k12.mo.us':{ name: 'Stephanie Carter', role: 'adult-member',    division: null, photo: '', title: 'Adult Board Member' },
+    // -- International Trustee (Key Club International Board) --
+    'clintbacon':                        { name: 'Clint Bacon',      role: 'international-trustee', division: null, photo: '', title: 'International Trustee' },
   };
 
   const ROLE_TITLES = {
@@ -58,12 +60,14 @@ const OFFICERS = (() => {
     treasurer: 'District Treasurer', secretary: 'District Secretary', webmaster: 'District Webmaster',
     'adult-treasurer': 'Treasurer', 'district-admin': 'District Administrator',
     'adult-member':    'Adult Board Member',
+    'international-trustee': 'International Trustee',
   };
 
   // Fixed display order for member lists (attendance, etc.).
   const BOARD_ORDER = [
     'moarkkeyclubgovernor@gmail.com', 'moarkkcsecretary@gmail.com', 'momoarkkctreasurer@gmail.com',
     'moarkkeyclubwebmaster@gmail.com', 'moarkkeditor1@gmail.com',
+    'clintbacon',
     'james.sturch@southsideschools.org', 'districtadmin',
     'mirandayoung', 'carlaobrien', 'hollyhoffman',
     'carter-stephanie@trojans.k12.mo.us',
