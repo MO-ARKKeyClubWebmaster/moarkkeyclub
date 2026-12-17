@@ -542,5 +542,23 @@
     "dccUsername": "",
     "dccPassword": "",
     "altLogins": []
+  },
+  {
+    "id": "acct-clintbacon-6r2a",
+    "key": "clintbacon",
+    "username": null,
+    "role": "",
+    "division": null,
+    "name": "Clint Bacon",
+    "position": "International Trustee",
+    "email": "",
+    "alias": "",
+    "password": "",
+    "platform": "",
+    "birthday": "",
+    "needsUpdate": false,
+    "dccUsername": "CLINTBACON",
+    "dccPassword": "Trustee-Beacon-4722",
+    "altLogins": []
   }
 ]
