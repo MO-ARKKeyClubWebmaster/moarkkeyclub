@@ -8,7 +8,7 @@ a public lookup page.
 
 - **Public URL:** https://cmp.moarkkeyclub.org
 - **API Worker:** `moark-cmp-api` on Cloudflare
-  (https://moark-cmp-api.archimedes-api1.workers.dev)
+  (https://moark-cmp-api.moarkkeyclubwebmaster.workers.dev)
 - **Data store:** this repo's `data` branch, under `cmp/`
 - **Email:** Resend on `moarkkeyclub.org` (shared with DOP)
 

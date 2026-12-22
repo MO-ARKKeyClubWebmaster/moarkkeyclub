@@ -1,7 +1,7 @@
 /**
  * MO-ARK Club Management Portal (CMP) - Cloudflare Worker
  *
- * Serves https://moark-cmp-api.archimedes-api1.workers.dev
+ * Serves https://moark-cmp-api.moarkkeyclubwebmaster.workers.dev
  * Data store: the `data` branch of MO-ARKKeyClubWebmaster/moarkkeyclub,
  * under cmp/.
  *

@@ -35,7 +35,7 @@ First run creates the Worker. It'll ask you to log in — do so with the same Cl
 ```
 Uploaded moark-cmp-api
 Deployed moark-cmp-api triggers (… 1 ms)
-  https://moark-cmp-api.archimedes-api1.workers.dev
+  https://moark-cmp-api.moarkkeyclubwebmaster.workers.dev
 ```
 
 Open that URL — should return `{"status":"ok","service":"moark-cmp-api"}`.
@@ -61,10 +61,10 @@ rm ~/Key_Club/moarkkeyclub-monorepo/cmp/.generated-secrets.txt
 ### Test the worker
 
 ```bash
-curl -s https://moark-cmp-api.archimedes-api1.workers.dev/health
+curl -s https://moark-cmp-api.moarkkeyclubwebmaster.workers.dev/health
 # {"status":"ok","service":"moark-cmp-api"}
 
-curl -s https://moark-cmp-api.archimedes-api1.workers.dev/contests
+curl -s https://moark-cmp-api.moarkkeyclubwebmaster.workers.dev/contests
 # {"contests":[{"id":"single-service",...}]}
 ```
 
