@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Announcements · MO-ARK CMP</title>
+<link rel="stylesheet" href="cmp.css">
+</head>
+<body>
+<div class="page">
+  <h1>District announcements</h1>
+  <p class="lede">Posts from the MO-ARK board — dues reminders, deadlines, program updates.</p>
+  <div id="root"></div>
+</div>
+<script src="api.js"></script>
+<script src="auth.js"></script>
+<script src="cmp.js"></script>
+<script>
+(async function () {
+  if (!AUTH.requireAuth()) return;
+  CMP.mountNav('announcements');
+  const root = document.getElementById('root');
+  CMP.loader(root, 'Loading announcements...');
+  const { announcements } = await API.listAnnouncements();
+  if (!announcements.length) { root.innerHTML = CMP.emptyState('No announcements yet', 'When the district board posts updates, they will show here.'); return; }
+  root.innerHTML = announcements.map(a => `
+    <div class="card" style="margin-bottom:16px;">
+      <h3 style="margin:0 0 4px;font-size:16px;">${CMP.escapeHtml(a.title || '(untitled)')}</h3>
+      <div class="small muted">${CMP.fmtDate(a.publishedAt)}${a.publishedBy ? ' &middot; ' + CMP.escapeHtml(a.publishedBy) : ''}</div>
+      <div style="margin-top:12px;white-space:pre-wrap;">${CMP.escapeHtml(a.body || '')}</div>
+      ${a.link ? `<div style="margin-top:10px;"><a href="${CMP.escapeHtml(a.link)}" target="_blank" class="btn btn-sm btn-ghost">Learn more</a></div>` : ''}
+    </div>`).join('');
+})();
+</script>
+</body>
+</html>

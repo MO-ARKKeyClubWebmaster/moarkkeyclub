@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forms · MO-ARK CMP</title>
+<link rel="stylesheet" href="cmp.css">
+</head>
+<body>
+<div class="page">
+  <h1>District forms</h1>
+  <p class="lede">All open forms from the district board. Submit them without leaving CMP.</p>
+  <div id="root"></div>
+</div>
+<script src="api.js"></script>
+<script src="auth.js"></script>
+<script src="cmp.js"></script>
+<script>
+(async function () {
+  if (!AUTH.requireAuth()) return;
+  CMP.mountNav('forms');
+  const root = document.getElementById('root');
+  const me = await AUTH.refreshMe();
+  if (!me || !me.clubs.length) { root.innerHTML = '<p>No club.</p>'; return; }
+  const club = me.clubs[0];
+
+  async function render() {
+    CMP.loader(root, 'Loading forms...');
+    const { forms } = await API.listForms();
+    if (!forms.length) { root.innerHTML = CMP.emptyState('No open forms', 'The district board has no forms open right now. Check back later.'); return; }
+    root.innerHTML = forms.map(f => `
+      <div class="card" style="margin-bottom:16px;" id="form-${f.id}">
+        <h3 style="margin:0 0 4px;">${CMP.escapeHtml(f.title)}</h3>
+        ${f.description ? `<p class="small muted">${CMP.escapeHtml(f.description)}</p>` : ''}
+        <form data-fid="${f.id}">
+          ${(f.fields || []).map(field => renderField(field)).join('')}
+          <div class="btn-row"><button type="submit" class="btn">Submit</button></div>
+        </form>
+      </div>`).join('');
+
+    document.querySelectorAll('form[data-fid]').forEach(frm => {
+      frm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fid = frm.dataset.fid;
+        const form = forms.find(x => x.id === fid);
+        const fields = {};
+        for (const field of form.fields || []) {
+          const el = frm.querySelector(`[name="${field.name}"]`);
+          if (!el) continue;
+          fields[field.name] = el.type === 'checkbox' ? el.checked : el.value;
+        }
+        const btn = frm.querySelector('button[type="submit"]'); CMP.loading(btn, true);
+        try { await API.submitForm(fid, { clubId: club.id, fields }); CMP.toast('Submitted', 'ok'); frm.reset(); }
+        catch (err) { CMP.toast(err.message, 'err'); }
+        CMP.loading(btn, false);
+      });
+    });
+  }
+
+  function renderField(f) {
+    const label = `<label>${CMP.escapeHtml(f.label || f.name)}${f.required ? ' *' : ''}</label>`;
+    if (f.type === 'textarea') return `<div class="field">${label}<textarea name="${f.name}" ${f.required ? 'required' : ''}></textarea></div>`;
+    if (f.type === 'select') return `<div class="field">${label}<select name="${f.name}">${(f.options || []).map(o => `<option value="${CMP.escapeHtml(o)}">${CMP.escapeHtml(o)}</option>`).join('')}</select></div>`;
+    if (f.type === 'checkbox') return `<div class="field"><label style="display:flex;align-items:center;gap:8px;font-weight:400;"><input type="checkbox" name="${f.name}"> ${CMP.escapeHtml(f.label)}</label></div>`;
+    return `<div class="field">${label}<input type="${f.type || 'text'}" name="${f.name}" ${f.required ? 'required' : ''}></div>`;
+  }
+
+  await render();
+})();
+</script>
+</body>
+</html>

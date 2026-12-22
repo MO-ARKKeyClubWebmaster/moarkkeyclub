@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Register your club · MO-ARK CMP</title>
+<link rel="stylesheet" href="cmp.css">
+</head>
+<body class="auth-hero">
+<div class="auth-card">
+  <div class="brand">
+    <div class="mark">◆</div>
+    <h1>Register your club</h1>
+    <p>MO-ARK Club Management Portal</p>
+  </div>
+
+  <!-- STEP 1: email + name -->
+  <div id="step-start">
+    <div class="field">
+      <label>Your name</label>
+      <input id="name" type="text" placeholder="Jane Smith" autocomplete="name">
+    </div>
+    <div class="field">
+      <label>Email address</label>
+      <input id="email" type="email" placeholder="jsmith@school.edu" autocomplete="email">
+      <div class="hint">Use the email you'll check for Key Club. We'll send a verification code.</div>
+    </div>
+    <button class="btn btn-block" id="btn-start">Send verification code</button>
+  </div>
+
+  <!-- STEP 2: OTP -->
+  <div id="step-otp" style="display:none;">
+    <p>We sent a 6-digit code to <strong id="sent-to"></strong>. It expires in 10 minutes.</p>
+    <div class="field">
+      <input id="otp" type="text" inputmode="numeric" maxlength="6" class="otp-input" placeholder="000000" autocomplete="one-time-code">
+    </div>
+    <button class="btn btn-block" id="btn-otp">Verify code</button>
+    <p class="foot"><a href="javascript:location.reload()">Resend or edit email</a></p>
+  </div>
+
+  <!-- STEP 3: password -->
+  <div id="step-password" style="display:none;">
+    <p>Choose a password you'll remember. 10 characters minimum.</p>
+    <div class="field">
+      <label>Password</label>
+      <input id="password" type="password" minlength="10" autocomplete="new-password">
+    </div>
+    <div class="field">
+      <label>Confirm password</label>
+      <input id="password2" type="password" minlength="10" autocomplete="new-password">
+    </div>
+    <button class="btn btn-block" id="btn-password">Create account</button>
+  </div>
+
+  <!-- STEP 4: club -->
+  <div id="step-club" style="display:none;">
+    <p>Last step. Tell us about your club.</p>
+    <div class="field">
+      <label>Club name</label>
+      <input id="club-name" type="text" placeholder="Lafayette High School Key Club">
+    </div>
+    <div class="field">
+      <label>School</label>
+      <input id="school" type="text" placeholder="Lafayette High School">
+    </div>
+    <div class="field">
+      <label>State</label>
+      <select id="state"><option value="MO">Missouri</option><option value="AR">Arkansas</option></select>
+    </div>
+    <div class="field">
+      <label>KCI club code <span class="muted">(optional)</span></label>
+      <input id="kci" type="text" placeholder="e.g. H12345">
+      <div class="hint">Find it in KCI's club roster. Helps us link up your club across systems.</div>
+    </div>
+    <button class="btn btn-block" id="btn-club">Create club &amp; enter portal</button>
+  </div>
+
+  <p class="foot">Already have an account? <a href="/login">Sign in</a></p>
+</div>
+<script src="api.js"></script>
+<script src="auth.js"></script>
+<script src="cmp.js"></script>
+<script>
+let state = { otpId: null, setupToken: null };
+
+function show(step) {
+  for (const s of ['start','otp','password','club']) {
+    document.getElementById('step-' + s).style.display = s === step ? 'block' : 'none';
+  }
+}
+
+document.getElementById('btn-start').onclick = async (ev) => {
+  const btn = ev.target;
+  const email = document.getElementById('email').value.trim();
+  const name = document.getElementById('name').value.trim();
+  if (!email || !name) return CMP.toast('Fill both fields', 'err');
+  CMP.loading(btn, true);
+  try {
+    const r = await AUTH.signupStart(email, name);
+    state.otpId = r.otpId;
+    document.getElementById('sent-to').textContent = r.email;
+    show('otp');
+    setTimeout(() => document.getElementById('otp').focus(), 100);
+  } catch (e) { CMP.toast(e.message, 'err'); }
+  CMP.loading(btn, false);
+};
+
+document.getElementById('btn-otp').onclick = async (ev) => {
+  const btn = ev.target;
+  const code = document.getElementById('otp').value.trim();
+  if (code.length !== 6) return CMP.toast('Enter the 6-digit code', 'err');
+  CMP.loading(btn, true);
+  try {
+    const r = await AUTH.verifyOtp(state.otpId, code);
+    state.setupToken = r.setupToken;
+    show('password');
+    setTimeout(() => document.getElementById('password').focus(), 100);
+  } catch (e) { CMP.toast(e.message, 'err'); }
+  CMP.loading(btn, false);
+};
+
+document.getElementById('btn-password').onclick = async (ev) => {
+  const btn = ev.target;
+  const p1 = document.getElementById('password').value;
+  const p2 = document.getElementById('password2').value;
+  if (p1 !== p2) return CMP.toast("Passwords don't match", 'err');
+  if (p1.length < 10) return CMP.toast('At least 10 characters', 'err');
+  CMP.loading(btn, true);
+  try {
+    await AUTH.setPassword(state.setupToken, p1);
+    show('club');
+    setTimeout(() => document.getElementById('club-name').focus(), 100);
+  } catch (e) { CMP.toast(e.message, 'err'); }
+  CMP.loading(btn, false);
+};
+
+document.getElementById('btn-club').onclick = async (ev) => {
+  const btn = ev.target;
+  const name = document.getElementById('club-name').value.trim();
+  const school = document.getElementById('school').value.trim();
+  const state_ = document.getElementById('state').value;
+  const kciCode = document.getElementById('kci').value.trim();
+  if (!name || !school) return CMP.toast('Club name and school required', 'err');
+  CMP.loading(btn, true);
+  try {
+    const r = await API.createClub({ name, school, state: state_, kciCode: kciCode || null });
+    await AUTH.refreshMe();
+    CMP.setActiveClubId(r.club.id);
+    window.location.href = '/dashboard';
+  } catch (e) { CMP.toast(e.message, 'err'); CMP.loading(btn, false); }
+};
+</script>
+</body>
+</html>

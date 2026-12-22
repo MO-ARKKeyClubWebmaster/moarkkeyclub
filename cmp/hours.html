@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hours · MO-ARK CMP</title>
+<link rel="stylesheet" href="cmp.css">
+</head>
+<body>
+<div class="page">
+  <h1>Service hours</h1>
+  <p class="lede">Pending entries wait for an officer to verify. Verified entries count toward the DLC leaderboard and member certificates.</p>
+  <div id="root"></div>
+</div>
+<script src="api.js"></script>
+<script src="auth.js"></script>
+<script src="cmp.js"></script>
+<script>
+(async function () {
+  if (!AUTH.requireAuth()) return;
+  CMP.mountNav('hours');
+  const root = document.getElementById('root');
+  const me = await AUTH.refreshMe();
+  if (!me || !me.clubs.length) { root.innerHTML = '<p>No club.</p>'; return; }
+  const club = me.clubs[0];
+  const myRole = club.myRole;
+  const canVerify = CMP.isOfficer(myRole);
+
+  async function render() {
+    CMP.loader(root, 'Loading hours...');
+    const [{ entries }, { members }] = await Promise.all([
+      API.listHours(club.id),
+      API.listMembers(club.id).catch(() => ({ members: [] })),
+    ]);
+    const pending  = entries.filter(e => e.status === 'pending');
+    const verified = entries.filter(e => e.status === 'verified');
+    const rejected = entries.filter(e => e.status === 'rejected');
+    const totalHrs = verified.reduce((s, e) => s + (Number(e.hours) || 0), 0);
+    const memberOpts = members.map(m => `<option value="${m.id}">${CMP.escapeHtml(m.name)}</option>`).join('');
+
+    root.innerHTML = `
+      <div class="grid-3" style="margin-bottom:24px;">
+        <div class="stat"><div class="label">Pending</div><div class="val">${pending.length}</div></div>
+        <div class="stat"><div class="label">Verified</div><div class="val">${verified.length}</div><div class="delta">${CMP.fmtHours(totalHrs)} hours total</div></div>
+        <div class="stat"><div class="label">Rejected</div><div class="val">${rejected.length}</div></div>
+      </div>
+
+      <div class="card" style="margin-bottom:24px;">
+        <h3>Log hours</h3>
+        <div class="field-row">
+          <div class="field"><label>For</label>
+            <select id="h-member">
+              <option value="">Myself</option>
+              ${canVerify ? memberOpts : ''}
+            </select>
+          </div>
+          <div class="field"><label>Date</label><input id="h-date" type="date" value="${new Date().toISOString().slice(0, 10)}"></div>
+          <div class="field"><label>Hours</label><input id="h-hours" type="number" step="0.25" min="0.25" placeholder="2"></div>
+        </div>
+        <div class="field"><label>Description</label><input id="h-desc" placeholder="What was the service?"></div>
+        <div class="btn-row"><button class="btn" id="btn-log">Log entry</button></div>
+        <p class="small muted mb-0" style="margin-top:12px;">
+          ${canVerify ? 'Hours you log for other members are auto-verified. Hours you log for yourself go to pending.' : 'Your entries go to pending for an officer to verify.'}
+        </p>
+      </div>
+
+      <h2>Pending (${pending.length})</h2>
+      ${pending.length === 0
+        ? CMP.emptyState('Nothing pending', 'All caught up.')
+        : `<table class="table" style="margin-bottom:32px;">
+            <thead><tr><th>Date</th><th>Member</th><th>Hours</th><th>Description</th><th>Submitted</th>${canVerify ? '<th></th>' : ''}</tr></thead>
+            <tbody>
+              ${pending.map(e => `
+                <tr>
+                  <td class="small">${CMP.fmtDate(e.date)}</td>
+                  <td><strong>${CMP.escapeHtml(e.memberName)}</strong></td>
+                  <td>${CMP.fmtHours(e.hours)}</td>
+                  <td class="small">${CMP.escapeHtml(e.description || '—')}</td>
+                  <td class="small muted">${CMP.fmtDate(e.submittedAt)}</td>
+                  ${canVerify ? `<td><div class="btn-row">
+                    <button class="btn btn-xs" onclick="verifyH('${e.id}','verify')">Verify</button>
+                    <button class="btn btn-xs btn-ghost" onclick="verifyH('${e.id}','reject')">Reject</button>
+                  </div></td>` : ''}
+                </tr>`).join('')}
+            </tbody>
+          </table>`}
+
+      <h2>Verified (${verified.length})</h2>
+      ${verified.length === 0
+        ? CMP.emptyState('No verified hours yet', '')
+        : `<table class="table">
+            <thead><tr><th>Date</th><th>Member</th><th>Hours</th><th>Description</th><th>Verified</th></tr></thead>
+            <tbody>
+              ${verified.slice(0, 50).map(e => `
+                <tr>
+                  <td class="small">${CMP.fmtDate(e.date)}</td>
+                  <td><strong>${CMP.escapeHtml(e.memberName)}</strong></td>
+                  <td>${CMP.fmtHours(e.hours)}</td>
+                  <td class="small">${CMP.escapeHtml(e.description || '—')}</td>
+                  <td class="small muted">${CMP.fmtDate(e.verifiedAt)}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>`}
+
+      ${rejected.length ? `
+        <h2>Rejected (${rejected.length})</h2>
+        <table class="table">
+          <thead><tr><th>Date</th><th>Member</th><th>Hours</th><th>Reason</th></tr></thead>
+          <tbody>
+            ${rejected.map(e => `
+              <tr>
+                <td class="small">${CMP.fmtDate(e.date)}</td>
+                <td>${CMP.escapeHtml(e.memberName)}</td>
+                <td>${CMP.fmtHours(e.hours)}</td>
+                <td class="small">${CMP.escapeHtml(e.rejectedReason || '—')}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>` : ''}
+    `;
+  }
+
+  window.verifyH = async (hid, action) => {
+    let reason = '';
+    if (action === 'reject') {
+      reason = prompt('Reason for rejection?') || '';
+      if (!reason.trim()) return;
+    }
+    try { await API.verifyHour(club.id, hid, { action, reason }); CMP.toast(action === 'verify' ? 'Verified' : 'Rejected', 'ok'); render(); }
+    catch (e) { CMP.toast(e.message, 'err'); }
+  };
+
+  document.addEventListener('click', async (e) => {
+    if (e.target.id === 'btn-log') {
+      const btn = e.target;
+      const memberId = document.getElementById('h-member').value || null;
+      const date = document.getElementById('h-date').value;
+      const hours = parseFloat(document.getElementById('h-hours').value);
+      const description = document.getElementById('h-desc').value.trim();
+      if (!date || !hours || hours <= 0) return CMP.toast('Date and positive hours required', 'err');
+      CMP.loading(btn, true);
+      try { await API.logHours(club.id, { memberId, date, hours, description }); CMP.toast('Logged', 'ok'); render(); }
+      catch (err) { CMP.toast(err.message, 'err'); }
+      CMP.loading(btn, false);
+    }
+  });
+
+  await render();
+})();
+</script>
+</body>
+</html>

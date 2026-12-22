@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projects · MO-ARK CMP</title>
+<link rel="stylesheet" href="cmp.css">
+</head>
+<body>
+<div class="page">
+  <h1>Service projects</h1>
+  <p class="lede">Each project has a share link. Anyone who clicks it can log their attendance as verified hours — no account needed up front.</p>
+  <div id="root"></div>
+</div>
+<script src="api.js"></script>
+<script src="auth.js"></script>
+<script src="cmp.js"></script>
+<script>
+(async function () {
+  if (!AUTH.requireAuth()) return;
+  CMP.mountNav('projects');
+  const root = document.getElementById('root');
+  const me = await AUTH.refreshMe();
+  if (!me || !me.clubs.length) { root.innerHTML = '<p>No club.</p>'; return; }
+  const club = me.clubs[0];
+  const canCreate = CMP.isOfficer(club.myRole);
+
+  async function render() {
+    CMP.loader(root, 'Loading projects...');
+    const { projects } = await API.listProjects(club.id);
+    root.innerHTML = `
+      ${canCreate ? `
+        <div class="card" style="margin-bottom:24px;">
+          <h3>New project</h3>
+          <div class="field-row">
+            <div class="field"><label>Title</label><input id="p-title" placeholder="Soup kitchen Saturday"></div>
+            <div class="field"><label>Date</label><input id="p-date" type="date" value="${new Date().toISOString().slice(0, 10)}"></div>
+            <div class="field"><label>Default hours</label><input id="p-hours" type="number" step="0.5" value="2" min="0.25"></div>
+          </div>
+          <div class="field"><label>Location <span class="muted">(optional)</span></label><input id="p-loc"></div>
+          <div class="field"><label>Description <span class="muted">(optional)</span></label><textarea id="p-desc" rows="2"></textarea></div>
+          <div class="btn-row"><button class="btn" id="btn-create">Create project</button></div>
+        </div>` : ''}
+
+      ${projects.length === 0
+        ? CMP.emptyState('No projects yet', canCreate ? 'Create one above to get a share link.' : 'Ask an officer to create one.')
+        : projects.map(p => `
+          <div class="card" style="margin-bottom:12px;" id="p-${p.id}">
+            <div class="card-row">
+              <div>
+                <div style="font-weight:700;font-size:16px;">${CMP.escapeHtml(p.title)}</div>
+                <div class="small muted">${CMP.fmtDate(p.date)}${p.location ? ' &middot; ' + CMP.escapeHtml(p.location) : ''} &middot; ${(p.attendees || []).length} attended &middot; ${CMP.fmtHours(p.defaultHours)}h each</div>
+                ${p.description ? `<div class="small" style="margin-top:6px;">${CMP.escapeHtml(p.description)}</div>` : ''}
+              </div>
+              <div class="btn-row">
+                ${canCreate ? `<button class="btn btn-ghost btn-xs" onclick="regen('${p.id}')">Regenerate link</button>` : ''}
+              </div>
+            </div>
+            <div class="link-box">
+              <div class="url">${CMP.escapeHtml(p.joinUrl || '(link unavailable)')}</div>
+              <button class="btn btn-xs btn-gold" onclick="copyLink('${p.id}')">Copy</button>
+            </div>
+          </div>`).join('')
+      }
+    `;
+  }
+
+  window.copyLink = (pid) => {
+    const box = document.querySelector(`#p-${pid} .url`);
+    if (!box) return;
+    navigator.clipboard.writeText(box.textContent).then(() => CMP.toast('Link copied', 'ok'));
+  };
+  window.regen = async (pid) => {
+    if (!confirm('Issue a new share link? The old link will stop working.')) return;
+    try { await API.regenerateProjectLink(club.id, pid); CMP.toast('New link issued', 'ok'); render(); }
+    catch (e) { CMP.toast(e.message, 'err'); }
+  };
+
+  document.addEventListener('click', async (e) => {
+    if (e.target.id === 'btn-create') {
+      const btn = e.target;
+      const title = document.getElementById('p-title').value.trim();
+      const date = document.getElementById('p-date').value;
+      const defaultHours = parseFloat(document.getElementById('p-hours').value);
+      const location = document.getElementById('p-loc').value.trim();
+      const description = document.getElementById('p-desc').value.trim();
+      if (!title || !date) return CMP.toast('Title and date required', 'err');
+      CMP.loading(btn, true);
+      try { await API.createProject(club.id, { title, date, defaultHours, location, description }); CMP.toast('Project created', 'ok'); render(); }
+      catch (err) { CMP.toast(err.message, 'err'); }
+      CMP.loading(btn, false);
+    }
+  });
+
+  await render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard · MO-ARK CMP</title>
+<link rel="stylesheet" href="cmp.css">
+</head>
+<body>
+<div class="page">
+  <div id="root"></div>
+</div>
+<script src="api.js"></script>
+<script src="auth.js"></script>
+<script src="cmp.js"></script>
+<script>
+(async function () {
+  if (!AUTH.requireAuth()) return;
+  CMP.mountNav('dashboard');
+  const root = document.getElementById('root');
+  CMP.loader(root, 'Loading your dashboard...');
+
+  const me = await AUTH.refreshMe();
+  if (!me || !me.clubs || !me.clubs.length) {
+    root.innerHTML = `
+      <h1>Welcome to CMP</h1>
+      <p class="lede">You're signed in but not attached to a club yet.</p>
+      <div class="card">
+        <h3>Register a club</h3>
+        <p>If you're an advisor, set up your club first. Officers created by an advisor will get an invite email instead.</p>
+        <a href="/signup" class="btn">Register your club</a>
+      </div>`;
+    return;
+  }
+
+  const club = me.clubs[0];
+  CMP.setActiveClubId(club.id);
+  const myRole = club.myRole;
+
+  const [hours, projects, nominations, announcements, lb] = await Promise.all([
+    API.listHours(club.id).catch(() => ({ entries: [] })),
+    API.listProjects(club.id).catch(() => ({ projects: [] })),
+    API.listNominations(club.id).catch(() => ({ nominations: [] })),
+    API.listAnnouncements().catch(() => ({ announcements: [] })),
+    API.leaderboard().catch(() => ({ leaderboard: [] })),
+  ]);
+  const pending  = hours.entries.filter(e => e.status === 'pending').length;
+  const verified = hours.entries.filter(e => e.status === 'verified');
+  const totalHrs = verified.reduce((s, e) => s + (Number(e.hours) || 0), 0);
+
+  const myRank = lb.leaderboard.findIndex(r => r.clubId === club.id);
+  const myRankStr = myRank >= 0 ? `#${myRank + 1} of ${lb.leaderboard.length}` : '—';
+
+  const recentAnn = (announcements.announcements || []).slice(0, 3);
+  const upcoming = (projects.projects || []).filter(p => p.date >= new Date().toISOString().slice(0, 10)).slice(0, 3);
+
+  root.innerHTML = `
+    <div class="card card-hero" style="margin-bottom:24px;">
+      <h1 style="margin:0 0 6px;">Hi, ${CMP.escapeHtml(me.account.name.split(' ')[0])}.</h1>
+      <p class="lede" style="margin:0;">${CMP.escapeHtml(club.name)} &middot; ${CMP.escapeHtml(club.school)} &middot; <span class="pill" style="background:rgba(201,169,97,.25);color:#f7f3ea;">${myRole}</span></p>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:24px;">
+      <div class="stat"><div class="label">Pending hours</div><div class="val">${pending}</div><div class="delta">to review</div></div>
+      <div class="stat"><div class="label">Verified hours</div><div class="val">${CMP.fmtHours(totalHrs)}</div><div class="delta">this club, all time</div></div>
+      <div class="stat"><div class="label">Projects</div><div class="val">${projects.projects.length}</div><div class="delta">${upcoming.length} upcoming</div></div>
+      <div class="stat"><div class="label">District rank</div><div class="val">${myRankStr}</div><div class="delta">by verified projects</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-row"><div><h3 style="margin:0;">Pending review</h3></div><a href="/hours" class="small">View all</a></div>
+        <p class="small muted" style="margin:6px 0 14px;">Hours waiting for an officer to verify.</p>
+        ${pending === 0
+          ? `<div class="empty"><p>No hours are pending. Nice.</p></div>`
+          : hours.entries.filter(e => e.status === 'pending').slice(0, 5).map(e => `
+            <div class="card-row" style="padding:10px 0;border-bottom:1px solid var(--border);">
+              <div>
+                <div style="font-weight:600;">${CMP.escapeHtml(e.memberName)} &middot; ${CMP.fmtHours(e.hours)}h</div>
+                <div class="small muted">${CMP.escapeHtml(e.description || '(no description)')} &middot; ${CMP.fmtDate(e.date)}</div>
+              </div>
+              ${CMP.isOfficer(myRole) ? `<a href="/hours" class="btn btn-xs">Review</a>` : ''}
+            </div>`).join('')
+        }
+      </div>
+
+      <div class="card">
+        <div class="card-row"><div><h3 style="margin:0;">Upcoming projects</h3></div><a href="/projects" class="small">All projects</a></div>
+        <p class="small muted" style="margin:6px 0 14px;">Share the link so attendees log hours automatically.</p>
+        ${upcoming.length === 0
+          ? `<div class="empty"><p>No upcoming projects.</p>${CMP.isOfficer(myRole) ? '<a href="/projects" class="btn btn-sm">Create one</a>' : ''}</div>`
+          : upcoming.map(p => `
+            <div class="card-row" style="padding:10px 0;border-bottom:1px solid var(--border);">
+              <div>
+                <div style="font-weight:600;">${CMP.escapeHtml(p.title)}</div>
+                <div class="small muted">${CMP.fmtDate(p.date)} &middot; ${(p.attendees || []).length} signed up</div>
+              </div>
+              <a href="/projects#p=${p.id}" class="btn btn-xs">Open</a>
+            </div>`).join('')
+        }
+      </div>
+    </div>
+
+    <div class="card mt-4">
+      <h3>Latest from the district</h3>
+      ${recentAnn.length === 0
+        ? `<div class="empty"><p>No announcements yet.</p></div>`
+        : recentAnn.map(a => `
+          <div style="padding:12px 0;border-bottom:1px solid var(--border);">
+            <div style="font-weight:600;">${CMP.escapeHtml(a.title || '(no title)')}</div>
+            <div class="small muted" style="margin-top:4px;">${CMP.fmtDate(a.publishedAt)}</div>
+            <div class="small" style="margin-top:6px;">${CMP.escapeHtml((a.body || '').slice(0, 220))}${(a.body || '').length > 220 ? '…' : ''}</div>
+          </div>`).join('')
+      }
+    </div>
+
+    <h2>DLC leaderboard</h2>
+    <p class="small muted">Verified projects and hours since ${CMP.fmtDate(lb.since)}. Logged-and-verified only — pending entries don't count.</p>
+    <table class="table">
+      <thead><tr><th>Rank</th><th>Club</th><th>School</th><th>Projects</th><th>Hours</th></tr></thead>
+      <tbody>
+        ${lb.leaderboard.slice(0, 10).map((r, i) => `
+          <tr${r.clubId === club.id ? ' style="background:var(--gold-soft);"' : ''}>
+            <td><strong>${i + 1}</strong></td>
+            <td>${CMP.escapeHtml(r.clubName)}</td>
+            <td>${CMP.escapeHtml(r.school || '—')}</td>
+            <td>${r.verifiedProjects}</td>
+            <td>${CMP.fmtHours(r.verifiedHours)}</td>
+          </tr>`).join('') || '<tr><td colspan="5" class="muted" style="text-align:center;padding:24px;">No clubs ranked yet.</td></tr>'}
+      </tbody>
+    </table>
+  `;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nominations · MO-ARK CMP</title>
+<link rel="stylesheet" href="cmp.css">
+</head>
+<body>
+<div class="page">
+  <h1>Key Clubber of the Month</h1>
+  <p class="lede">Nominate one Key Clubber from your club each month. District officers review nominations and announce the winners.</p>
+  <div id="root"></div>
+</div>
+<script src="api.js"></script>
+<script src="auth.js"></script>
+<script src="cmp.js"></script>
+<script>
+(async function () {
+  if (!AUTH.requireAuth()) return;
+  CMP.mountNav('nominations');
+  const root = document.getElementById('root');
+  const me = await AUTH.refreshMe();
+  if (!me || !me.clubs.length) { root.innerHTML = '<p>No club.</p>'; return; }
+  const club = me.clubs[0];
+  const canSubmit = CMP.isOfficer(club.myRole);
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const now = new Date();
+
+  async function render() {
+    CMP.loader(root, 'Loading...');
+    const { nominations } = await API.listNominations(club.id);
+    root.innerHTML = `
+      ${canSubmit ? `
+        <div class="card" style="margin-bottom:24px;">
+          <h3>New nomination</h3>
+          <div class="field-row">
+            <div class="field"><label>Nominee name</label><input id="n-name"></div>
+            <div class="field"><label>Grade</label>
+              <select id="n-grade"><option value="">—</option><option>9</option><option>10</option><option>11</option><option>12</option></select>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>Month</label>
+              <select id="n-month">${months.map((m, i) => `<option value="${m}" ${i === now.getMonth() ? 'selected' : ''}>${m}</option>`).join('')}</select>
+            </div>
+            <div class="field"><label>Year</label><input id="n-year" type="number" value="${now.getFullYear()}"></div>
+          </div>
+          <div class="field"><label>Why do they deserve it?</label><textarea id="n-write" rows="5" placeholder="A few paragraphs on what they did and why it stands out."></textarea></div>
+          <div class="btn-row"><button class="btn" id="btn-nom">Submit nomination</button></div>
+        </div>` : '<p class="muted">Only officers can submit nominations.</p>'}
+
+      <h2>Submitted (${nominations.length})</h2>
+      ${nominations.length === 0
+        ? CMP.emptyState('None yet', '')
+        : nominations.map(n => `
+          <div class="card" style="margin-bottom:12px;">
+            <div class="card-row">
+              <div>
+                <div style="font-weight:700;font-size:16px;">${CMP.escapeHtml(n.nomineeName)} ${n.nomineeGrade ? '<span class="muted small">(grade ' + CMP.escapeHtml(n.nomineeGrade) + ')</span>' : ''}</div>
+                <div class="small muted">${CMP.escapeHtml(n.month)} ${n.year} &middot; submitted ${CMP.fmtDate(n.submittedAt)} by ${CMP.escapeHtml(n.submittedByName)}</div>
+              </div>
+              <span class="pill pill-${n.status === 'submitted' ? 'pending' : 'verified'}">${CMP.escapeHtml(n.status)}</span>
+            </div>
+            <div style="margin-top:10px;white-space:pre-wrap;">${CMP.escapeHtml(n.writeup)}</div>
+          </div>`).join('')
+      }`;
+  }
+
+  document.addEventListener('click', async (e) => {
+    if (e.target.id === 'btn-nom') {
+      const btn = e.target;
+      const nomineeName = document.getElementById('n-name').value.trim();
+      const nomineeGrade = document.getElementById('n-grade').value;
+      const month = document.getElementById('n-month').value;
+      const year = document.getElementById('n-year').value;
+      const writeup = document.getElementById('n-write').value.trim();
+      if (!nomineeName || !writeup) return CMP.toast('Name and writeup required', 'err');
+      CMP.loading(btn, true);
+      try { await API.submitNomination(club.id, { nomineeName, nomineeGrade, month, year, writeup }); CMP.toast('Submitted', 'ok'); render(); }
+      catch (err) { CMP.toast(err.message, 'err'); }
+      CMP.loading(btn, false);
+    }
+  });
+
+  await render();
+})();
+</script>
+</body>
+</html>

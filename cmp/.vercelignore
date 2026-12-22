@@ -1,0 +1,12 @@
+# Keep the Worker source and ops docs out of what Vercel serves.
+worker.js
+wrangler.toml
+README.md
+SETUP.md
+*.md
+dev.command
+.DS_Store
+
+# Worker-owned runtime data (lives in the repo, served only via the Worker).
+data/
+logs/

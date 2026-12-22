@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Club · MO-ARK CMP</title>
+<link rel="stylesheet" href="cmp.css">
+</head>
+<body>
+<div class="page">
+  <div id="root"></div>
+</div>
+<script src="api.js"></script>
+<script src="auth.js"></script>
+<script src="cmp.js"></script>
+<script>
+(async function () {
+  if (!AUTH.requireAuth()) return;
+  CMP.mountNav('club');
+  const root = document.getElementById('root');
+  const me = await AUTH.refreshMe();
+  if (!me || !me.clubs.length) { root.innerHTML = '<p>No club.</p>'; return; }
+  const club = me.clubs[0];
+  const myRole = club.myRole;
+  const canEdit = CMP.isAdvisor(myRole);
+
+  async function render() {
+    CMP.loader(root, 'Loading club...');
+    const [{ members }] = await Promise.all([ API.listMembers(club.id) ]);
+
+    const tab = location.hash.replace('#', '') || 'settings';
+
+    root.innerHTML = `
+      <h1>${CMP.escapeHtml(club.name)}</h1>
+      <p class="lede">${CMP.escapeHtml(club.school)} &middot; ${club.state === 'MO' ? 'Missouri' : 'Arkansas'}${club.kciCode ? ' &middot; KCI ' + CMP.escapeHtml(club.kciCode) : ''}</p>
+
+      <div class="tabs">
+        <button class="tab ${tab === 'settings' ? 'active' : ''}" onclick="location.hash='settings'">Settings</button>
+        <button class="tab ${tab === 'members' ? 'active' : ''}" onclick="location.hash='members'">Officers &amp; members (${members.length})</button>
+      </div>
+
+      ${tab === 'settings' ? renderSettings() : renderMembers(members)}
+    `;
+  }
+
+  function renderSettings() {
+    return `
+      <div class="card">
+        <h3>Club info</h3>
+        <div class="field-row">
+          <div class="field"><label>Club name</label><input id="s-name" type="text" value="${CMP.escapeHtml(club.name)}" ${canEdit ? '' : 'disabled'}></div>
+          <div class="field"><label>State</label>
+            <select id="s-state" ${canEdit ? '' : 'disabled'}>
+              <option value="MO" ${club.state === 'MO' ? 'selected' : ''}>Missouri</option>
+              <option value="AR" ${club.state === 'AR' ? 'selected' : ''}>Arkansas</option>
+            </select>
+          </div>
+        </div>
+        <div class="field"><label>School</label><input id="s-school" type="text" value="${CMP.escapeHtml(club.school)}" ${canEdit ? '' : 'disabled'}></div>
+        <div class="field"><label>KCI club code</label><input id="s-kci" type="text" value="${CMP.escapeHtml(club.kciCode || '')}" ${canEdit ? '' : 'disabled'}></div>
+        <h3 class="mt-4">Options</h3>
+        <label style="display:flex;align-items:center;gap:10px;font-weight:400;cursor:pointer;">
+          <input type="checkbox" id="s-opt-member" ${club.options && club.options.memberHoursEnabled ? 'checked' : ''} ${canEdit ? '' : 'disabled'}>
+          Allow members to log their own hours (goes to pending for officer review)
+        </label>
+        <label style="display:flex;align-items:center;gap:10px;font-weight:400;cursor:pointer;margin-top:10px;">
+          <input type="checkbox" id="s-opt-auto" ${club.options && club.options.autoVerifyMagicLink !== false ? 'checked' : ''} ${canEdit ? '' : 'disabled'}>
+          Auto-verify hours from magic-link attendance (uncheck to require manual verify)
+        </label>
+        ${canEdit ? `<div class="btn-row mt-4"><button class="btn" id="btn-save">Save changes</button></div>` : ''}
+      </div>`;
+  }
+
+  function renderMembers(members) {
+    const groups = { advisor: [], president: [], 'co-president': [], vp: [], student: [] };
+    members.forEach(m => { (groups[m.role] || (groups[m.role] = [])).push(m); });
+    return `
+      ${canEdit ? `
+        <div class="card" style="margin-bottom:16px;">
+          <h3>Add an officer</h3>
+          <p class="small muted">They'll get an email invite to set their password. Members (students) arrive through the magic-link flow on service projects.</p>
+          <div class="field-row">
+            <div class="field"><label>Name</label><input id="add-name" type="text"></div>
+            <div class="field"><label>Email</label><input id="add-email" type="email"></div>
+            <div class="field"><label>Role</label>
+              <select id="add-role"><option value="president">President</option><option value="co-president">Co-president</option><option value="vp">VP</option></select>
+            </div>
+          </div>
+          <div class="btn-row"><button class="btn" id="btn-add">Send invite</button></div>
+        </div>` : ''}
+
+      ${['advisor','president','co-president','vp','student'].map(role => {
+        const list = groups[role] || [];
+        if (!list.length) return '';
+        return `
+          <h3 style="text-transform:capitalize;">${role === 'vp' ? 'VPs' : role + 's'} (${list.length})</h3>
+          <table class="table" style="margin-bottom:24px;">
+            <thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Added</th>${canEdit && role !== 'advisor' ? '<th></th>' : ''}</tr></thead>
+            <tbody>
+              ${list.map(m => `
+                <tr>
+                  <td><strong>${CMP.escapeHtml(m.name)}</strong></td>
+                  <td class="small">${CMP.escapeHtml(m.email)}</td>
+                  <td>${m.verified ? '<span class="pill pill-verified">Active</span>' : '<span class="pill pill-pending">Invite pending</span>'}</td>
+                  <td class="small muted">${CMP.fmtDate(m.since)}</td>
+                  ${canEdit && role !== 'advisor' ? `<td><button class="btn btn-xs btn-ghost" onclick="rmMember('${m.id}','${CMP.escapeHtml(m.name)}')">Remove</button></td>` : ''}
+                </tr>`).join('')}
+            </tbody>
+          </table>`;
+      }).join('')}
+    `;
+  }
+
+  window.rmMember = async (id, name) => {
+    if (!confirm(`Remove ${name} from this club?`)) return;
+    try { await API.removeMember(club.id, id); CMP.toast('Removed', 'ok'); render(); }
+    catch (e) { CMP.toast(e.message, 'err'); }
+  };
+
+  await render();
+  window.addEventListener('hashchange', render);
+
+  document.addEventListener('click', async (e) => {
+    if (e.target.id === 'btn-save') {
+      const btn = e.target; CMP.loading(btn, true);
+      try {
+        await API.updateClub(club.id, {
+          name: document.getElementById('s-name').value.trim(),
+          school: document.getElementById('s-school').value.trim(),
+          state: document.getElementById('s-state').value,
+          kciCode: document.getElementById('s-kci').value.trim() || null,
+          options: {
+            memberHoursEnabled: document.getElementById('s-opt-member').checked,
+            autoVerifyMagicLink: document.getElementById('s-opt-auto').checked,
+          },
+        });
+        CMP.toast('Saved', 'ok');
+        await AUTH.refreshMe();
+      } catch (err) { CMP.toast(err.message, 'err'); }
+      CMP.loading(btn, false);
+    }
+    if (e.target.id === 'btn-add') {
+      const btn = e.target;
+      const name = document.getElementById('add-name').value.trim();
+      const email = document.getElementById('add-email').value.trim();
+      const role = document.getElementById('add-role').value;
+      if (!name || !email) return CMP.toast('Fill all fields', 'err');
+      CMP.loading(btn, true);
+      try {
+        const r = await API.addOfficer(club.id, { name, email, role });
+        CMP.toast(r.invited ? 'Invite sent.' : 'Added to this club.', 'ok');
+        render();
+      } catch (err) { CMP.toast(err.message, 'err'); }
+      CMP.loading(btn, false);
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+name = "moark-cmp-api"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Daily 2pm UTC (8am Central) reminder email to advisors with
+# pending-hour queues.
+[triggers]
+crons = ["0 14 * * *"]
+
+# Secrets to set (via `wrangler secret put <NAME>`):
+#   GITHUB_TOKEN        same value the moark-portal-api worker already uses
+#   RESEND_API_KEY      same value the moark-portal-api worker already uses
+#   JWT_SECRET          random 64-char hex string (see SETUP.md)
+#   MAGIC_LINK_SECRET   random 64-char hex string (see SETUP.md)

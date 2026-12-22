@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · MO-ARK CMP</title>
+<link rel="stylesheet" href="cmp.css">
+</head>
+<body class="auth-hero">
+<div class="auth-card">
+  <div class="brand">
+    <div class="mark">◆</div>
+    <h1>Sign in</h1>
+    <p>MO-ARK Club Management Portal</p>
+  </div>
+  <div class="field">
+    <label>Email</label>
+    <input id="email" type="email" autocomplete="email">
+  </div>
+  <div class="field">
+    <label>Password</label>
+    <input id="password" type="password" autocomplete="current-password">
+  </div>
+  <button class="btn btn-block" id="btn-login">Sign in</button>
+  <p class="foot"><a href="#" onclick="openReset(event)">Forgot password?</a> &middot; <a href="/signup">Register a new club</a></p>
+</div>
+
+<script src="api.js"></script>
+<script src="auth.js"></script>
+<script src="cmp.js"></script>
+<script>
+document.getElementById('btn-login').onclick = async (ev) => {
+  const btn = ev.target;
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  if (!email || !password) return CMP.toast('Email and password required', 'err');
+  CMP.loading(btn, true);
+  try {
+    await AUTH.login(email, password);
+    window.location.href = '/dashboard';
+  } catch (e) { CMP.toast(e.message || 'Login failed', 'err'); CMP.loading(btn, false); }
+};
+document.getElementById('password').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('btn-login').click(); });
+
+function openReset(ev) {
+  ev.preventDefault();
+  let step = 'email';
+  let otpId = null;
+  const m = CMP.modal(`
+    <h2>Reset password</h2>
+    <div id="reset-email">
+      <div class="field">
+        <label>Email on your account</label>
+        <input id="r-email" type="email">
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="this.closest('.modal-backdrop').remove()">Cancel</button>
+        <button class="btn" id="r-send">Send code</button>
+      </div>
+    </div>
+    <div id="reset-code" style="display:none;">
+      <p class="small muted">If that email is registered, we sent a 6-digit code to it.</p>
+      <div class="field"><label>Code</label><input id="r-code" class="otp-input" maxlength="6"></div>
+      <div class="field"><label>New password</label><input id="r-pw" type="password" minlength="10"></div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="this.closest('.modal-backdrop').remove()">Cancel</button>
+        <button class="btn" id="r-confirm">Reset password</button>
+      </div>
+    </div>
+  `);
+  m.el.querySelector('#r-send').onclick = async (e) => {
+    const email = m.el.querySelector('#r-email').value.trim();
+    if (!email) return CMP.toast('Enter your email', 'err');
+    CMP.loading(e.target, true);
+    try {
+      const r = await AUTH.passwordResetRequest(email);
+      otpId = r.otpId;
+      m.el.querySelector('#reset-email').style.display = 'none';
+      m.el.querySelector('#reset-code').style.display = 'block';
+    } catch (err) { CMP.toast(err.message, 'err'); }
+    CMP.loading(e.target, false);
+  };
+  m.el.querySelector('#r-confirm').onclick = async (e) => {
+    const code = m.el.querySelector('#r-code').value.trim();
+    const pw = m.el.querySelector('#r-pw').value;
+    if (code.length !== 6 || pw.length < 10) return CMP.toast('Code must be 6 digits, password 10+ chars', 'err');
+    CMP.loading(e.target, true);
+    try {
+      const vr = await AUTH.verifyOtp(otpId, code);
+      await AUTH.setPassword(vr.setupToken, pw);
+      CMP.toast('Password reset. Signing you in...', 'ok');
+      setTimeout(() => window.location.href = '/dashboard', 500);
+    } catch (err) { CMP.toast(err.message, 'err'); CMP.loading(e.target, false); }
+  };
+}
+</script>
+</body>
+</html>

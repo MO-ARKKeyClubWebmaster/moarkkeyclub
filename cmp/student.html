@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My service record · MO-ARK CMP</title>
+<link rel="stylesheet" href="cmp.css">
+</head>
+<body>
+<div class="page">
+  <div id="root"></div>
+</div>
+<script src="api.js"></script>
+<script src="auth.js"></script>
+<script src="cmp.js"></script>
+<script>
+(async function () {
+  if (!AUTH.requireAuth()) return;
+  const root = document.getElementById('root');
+  CMP.loader(root, 'Loading...');
+  const me = await AUTH.refreshMe();
+  if (!me || !me.clubs.length) { root.innerHTML = '<p>No club.</p>'; return; }
+
+  // Simple nav for students
+  const nav = document.createElement('div');
+  nav.className = 'topnav';
+  nav.innerHTML = `
+    <div class="topnav-inner">
+      <a href="/student" class="topnav-brand">
+        <span class="mark">◆</span>
+        <span><span class="name">My service record</span><br><span class="sub">MO-ARK Key Club</span></span>
+      </a>
+      <div class="topnav-user" style="margin-left:auto;">
+        <div class="who">${CMP.escapeHtml(me.account.name)}</div>
+        <button onclick="AUTH.logout()">Sign out</button>
+      </div>
+    </div>`;
+  document.body.insertBefore(nav, document.body.firstChild);
+
+  const sections = [];
+  for (const club of me.clubs) {
+    const [{ entries }, { certificates }] = await Promise.all([
+      API.listHours(club.id),
+      API.listCertificates(club.id).catch(() => ({ certificates: [] })),
+    ]);
+    const mine = entries.filter(e => e.memberId === me.account.id);
+    const myCerts = certificates.filter(c => c.memberId === me.account.id);
+    const verified = mine.filter(e => e.status === 'verified');
+    const total = verified.reduce((s, e) => s + (Number(e.hours) || 0), 0);
+    sections.push({ club, mine, myCerts, verified, total });
+  }
+
+  root.innerHTML = `
+    <h1>Hi, ${CMP.escapeHtml(me.account.name.split(' ')[0])}.</h1>
+    <p class="lede">Your service record across your Key Clubs. Share your certificate ID with colleges to prove your hours.</p>
+    ${sections.map(s => `
+      <div class="card" style="margin-bottom:24px;">
+        <div class="card-row">
+          <div>
+            <h3 style="margin:0;">${CMP.escapeHtml(s.club.name)}</h3>
+            <div class="small muted">${CMP.escapeHtml(s.club.school)} &middot; ${s.club.myRole}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:28px;font-weight:700;color:var(--navy);">${CMP.fmtHours(s.total)}</div>
+            <div class="small muted">verified hours</div>
+          </div>
+        </div>
+
+        <h3 style="margin-top:20px;">Hours</h3>
+        ${s.mine.length === 0
+          ? '<p class="muted small">No entries yet.</p>'
+          : `<table class="table" style="margin-bottom:12px;">
+              <thead><tr><th>Date</th><th>Hours</th><th>Description</th><th>Status</th></tr></thead>
+              <tbody>${s.mine.map(e => `
+                <tr>
+                  <td class="small">${CMP.fmtDate(e.date)}</td>
+                  <td>${CMP.fmtHours(e.hours)}</td>
+                  <td class="small">${CMP.escapeHtml(e.description || '—')}</td>
+                  <td><span class="pill pill-${e.status}">${e.status}</span></td>
+                </tr>`).join('')}</tbody>
+             </table>`}
+
+        ${s.myCerts.length ? `
+          <h3>My certificates</h3>
+          <table class="table">
+            <thead><tr><th>ID</th><th>Kind</th><th>Hours</th><th>Period</th><th>Issued</th></tr></thead>
+            <tbody>${s.myCerts.map(c => `
+              <tr>
+                <td><code>${CMP.escapeHtml(c.id)}</code></td>
+                <td>${CMP.escapeHtml(c.kind)}</td>
+                <td>${c.totalHours != null ? CMP.fmtHours(c.totalHours) : '—'}</td>
+                <td>${CMP.escapeHtml(c.period || '')}</td>
+                <td class="small muted">${CMP.fmtDate(c.issuedAt)}</td>
+              </tr>`).join('')}</tbody>
+          </table>` : ''}
+      </div>`).join('')}
+
+    <div class="card">
+      <h3>Log more hours</h3>
+      <div class="field-row">
+        <div class="field"><label>Club</label><select id="l-club">${me.clubs.map(c => `<option value="${c.id}">${CMP.escapeHtml(c.name)}</option>`).join('')}</select></div>
+        <div class="field"><label>Date</label><input id="l-date" type="date" value="${new Date().toISOString().slice(0, 10)}"></div>
+        <div class="field"><label>Hours</label><input id="l-hours" type="number" step="0.25" min="0.25"></div>
+      </div>
+      <div class="field"><label>Description</label><input id="l-desc" placeholder="What did you do?"></div>
+      <div class="btn-row"><button class="btn" id="btn-log">Log (sent to officer for verification)</button></div>
+    </div>
+  `;
+
+  document.getElementById('btn-log').onclick = async (e) => {
+    const btn = e.target;
+    const clubId = document.getElementById('l-club').value;
+    const date = document.getElementById('l-date').value;
+    const hours = parseFloat(document.getElementById('l-hours').value);
+    const description = document.getElementById('l-desc').value.trim();
+    if (!date || !hours) return CMP.toast('Date and hours required', 'err');
+    CMP.loading(btn, true);
+    try { await API.logHours(clubId, { date, hours, description }); CMP.toast('Logged — pending verification', 'ok'); setTimeout(() => location.reload(), 600); }
+    catch (err) { CMP.toast(err.message, 'err'); CMP.loading(btn, false); }
+  };
+})();
+</script>
+</body>
+</html>

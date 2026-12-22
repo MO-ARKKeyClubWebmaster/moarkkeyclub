@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DCON Competitions · MO-ARK CMP</title>
+<link rel="stylesheet" href="cmp.css">
+</head>
+<body>
+<div class="page">
+  <h1>DCON competitions</h1>
+  <p class="lede">Submit your club's contest entries early. The district reviews at DCON.</p>
+  <div id="root"></div>
+</div>
+<script src="api.js"></script>
+<script src="auth.js"></script>
+<script src="cmp.js"></script>
+<script>
+(async function () {
+  if (!AUTH.requireAuth()) return;
+  CMP.mountNav('competitions');
+  const root = document.getElementById('root');
+  const me = await AUTH.refreshMe();
+  if (!me || !me.clubs.length) { root.innerHTML = '<p>No club.</p>'; return; }
+  const club = me.clubs[0];
+  const canSubmit = CMP.isOfficer(club.myRole);
+
+  async function render() {
+    CMP.loader(root, 'Loading...');
+    const [{ contests }, { competitions }] = await Promise.all([API.listContests(), API.listCompetitions(club.id)]);
+    const open = contests.filter(c => c.open);
+    root.innerHTML = `
+      ${canSubmit ? `
+        <div class="card" style="margin-bottom:24px;">
+          <h3>New submission</h3>
+          <div class="field-row">
+            <div class="field"><label>Contest</label><select id="c-contest">${open.map(c => `<option value="${c.id}">${CMP.escapeHtml(c.name)}</option>`).join('')}</select></div>
+            <div class="field"><label>Year</label><input id="c-year" type="number" value="${new Date().getFullYear()}"></div>
+          </div>
+          <div class="field"><label>Entry title</label><input id="c-title" placeholder="e.g. &quot;Backpacks of Hope&quot;"></div>
+          <div class="field"><label>File URL <span class="muted">(optional, link to a Google Drive, YouTube, or Dropbox)</span></label><input id="c-url" type="url" placeholder="https://..."></div>
+          <div class="field"><label>Notes <span class="muted">(optional)</span></label><textarea id="c-notes" rows="3"></textarea></div>
+          <div class="btn-row"><button class="btn" id="btn-sub">Submit entry</button></div>
+          <p class="small muted mb-0" style="margin-top:12px;">Large files (scrapbook PDFs, video reels): upload to Drive/Dropbox/YouTube and paste the link.</p>
+        </div>` : '<p class="muted">Only officers can submit competitions.</p>'}
+
+      <h2>Your submissions (${competitions.length})</h2>
+      ${competitions.length === 0
+        ? CMP.emptyState('No submissions yet', canSubmit ? 'Pick a contest above and submit your entry.' : '')
+        : `<table class="table">
+            <thead><tr><th>Contest</th><th>Title</th><th>Year</th><th>Submitted</th><th>Status</th></tr></thead>
+            <tbody>
+              ${competitions.map(c => `
+                <tr>
+                  <td><strong>${CMP.escapeHtml(c.contestName)}</strong></td>
+                  <td>${c.fileUrl ? `<a href="${CMP.escapeHtml(c.fileUrl)}" target="_blank">${CMP.escapeHtml(c.title)}</a>` : CMP.escapeHtml(c.title)}</td>
+                  <td>${c.year}</td>
+                  <td class="small muted">${CMP.fmtDate(c.submittedAt)}</td>
+                  <td><span class="pill pill-${c.status === 'submitted' ? 'pending' : 'verified'}">${CMP.escapeHtml(c.status)}</span></td>
+                </tr>`).join('')}
+            </tbody>
+          </table>`}
+    `;
+  }
+
+  document.addEventListener('click', async (e) => {
+    if (e.target.id === 'btn-sub') {
+      const btn = e.target;
+      const contestId = document.getElementById('c-contest').value;
+      const title = document.getElementById('c-title').value.trim();
+      const year = document.getElementById('c-year').value;
+      const fileUrl = document.getElementById('c-url').value.trim();
+      const notes = document.getElementById('c-notes').value.trim();
+      if (!title) return CMP.toast('Title required', 'err');
+      CMP.loading(btn, true);
+      try { await API.submitCompetition(club.id, { contestId, title, year, fileUrl, notes }); CMP.toast('Submitted', 'ok'); render(); }
+      catch (err) { CMP.toast(err.message, 'err'); }
+      CMP.loading(btn, false);
+    }
+  });
+
+  await render();
+})();
+</script>
+</body>
+</html>
