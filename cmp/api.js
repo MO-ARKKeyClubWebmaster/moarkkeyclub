@@ -1,6 +1,6 @@
 /* CMP API client. All reads/writes go through the Worker. */
 const API = (() => {
-  const BASE = 'https://moark-cmp-api.moarkkeyclubwebmaster.workers.dev';
+  const BASE = 'https://moark-cmp-api.archimedes-api1.workers.dev';
 
   async function req(method, path, body) {
     const headers = { 'Content-Type': 'application/json' };
