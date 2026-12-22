@@ -3,5 +3,11 @@
     "ts": "2026-12-22T23:44:57.947Z",
     "action": "SIGNUP_START",
     "email": "moarkkeyclubwebmaster+advisor@gmail.com"
+  },
+  {
+    "ts": "2026-12-22T23:45:24.807Z",
+    "action": "OTP_VERIFY_OK",
+    "email": "moarkkeyclubwebmaster+advisor@gmail.com",
+    "purpose": "signup"
   }
 ]
