@@ -2,32 +2,48 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Set your password · MO-ARK CMP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="cmp.css">
 </head>
-<body class="auth-hero">
-<div class="auth-card">
-  <div class="brand">
-    <div class="mark">◆</div>
-    <h1>Set your password</h1>
-    <p>Welcome to the MO-ARK Club Management Portal.</p>
-  </div>
-  <div id="form">
-    <div class="field">
-      <label>Password</label>
-      <input id="password" type="password" minlength="10" autocomplete="new-password">
-      <div class="hint">At least 10 characters.</div>
+<body>
+<div class="auth-hero">
+  <div class="auth-brand">
+    <a href="/" class="auth-brand-logo">
+      <span class="mark">◆</span>
+      <div><b>Club Management Portal</b><span>MO-ARK Key Club</span></div>
+    </a>
+    <div class="auth-brand-mid">
+      <div class="eyebrow">Welcome</div>
+      <h1>You've been added as a <em>Key Club officer.</em></h1>
+      <p>Choose a password to activate your account and get started.</p>
     </div>
-    <div class="field">
-      <label>Confirm password</label>
-      <input id="password2" type="password" minlength="10" autocomplete="new-password">
-    </div>
-    <button class="btn btn-block" id="btn-set">Set password &amp; enter portal</button>
+    <div class="auth-brand-foot">MO-ARK District &middot; Key Club International</div>
   </div>
-  <div id="error" style="display:none;" class="empty">
-    <h3>This link isn't valid</h3>
-    <p>It may have expired, or already been used. Ask your advisor to send a new invite.</p>
+
+  <div class="auth-panel">
+    <div class="auth-card">
+      <div id="form">
+        <h2>Set your password</h2>
+        <p class="sub">10 characters minimum. You'll use this to sign in.</p>
+        <div class="field">
+          <label>Password</label>
+          <input id="password" type="password" minlength="10" autocomplete="new-password">
+        </div>
+        <div class="field">
+          <label>Confirm password</label>
+          <input id="password2" type="password" minlength="10" autocomplete="new-password">
+        </div>
+        <button class="btn btn-block" id="btn-set">Set password &amp; enter portal</button>
+      </div>
+      <div id="error" style="display:none;" class="empty">
+        <h3>This link isn't valid</h3>
+        <p>It may have expired, or already been used. Ask your advisor to send a new invite.</p>
+      </div>
+    </div>
   </div>
 </div>
 <script src="api.js"></script>
@@ -36,7 +52,6 @@
 <script>
 const token = CMP.qs('t');
 if (!token) { document.getElementById('form').style.display='none'; document.getElementById('error').style.display='block'; }
-
 document.getElementById('btn-set').onclick = async (ev) => {
   const btn = ev.target;
   const p1 = document.getElementById('password').value;
@@ -44,10 +59,8 @@ document.getElementById('btn-set').onclick = async (ev) => {
   if (p1 !== p2) return CMP.toast("Passwords don't match", 'err');
   if (p1.length < 10) return CMP.toast('At least 10 characters', 'err');
   CMP.loading(btn, true);
-  try {
-    await AUTH.officerAccept(token, p1);
-    window.location.href = '/dashboard';
-  } catch (e) {
+  try { await AUTH.officerAccept(token, p1); window.location.href = '/dashboard'; }
+  catch (e) {
     CMP.toast(e.message, 'err');
     if (e.status === 400 || e.status === 410) {
       document.getElementById('form').style.display='none';

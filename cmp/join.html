@@ -2,44 +2,60 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Join a Key Club service project · MO-ARK CMP</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Log your service hours · MO-ARK CMP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="cmp.css">
 </head>
-<body class="auth-hero">
-<div class="auth-card">
-  <div class="brand">
-    <div class="mark">◆</div>
-    <h1>Log your service hours</h1>
-    <p>MO-ARK Key Club Service Project</p>
-  </div>
-
-  <div id="step-start">
-    <p id="project-info" class="muted small" style="margin-top:0;"></p>
-    <div class="field"><label>Your full name</label><input id="name" type="text"></div>
-    <div class="field">
-      <label>Email</label>
-      <input id="email" type="email">
-      <div class="hint">We'll use this to confirm you and to send your verified service hours.</div>
+<body>
+<div class="auth-hero">
+  <div class="auth-brand">
+    <a href="/" class="auth-brand-logo">
+      <span class="mark">◆</span>
+      <div><b>Club Management Portal</b><span>MO-ARK Key Club</span></div>
+    </a>
+    <div class="auth-brand-mid">
+      <div class="eyebrow">Service project</div>
+      <h1>Log your hours with a <em>verified MO-ARK certificate.</em></h1>
+      <p>Confirm your email, and your hours for this project are logged — ready to roll into your service record and certificates.</p>
     </div>
-    <button class="btn btn-block" id="btn-start">Continue</button>
+    <div class="auth-brand-foot">MO-ARK District &middot; Key Club International</div>
   </div>
 
-  <div id="step-otp" style="display:none;">
-    <p>We sent a 6-digit code to <strong id="sent-to"></strong>.</p>
-    <div class="field"><input id="otp" class="otp-input" maxlength="6" placeholder="000000"></div>
-    <div id="pw-wrap" class="field" style="display:none;">
-      <label>Choose a password <span class="muted">(so you can sign back in later)</span></label>
-      <input id="password" type="password" minlength="10">
-      <div class="hint">At least 10 characters.</div>
+  <div class="auth-panel">
+    <div class="auth-card">
+      <div id="step-start">
+        <h2>Log your hours</h2>
+        <p class="sub">Tell us who you are. Takes under a minute.</p>
+        <div class="field"><label>Your full name</label><input id="name" type="text"></div>
+        <div class="field">
+          <label>Email</label>
+          <input id="email" type="email">
+          <div class="hint">We'll use this to confirm you and send your verified hours.</div>
+        </div>
+        <button class="btn btn-block" id="btn-start">Continue</button>
+      </div>
+
+      <div id="step-otp" style="display:none;">
+        <h2>Check your email</h2>
+        <p class="sub">We sent a 6-digit code to <strong id="sent-to"></strong>.</p>
+        <div class="field"><input id="otp" class="otp-input" maxlength="6" placeholder="000000"></div>
+        <div id="pw-wrap" class="field" style="display:none;">
+          <label>Choose a password <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:400;">(so you can sign back in)</span></label>
+          <input id="password" type="password" minlength="10">
+          <div class="hint">At least 10 characters.</div>
+        </div>
+        <button class="btn btn-block" id="btn-otp">Confirm &amp; log my hours</button>
+      </div>
+
+      <div id="step-done" style="display:none;" class="empty">
+        <h3>You're in 🎉</h3>
+        <p id="done-msg">Your hours have been logged.</p>
+        <a href="/student" class="btn">Go to my dashboard</a>
+      </div>
     </div>
-    <button class="btn btn-block" id="btn-otp">Confirm &amp; log my hours</button>
-  </div>
-
-  <div id="step-done" style="display:none;" class="empty">
-    <h3>You're in! 🎉</h3>
-    <p id="done-msg">Your hours have been logged.</p>
-    <a href="/student" class="btn">Go to my dashboard</a>
   </div>
 </div>
 <script src="api.js"></script>
@@ -52,7 +68,7 @@ let otpId = null;
 let isNew = false;
 
 if (!token || !projectId) {
-  document.body.innerHTML = '<div class="auth-hero"><div class="auth-card"><div class="brand"><div class="mark">◆</div><h1>Invalid link</h1></div><p class="muted">This link is missing information. Ask your Key Club officer for a new one.</p></div></div>';
+  document.body.innerHTML = '<div class="auth-hero"><div class="auth-brand"><div class="auth-brand-logo"><span class="mark">◆</span><div><b>Club Management Portal</b><span>MO-ARK Key Club</span></div></div></div><div class="auth-panel"><div class="auth-card"><h2>Invalid link</h2><p class="sub">This link is missing information. Ask your Key Club officer for a new one.</p></div></div></div>';
 }
 
 document.getElementById('btn-start').onclick = async (ev) => {
@@ -71,7 +87,7 @@ document.getElementById('btn-start').onclick = async (ev) => {
     document.getElementById('step-otp').style.display = 'block';
   } catch (e) {
     CMP.toast(e.message, 'err');
-    if (e.status === 410) document.body.innerHTML = '<div class="auth-hero"><div class="auth-card"><div class="brand"><div class="mark">◆</div><h1>Link expired</h1></div><p class="muted">' + CMP.escapeHtml(e.message) + '</p></div></div>';
+    if (e.status === 410) document.body.innerHTML = '<div class="auth-hero"><div class="auth-brand"><div class="auth-brand-logo"><span class="mark">◆</span><div><b>Club Management Portal</b><span>MO-ARK Key Club</span></div></div></div><div class="auth-panel"><div class="auth-card"><h2>Link expired</h2><p class="sub">' + CMP.escapeHtml(e.message) + '</p></div></div></div>';
   }
   CMP.loading(btn, false);
 };

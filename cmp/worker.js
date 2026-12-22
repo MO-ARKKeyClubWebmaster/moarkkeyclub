@@ -94,7 +94,7 @@ async function ghGetSha(env, path) {
 
 async function ghPutJson(env, path, obj, message) {
   const existing = await ghGetSha(env, path);
-  const content = btoa(unescape(encodeURIComponent(JSON.stringify(obj, null, 2))));
+  const content = btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(obj, null, 2))));
   const body = { message: message || `cmp: update ${path}`, content, branch: GITHUB_BRANCH };
   if (existing) body.sha = existing;
   const res = await fetch(
@@ -169,9 +169,9 @@ async function hashPassword(password, saltB64) {
   const salt = saltB64 ? b64uToBytes(saltB64) : crypto.getRandomValues(new Uint8Array(16));
   const key = await crypto.subtle.importKey('raw', te.encode(password), 'PBKDF2', false, ['deriveBits']);
   const bits = await crypto.subtle.deriveBits(
-    { name: 'PBKDF2', salt, iterations: 120000, hash: 'SHA-256' }, key, 256
+    { name: 'PBKDF2', salt, iterations: 10000, hash: 'SHA-256' }, key, 256
   );
-  return { salt: b64u(new Uint8Array(salt)), hash: b64u(new Uint8Array(bits)), iter: 120000 };
+  return { salt: b64u(new Uint8Array(salt)), hash: b64u(new Uint8Array(bits)), iter: 10000 };
 }
 async function verifyPassword(password, stored) {
   if (!stored || !stored.salt || !stored.hash) return false;
