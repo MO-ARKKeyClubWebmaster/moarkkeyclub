@@ -1,0 +1,10 @@
+{
+  "id": "otp_60f284ac7cedb544c575e466",
+  "purpose": "signup",
+  "accountId": "acct_efaea8d9f90b401534bc1068",
+  "email": "moarkkeyclubwebmaster+advisor@gmail.com",
+  "codeHash": "2236eebc8e7b530ebd35957002f1f8237036a1ebca0da5fda1c4401e2ce242a0",
+  "attempts": 0,
+  "expiresAt": 1797983696551,
+  "createdAt": "2026-12-22T23:44:56.551Z"
+}
