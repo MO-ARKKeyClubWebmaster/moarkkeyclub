@@ -1,9 +1,10 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Club · MO-ARK CMP</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" type="image/png" href="Key%20Club%20Logo.png">
+<title>Club | MO-ARK CMP</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -15,6 +16,7 @@
 <div class="page fade-in">
   <div id="root"></div>
 </div>
+
 <script src="api.js"></script>
 <script src="auth.js"></script>
 <script src="cmp.js"></script>
@@ -32,12 +34,15 @@
   async function render() {
     CMP.loader(root, 'Loading club...');
     const [{ members }] = await Promise.all([ API.listMembers(club.id) ]);
-
     const tab = location.hash.replace('#', '') || 'settings';
 
     root.innerHTML = `
-      <h1>${CMP.escapeHtml(club.name)}</h1>
-      <p class="lede">${CMP.escapeHtml(club.school)} &middot; ${club.state === 'MO' ? 'Missouri' : 'Arkansas'}${club.kciCode ? ' &middot; KCI ' + CMP.escapeHtml(club.kciCode) : ''}</p>
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">${CMP.escapeHtml(club.name)} <em>&middot; ${club.state === 'MO' ? 'Missouri' : 'Arkansas'}</em></h1>
+          <p class="page-desc">${CMP.escapeHtml(club.school)}${club.kciCode ? ' &middot; KCI ' + CMP.escapeHtml(club.kciCode) : ''}</p>
+        </div>
+      </div>
 
       <div class="tabs">
         <button class="tab ${tab === 'settings' ? 'active' : ''}" onclick="location.hash='settings'">Settings</button>
@@ -50,69 +55,103 @@
 
   function renderSettings() {
     return `
-      <div class="card">
-        <h3>Club info</h3>
+      <div class="section-head">
+        <div class="section-title">Club info</div>
+      </div>
+      <div class="card"><div class="card-body">
         <div class="field-row">
-          <div class="field"><label>Club name</label><input id="s-name" type="text" value="${CMP.escapeHtml(club.name)}" ${canEdit ? '' : 'disabled'}></div>
-          <div class="field"><label>State</label>
+          <div class="field"><label class="form-label">Club name</label><input id="s-name" type="text" value="${CMP.escapeHtml(club.name)}" ${canEdit ? '' : 'disabled'}></div>
+          <div class="field"><label class="form-label">State</label>
             <select id="s-state" ${canEdit ? '' : 'disabled'}>
               <option value="MO" ${club.state === 'MO' ? 'selected' : ''}>Missouri</option>
               <option value="AR" ${club.state === 'AR' ? 'selected' : ''}>Arkansas</option>
             </select>
           </div>
         </div>
-        <div class="field"><label>School</label><input id="s-school" type="text" value="${CMP.escapeHtml(club.school)}" ${canEdit ? '' : 'disabled'}></div>
-        <div class="field"><label>KCI club code</label><input id="s-kci" type="text" value="${CMP.escapeHtml(club.kciCode || '')}" ${canEdit ? '' : 'disabled'}></div>
-        <h3 class="mt-4">Options</h3>
-        <label style="display:flex;align-items:center;gap:10px;font-weight:400;cursor:pointer;">
-          <input type="checkbox" id="s-opt-member" ${club.options && club.options.memberHoursEnabled ? 'checked' : ''} ${canEdit ? '' : 'disabled'}>
-          Allow members to log their own hours (goes to pending for officer review)
+        <div class="field"><label class="form-label">School</label><input id="s-school" type="text" value="${CMP.escapeHtml(club.school)}" ${canEdit ? '' : 'disabled'}></div>
+        <div class="field"><label class="form-label">KCI club code</label><input id="s-kci" type="text" value="${CMP.escapeHtml(club.kciCode || '')}" placeholder="Optional" ${canEdit ? '' : 'disabled'}></div>
+      </div></div>
+
+      <div class="section-head">
+        <div class="section-title">Options</div>
+      </div>
+      <div class="card"><div class="card-body" style="padding-top:.4rem;padding-bottom:.4rem;">
+        <label class="toggle-row">
+          <div class="toggle-body">
+            <div class="toggle-title">Members log their own hours</div>
+            <div class="toggle-desc">When on, students in your club can log hours themselves. New entries go to the pending queue for an officer to verify.</div>
+          </div>
+          <div class="toggle-switch">
+            <input type="checkbox" id="s-opt-member" ${club.options && club.options.memberHoursEnabled ? 'checked' : ''} ${canEdit ? '' : 'disabled'}>
+            <span class="track"></span><span class="thumb"></span>
+          </div>
         </label>
-        <label style="display:flex;align-items:center;gap:10px;font-weight:400;cursor:pointer;margin-top:10px;">
-          <input type="checkbox" id="s-opt-auto" ${club.options && club.options.autoVerifyMagicLink !== false ? 'checked' : ''} ${canEdit ? '' : 'disabled'}>
-          Auto-verify hours from magic-link attendance (uncheck to require manual verify)
+        <label class="toggle-row">
+          <div class="toggle-body">
+            <div class="toggle-title">Auto-verify magic-link attendance</div>
+            <div class="toggle-desc">Hours logged from a project share-link are marked verified automatically (the advisor vouched for the project). Turn off to require a manual verify step.</div>
+          </div>
+          <div class="toggle-switch">
+            <input type="checkbox" id="s-opt-auto" ${club.options && club.options.autoVerifyMagicLink !== false ? 'checked' : ''} ${canEdit ? '' : 'disabled'}>
+            <span class="track"></span><span class="thumb"></span>
+          </div>
         </label>
-        ${canEdit ? `<div class="btn-row mt-4"><button class="btn" id="btn-save">Save changes</button></div>` : ''}
-      </div>`;
+      </div></div>
+
+      ${canEdit ? `
+        <div style="margin-top:1.5rem;display:flex;justify-content:flex-end;">
+          <button class="btn btn-primary" id="btn-save">Save changes →</button>
+        </div>` : ''}
+    `;
   }
 
   function renderMembers(members) {
     const groups = { advisor: [], president: [], 'co-president': [], vp: [], student: [] };
     members.forEach(m => { (groups[m.role] || (groups[m.role] = [])).push(m); });
+    const labels = { advisor: 'Advisors', president: 'Presidents', 'co-president': 'Co-presidents', vp: 'Vice Presidents', student: 'Students' };
+
+    const groupHtml = ['advisor','president','co-president','vp','student'].map(role => {
+      const list = groups[role] || [];
+      if (!list.length) return '';
+      return `
+        <div class="role-group-head">
+          <div class="role-group-title">${labels[role] || role}</div>
+          <div class="role-group-count">${list.length}</div>
+        </div>
+        <div class="card"><div class="card-body" style="padding:.4rem 1.4rem;">
+          ${list.map(m => `
+            <div class="member-row">
+              <div class="member-avatar">${CMP.escapeHtml(m.name.split(' ').map(s => s[0]).slice(0,2).join('').toUpperCase())}</div>
+              <div class="member-body">
+                <div class="member-name">${CMP.escapeHtml(m.name)}</div>
+                <div class="member-meta">${CMP.escapeHtml(m.email)} &middot; added ${CMP.fmtDate(m.since)}</div>
+              </div>
+              <div>${m.verified ? '<span class="pill pill-verified">Active</span>' : '<span class="pill pill-pending">Invite pending</span>'}</div>
+              ${canEdit && role !== 'advisor' ? `<button class="btn btn-ghost btn-sm" onclick="rmMember('${m.id}','${CMP.escapeHtml(m.name).replace(/'/g,"&#39;")}')">Remove</button>` : ''}
+            </div>`).join('')}
+        </div></div>`;
+    }).join('');
+
     return `
       ${canEdit ? `
-        <div class="card" style="margin-bottom:16px;">
-          <h3>Add an officer</h3>
-          <p class="small muted">They'll get an email invite to set their password. Members (students) arrive through the magic-link flow on service projects.</p>
+        <div class="section-head">
+          <div class="section-title">Add an officer</div>
+        </div>
+        <div class="card"><div class="card-body">
+          <p style="color:var(--muted);font-size:.88rem;margin-bottom:1.25rem;">They'll get an email invite to set their password. Students arrive through the magic-link flow on service projects — you don't add them here.</p>
           <div class="field-row">
-            <div class="field"><label>Name</label><input id="add-name" type="text"></div>
-            <div class="field"><label>Email</label><input id="add-email" type="email"></div>
-            <div class="field"><label>Role</label>
-              <select id="add-role"><option value="president">President</option><option value="co-president">Co-president</option><option value="vp">VP</option></select>
+            <div class="field"><label class="form-label">Name</label><input id="add-name" type="text" placeholder="Jane Smith"></div>
+            <div class="field"><label class="form-label">Email</label><input id="add-email" type="email" placeholder="jsmith@school.edu"></div>
+            <div class="field"><label class="form-label">Role</label>
+              <select id="add-role"><option value="president">President</option><option value="co-president">Co-president</option><option value="vp">Vice President</option></select>
             </div>
           </div>
-          <div class="btn-row"><button class="btn" id="btn-add">Send invite</button></div>
-        </div>` : ''}
+          <div style="display:flex;justify-content:flex-end;margin-top:.5rem;">
+            <button class="btn btn-primary" id="btn-add">Send invite →</button>
+          </div>
+        </div></div>` : ''}
 
-      ${['advisor','president','co-president','vp','student'].map(role => {
-        const list = groups[role] || [];
-        if (!list.length) return '';
-        return `
-          <h3 style="text-transform:capitalize;">${role === 'vp' ? 'VPs' : role + 's'} (${list.length})</h3>
-          <table class="table" style="margin-bottom:24px;">
-            <thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Added</th>${canEdit && role !== 'advisor' ? '<th></th>' : ''}</tr></thead>
-            <tbody>
-              ${list.map(m => `
-                <tr>
-                  <td><strong>${CMP.escapeHtml(m.name)}</strong></td>
-                  <td class="small">${CMP.escapeHtml(m.email)}</td>
-                  <td>${m.verified ? '<span class="pill pill-verified">Active</span>' : '<span class="pill pill-pending">Invite pending</span>'}</td>
-                  <td class="small muted">${CMP.fmtDate(m.since)}</td>
-                  ${canEdit && role !== 'advisor' ? `<td><button class="btn btn-xs btn-ghost" onclick="rmMember('${m.id}','${CMP.escapeHtml(m.name)}')">Remove</button></td>` : ''}
-                </tr>`).join('')}
-            </tbody>
-          </table>`;
-      }).join('')}
+      ${groupHtml || '<div class="empty-card"><h3>No officers yet</h3><p>Add a president or VP above to get started.</p></div>'}
     `;
   }
 
@@ -153,7 +192,7 @@
       CMP.loading(btn, true);
       try {
         const r = await API.addOfficer(club.id, { name, email, role });
-        CMP.toast(r.invited ? 'Invite sent.' : 'Added to this club.', 'ok');
+        CMP.toast(r.invited ? 'Invite sent' : 'Added to this club', 'ok');
         render();
       } catch (err) { CMP.toast(err.message, 'err'); }
       CMP.loading(btn, false);

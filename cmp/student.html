@@ -1,9 +1,10 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My service record · MO-ARK CMP</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" type="image/png" href="Key%20Club%20Logo.png">
+<title>My service record | MO-ARK CMP</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -11,7 +12,6 @@
 </head>
 <body>
 <nav class="topnav"></nav>
-
 <div class="page fade-in">
   <div id="root"></div>
 </div>
@@ -25,9 +25,9 @@
   const root = document.getElementById('root');
   CMP.loader(root, 'Loading...');
   const me = await AUTH.refreshMe();
-  if (!me || !me.clubs.length) { root.innerHTML = '<p>No club.</p>'; return; }
+  if (!me || !me.clubs.length) { root.innerHTML = '<div class="empty-card"><h3>No club.</h3><p>You\'re not attached to a club yet.</p></div>'; return; }
 
-    const sections = [];
+  const sections = [];
   for (const club of me.clubs) {
     const [{ entries }, { certificates }] = await Promise.all([
       API.listHours(club.id),
@@ -40,39 +40,42 @@
     sections.push({ club, mine, myCerts, verified, total });
   }
 
+  const firstName = me.account.name.split(' ')[0];
+  const initials = me.account.name.split(' ').map(s => s[0]).slice(0,2).join('').toUpperCase();
+
   root.innerHTML = `
-    <h1>Hi, ${CMP.escapeHtml(me.account.name.split(' ')[0])}.</h1>
-    <p class="lede">Your service record across your Key Clubs. Share your certificate ID with colleges to prove your hours.</p>
+    <div class="hero">
+      <div class="hero-avatar">${CMP.escapeHtml(initials)}</div>
+      <div class="hero-body">
+        <div class="hero-eyebrow">My service record</div>
+        <h1 class="hero-greeting">Hi, <em>${CMP.escapeHtml(firstName)}.</em></h1>
+        <div class="hero-meta">Your verified service hours and certificates across your Key Clubs.</div>
+      </div>
+    </div>
+
     ${sections.map(s => `
-      <div class="card" style="margin-bottom:24px;">
-        <div class="card-row">
-          <div>
-            <h3 style="margin:0;">${CMP.escapeHtml(s.club.name)}</h3>
-            <div class="small muted">${CMP.escapeHtml(s.club.school)} &middot; ${s.club.myRole}</div>
-          </div>
-          <div style="text-align:right;">
-            <div style="font-size:28px;font-weight:700;color:var(--navy);">${CMP.fmtHours(s.total)}</div>
-            <div class="small muted">verified hours</div>
-          </div>
-        </div>
+      <div class="section-head">
+        <div class="section-title">${CMP.escapeHtml(s.club.name)}</div>
+        <div class="section-sub">${CMP.escapeHtml(s.club.school)} · ${CMP.fmtHours(s.total)} verified hours</div>
+      </div>
+      <div class="card"><div class="card-body" style="padding:0;">
+        <table class="table" style="border:none;box-shadow:none;border-radius:0;">
+          <thead><tr><th>Date</th><th>Hours</th><th>Description</th><th>Status</th></tr></thead>
+          <tbody>${s.mine.length === 0 ? '<tr><td colspan="4" style="text-align:center;padding:1.5rem;color:var(--muted);">No entries yet.</td></tr>' : s.mine.map(e => `
+            <tr>
+              <td class="small">${CMP.fmtDate(e.date)}</td>
+              <td>${CMP.fmtHours(e.hours)}</td>
+              <td class="small">${CMP.escapeHtml(e.description || '—')}</td>
+              <td><span class="pill pill-${e.status}">${e.status}</span></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div></div>
 
-        <h3 style="margin-top:20px;">Hours</h3>
-        ${s.mine.length === 0
-          ? '<p class="muted small">No entries yet.</p>'
-          : `<table class="table" style="margin-bottom:12px;">
-              <thead><tr><th>Date</th><th>Hours</th><th>Description</th><th>Status</th></tr></thead>
-              <tbody>${s.mine.map(e => `
-                <tr>
-                  <td class="small">${CMP.fmtDate(e.date)}</td>
-                  <td>${CMP.fmtHours(e.hours)}</td>
-                  <td class="small">${CMP.escapeHtml(e.description || '—')}</td>
-                  <td><span class="pill pill-${e.status}">${e.status}</span></td>
-                </tr>`).join('')}</tbody>
-             </table>`}
-
-        ${s.myCerts.length ? `
-          <h3>My certificates</h3>
-          <table class="table">
+      ${s.myCerts.length ? `
+        <div class="section-head"><div class="section-title">My certificates</div></div>
+        <div class="card"><div class="card-body" style="padding:0;">
+          <table class="table" style="border:none;box-shadow:none;border-radius:0;">
             <thead><tr><th>ID</th><th>Kind</th><th>Hours</th><th>Period</th><th>Issued</th></tr></thead>
             <tbody>${s.myCerts.map(c => `
               <tr>
@@ -81,20 +84,25 @@
                 <td>${c.totalHours != null ? CMP.fmtHours(c.totalHours) : '—'}</td>
                 <td>${CMP.escapeHtml(c.period || '')}</td>
                 <td class="small muted">${CMP.fmtDate(c.issuedAt)}</td>
-              </tr>`).join('')}</tbody>
-          </table>` : ''}
-      </div>`).join('')}
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div></div>` : ''}
+    `).join('')}
 
-    <div class="card">
-      <h3>Log more hours</h3>
+    <div class="section-head"><div class="section-title">Log more hours</div></div>
+    <div class="card"><div class="card-body">
       <div class="field-row">
-        <div class="field"><label>Club</label><select id="l-club">${me.clubs.map(c => `<option value="${c.id}">${CMP.escapeHtml(c.name)}</option>`).join('')}</select></div>
-        <div class="field"><label>Date</label><input id="l-date" type="date" value="${new Date().toISOString().slice(0, 10)}"></div>
-        <div class="field"><label>Hours</label><input id="l-hours" type="number" step="0.25" min="0.25"></div>
+        <div class="field"><label class="form-label">Club</label><select id="l-club">${me.clubs.map(c => `<option value="${c.id}">${CMP.escapeHtml(c.name)}</option>`).join('')}</select></div>
+        <div class="field"><label class="form-label">Date</label><input id="l-date" type="date" value="${new Date().toISOString().slice(0, 10)}"></div>
+        <div class="field"><label class="form-label">Hours</label><input id="l-hours" type="number" step="0.25" min="0.25"></div>
       </div>
-      <div class="field"><label>Description</label><input id="l-desc" placeholder="What did you do?"></div>
-      <div class="btn-row"><button class="btn" id="btn-log">Log (sent to officer for verification)</button></div>
-    </div>
+      <div class="field"><label class="form-label">Description</label><input id="l-desc" placeholder="What did you do?"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;">
+        <p style="font-size:.82rem;color:var(--muted);margin:0;">An officer will review and verify.</p>
+        <button class="btn btn-primary" id="btn-log">Log entry →</button>
+      </div>
+    </div></div>
   `;
 
   document.getElementById('btn-log').onclick = async (e) => {

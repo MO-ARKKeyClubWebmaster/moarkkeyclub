@@ -1,9 +1,10 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hours · MO-ARK CMP</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" type="image/png" href="Key%20Club%20Logo.png">
+<title>Hours | MO-ARK CMP</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -11,10 +12,13 @@
 </head>
 <body>
 <nav class="topnav"></nav>
-
 <div class="page fade-in">
-  <h1>Service hours</h1>
-  <p class="lede">Pending entries wait for an officer to verify. Verified entries count toward the DLC leaderboard and member certificates.</p>
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Service <em>hours</em></h1>
+      <p class="page-desc">Pending entries wait for an officer to verify. Verified entries count toward the DLC leaderboard and member certificates.</p>
+    </div>
+  </div>
   <div id="root"></div>
 </div>
 <script src="api.js"></script>
@@ -44,83 +48,89 @@
     const memberOpts = members.map(m => `<option value="${m.id}">${CMP.escapeHtml(m.name)}</option>`).join('');
 
     root.innerHTML = `
-      <div class="grid-3" style="margin-bottom:24px;">
-        <div class="stat"><div class="label">Pending</div><div class="val">${pending.length}</div></div>
-        <div class="stat"><div class="label">Verified</div><div class="val">${verified.length}</div><div class="delta">${CMP.fmtHours(totalHrs)} hours total</div></div>
-        <div class="stat"><div class="label">Rejected</div><div class="val">${rejected.length}</div></div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-label">Pending</div><div class="stat-value">${pending.length}</div><div class="stat-sub">to review</div></div>
+        <div class="stat-card"><div class="stat-label">Verified</div><div class="stat-value">${verified.length}</div><div class="stat-sub">${CMP.fmtHours(totalHrs)} hours total</div></div>
+        <div class="stat-card"><div class="stat-label">Rejected</div><div class="stat-value">${rejected.length}</div><div class="stat-sub">—</div></div>
       </div>
 
-      <div class="card" style="margin-bottom:24px;">
-        <h3>Log hours</h3>
+      <div class="section-head"><div class="section-title">Log hours</div></div>
+      <div class="card"><div class="card-body">
         <div class="field-row">
-          <div class="field"><label>For</label>
+          <div class="field"><label class="form-label">For</label>
             <select id="h-member">
               <option value="">Myself</option>
               ${canVerify ? memberOpts : ''}
             </select>
           </div>
-          <div class="field"><label>Date</label><input id="h-date" type="date" value="${new Date().toISOString().slice(0, 10)}"></div>
-          <div class="field"><label>Hours</label><input id="h-hours" type="number" step="0.25" min="0.25" placeholder="2"></div>
+          <div class="field"><label class="form-label">Date</label><input id="h-date" type="date" value="${new Date().toISOString().slice(0, 10)}"></div>
+          <div class="field"><label class="form-label">Hours</label><input id="h-hours" type="number" step="0.25" min="0.25" placeholder="2"></div>
         </div>
-        <div class="field"><label>Description</label><input id="h-desc" placeholder="What was the service?"></div>
-        <div class="btn-row"><button class="btn" id="btn-log">Log entry</button></div>
-        <p class="small muted mb-0" style="margin-top:12px;">
-          ${canVerify ? 'Hours you log for other members are auto-verified. Hours you log for yourself go to pending.' : 'Your entries go to pending for an officer to verify.'}
-        </p>
-      </div>
+        <div class="field"><label class="form-label">Description</label><input id="h-desc" placeholder="What was the service?"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;">
+          <p style="font-size:.82rem;color:var(--muted);margin:0;">${canVerify ? 'Hours you log for other members are auto-verified. Hours for yourself go to pending.' : 'Your entries go to pending for an officer to verify.'}</p>
+          <button class="btn btn-primary" id="btn-log">Log entry →</button>
+        </div>
+      </div></div>
 
-      <h2>Pending (${pending.length})</h2>
+      <div class="section-head"><div class="section-title">Pending <span class="badge badge-pending-editor" style="margin-left:.4rem;">${pending.length}</span></div></div>
       ${pending.length === 0
-        ? CMP.emptyState('Nothing pending', 'All caught up.')
-        : `<table class="table" style="margin-bottom:32px;">
-            <thead><tr><th>Date</th><th>Member</th><th>Hours</th><th>Description</th><th>Submitted</th>${canVerify ? '<th></th>' : ''}</tr></thead>
-            <tbody>
-              ${pending.map(e => `
-                <tr>
-                  <td class="small">${CMP.fmtDate(e.date)}</td>
-                  <td><strong>${CMP.escapeHtml(e.memberName)}</strong></td>
-                  <td>${CMP.fmtHours(e.hours)}</td>
-                  <td class="small">${CMP.escapeHtml(e.description || '—')}</td>
-                  <td class="small muted">${CMP.fmtDate(e.submittedAt)}</td>
-                  ${canVerify ? `<td><div class="btn-row">
-                    <button class="btn btn-xs" onclick="verifyH('${e.id}','verify')">Verify</button>
-                    <button class="btn btn-xs btn-ghost" onclick="verifyH('${e.id}','reject')">Reject</button>
-                  </div></td>` : ''}
-                </tr>`).join('')}
-            </tbody>
-          </table>`}
+        ? '<div class="empty-card"><h3>Nothing pending</h3><p>All caught up.</p></div>'
+        : `<div class="card"><div class="card-body" style="padding:0;">
+            <table class="table" style="border:none;box-shadow:none;border-radius:0;">
+              <thead><tr><th>Date</th><th>Member</th><th>Hours</th><th>Description</th><th>Submitted</th>${canVerify ? '<th></th>' : ''}</tr></thead>
+              <tbody>
+                ${pending.map(e => `
+                  <tr>
+                    <td class="small">${CMP.fmtDate(e.date)}</td>
+                    <td><strong>${CMP.escapeHtml(e.memberName)}</strong></td>
+                    <td>${CMP.fmtHours(e.hours)}</td>
+                    <td class="small">${CMP.escapeHtml(e.description || '—')}</td>
+                    <td class="small muted">${CMP.fmtDate(e.submittedAt)}</td>
+                    ${canVerify ? `<td><div class="btn-row">
+                      <button class="btn btn-approve btn-sm" onclick="verifyH('${e.id}','verify')">Verify</button>
+                      <button class="btn btn-deny btn-sm" onclick="verifyH('${e.id}','reject')">Reject</button>
+                    </div></td>` : ''}
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div></div>`}
 
-      <h2>Verified (${verified.length})</h2>
+      <div class="section-head"><div class="section-title">Verified <span class="badge badge-approved" style="margin-left:.4rem;">${verified.length}</span></div></div>
       ${verified.length === 0
-        ? CMP.emptyState('No verified hours yet', '')
-        : `<table class="table">
-            <thead><tr><th>Date</th><th>Member</th><th>Hours</th><th>Description</th><th>Verified</th></tr></thead>
-            <tbody>
-              ${verified.slice(0, 50).map(e => `
-                <tr>
-                  <td class="small">${CMP.fmtDate(e.date)}</td>
-                  <td><strong>${CMP.escapeHtml(e.memberName)}</strong></td>
-                  <td>${CMP.fmtHours(e.hours)}</td>
-                  <td class="small">${CMP.escapeHtml(e.description || '—')}</td>
-                  <td class="small muted">${CMP.fmtDate(e.verifiedAt)}</td>
-                </tr>`).join('')}
-            </tbody>
-          </table>`}
+        ? '<div class="empty-card"><h3>No verified hours yet</h3><p>&nbsp;</p></div>'
+        : `<div class="card"><div class="card-body" style="padding:0;">
+            <table class="table" style="border:none;box-shadow:none;border-radius:0;">
+              <thead><tr><th>Date</th><th>Member</th><th>Hours</th><th>Description</th><th>Verified</th></tr></thead>
+              <tbody>
+                ${verified.slice(0, 50).map(e => `
+                  <tr>
+                    <td class="small">${CMP.fmtDate(e.date)}</td>
+                    <td><strong>${CMP.escapeHtml(e.memberName)}</strong></td>
+                    <td>${CMP.fmtHours(e.hours)}</td>
+                    <td class="small">${CMP.escapeHtml(e.description || '—')}</td>
+                    <td class="small muted">${CMP.fmtDate(e.verifiedAt)}</td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div></div>`}
 
       ${rejected.length ? `
-        <h2>Rejected (${rejected.length})</h2>
-        <table class="table">
-          <thead><tr><th>Date</th><th>Member</th><th>Hours</th><th>Reason</th></tr></thead>
-          <tbody>
-            ${rejected.map(e => `
-              <tr>
-                <td class="small">${CMP.fmtDate(e.date)}</td>
-                <td>${CMP.escapeHtml(e.memberName)}</td>
-                <td>${CMP.fmtHours(e.hours)}</td>
-                <td class="small">${CMP.escapeHtml(e.rejectedReason || '—')}</td>
-              </tr>`).join('')}
-          </tbody>
-        </table>` : ''}
+        <div class="section-head"><div class="section-title">Rejected <span class="badge badge-denied" style="margin-left:.4rem;">${rejected.length}</span></div></div>
+        <div class="card"><div class="card-body" style="padding:0;">
+          <table class="table" style="border:none;box-shadow:none;border-radius:0;">
+            <thead><tr><th>Date</th><th>Member</th><th>Hours</th><th>Reason</th></tr></thead>
+            <tbody>
+              ${rejected.map(e => `
+                <tr>
+                  <td class="small">${CMP.fmtDate(e.date)}</td>
+                  <td>${CMP.escapeHtml(e.memberName)}</td>
+                  <td>${CMP.fmtHours(e.hours)}</td>
+                  <td class="small">${CMP.escapeHtml(e.rejectedReason || '—')}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div></div>` : ''}
     `;
   }
 

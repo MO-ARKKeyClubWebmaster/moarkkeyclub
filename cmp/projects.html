@@ -1,9 +1,10 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Projects · MO-ARK CMP</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" type="image/png" href="Key%20Club%20Logo.png">
+<title>Projects | MO-ARK CMP</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -11,10 +12,13 @@
 </head>
 <body>
 <nav class="topnav"></nav>
-
 <div class="page fade-in">
-  <h1>Service projects</h1>
-  <p class="lede">Each project has a share link. Anyone who clicks it can log their attendance as verified hours — no account needed up front.</p>
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Service <em>projects</em></h1>
+      <p class="page-desc">Each project has a share link. Anyone who clicks it can log their attendance as verified hours — no account needed up front.</p>
+    </div>
+  </div>
   <div id="root"></div>
 </div>
 <script src="api.js"></script>
@@ -35,38 +39,38 @@
     const { projects } = await API.listProjects(club.id);
     root.innerHTML = `
       ${canCreate ? `
-        <div class="card" style="margin-bottom:24px;">
-          <h3>New project</h3>
+        <div class="section-head"><div class="section-title">New project</div></div>
+        <div class="card"><div class="card-body">
           <div class="field-row">
-            <div class="field"><label>Title</label><input id="p-title" placeholder="Soup kitchen Saturday"></div>
-            <div class="field"><label>Date</label><input id="p-date" type="date" value="${new Date().toISOString().slice(0, 10)}"></div>
-            <div class="field"><label>Default hours</label><input id="p-hours" type="number" step="0.5" value="2" min="0.25"></div>
+            <div class="field"><label class="form-label">Title</label><input id="p-title" placeholder="Soup kitchen Saturday"></div>
+            <div class="field"><label class="form-label">Date</label><input id="p-date" type="date" value="${new Date().toISOString().slice(0, 10)}"></div>
+            <div class="field"><label class="form-label">Default hours</label><input id="p-hours" type="number" step="0.5" value="2" min="0.25"></div>
           </div>
-          <div class="field"><label>Location <span class="muted">(optional)</span></label><input id="p-loc"></div>
-          <div class="field"><label>Description <span class="muted">(optional)</span></label><textarea id="p-desc" rows="2"></textarea></div>
-          <div class="btn-row"><button class="btn" id="btn-create">Create project</button></div>
-        </div>` : ''}
+          <div class="field"><label class="form-label">Location (optional)</label><input id="p-loc"></div>
+          <div class="field"><label class="form-label">Description (optional)</label><textarea id="p-desc" rows="2"></textarea></div>
+          <div style="display:flex;justify-content:flex-end;">
+            <button class="btn btn-primary" id="btn-create">Create project →</button>
+          </div>
+        </div></div>
+        <div class="section-head"><div class="section-title">All projects (${projects.length})</div></div>` : ''}
 
       ${projects.length === 0
-        ? CMP.emptyState('No projects yet', canCreate ? 'Create one above to get a share link.' : 'Ask an officer to create one.')
+        ? `<div class="empty-card"><h3>No projects yet</h3><p>${canCreate ? 'Create one above to get a share link.' : 'Ask an officer to create one.'}</p></div>`
         : projects.map(p => `
-          <div class="card" style="margin-bottom:12px;" id="p-${p.id}">
-            <div class="card-row">
+          <div class="project-card" id="p-${p.id}">
+            <div class="project-card-head">
               <div>
-                <div style="font-weight:700;font-size:16px;">${CMP.escapeHtml(p.title)}</div>
-                <div class="small muted">${CMP.fmtDate(p.date)}${p.location ? ' &middot; ' + CMP.escapeHtml(p.location) : ''} &middot; ${(p.attendees || []).length} attended &middot; ${CMP.fmtHours(p.defaultHours)}h each</div>
-                ${p.description ? `<div class="small" style="margin-top:6px;">${CMP.escapeHtml(p.description)}</div>` : ''}
+                <div class="project-card-title">${CMP.escapeHtml(p.title)}</div>
+                <div class="project-card-meta">${CMP.fmtDate(p.date)}${p.location ? ' · ' + CMP.escapeHtml(p.location) : ''} · ${(p.attendees || []).length} attended · ${CMP.fmtHours(p.defaultHours)}h each</div>
+                ${p.description ? `<div class="project-card-desc">${CMP.escapeHtml(p.description)}</div>` : ''}
               </div>
-              <div class="btn-row">
-                ${canCreate ? `<button class="btn btn-ghost btn-xs" onclick="regen('${p.id}')">Regenerate link</button>` : ''}
-              </div>
+              ${canCreate ? `<button class="btn btn-ghost btn-sm" onclick="regen('${p.id}')">Regenerate link</button>` : ''}
             </div>
             <div class="link-box">
               <div class="url">${CMP.escapeHtml(p.joinUrl || '(link unavailable)')}</div>
-              <button class="btn btn-xs btn-gold" onclick="copyLink('${p.id}')">Copy</button>
+              <button class="btn btn-primary btn-sm" onclick="copyLink('${p.id}')">Copy</button>
             </div>
-          </div>`).join('')
-      }
+          </div>`).join('')}
     `;
   }
 

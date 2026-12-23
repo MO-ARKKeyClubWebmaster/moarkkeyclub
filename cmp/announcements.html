@@ -1,9 +1,10 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Announcements · MO-ARK CMP</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" type="image/png" href="Key%20Club%20Logo.png">
+<title>Announcements | MO-ARK CMP</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -11,10 +12,13 @@
 </head>
 <body>
 <nav class="topnav"></nav>
-
 <div class="page fade-in">
-  <h1>District announcements</h1>
-  <p class="lede">Posts from the MO-ARK board — dues reminders, deadlines, program updates.</p>
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">District <em>announcements</em></h1>
+      <p class="page-desc">Posts from the MO-ARK board — dues reminders, deadlines, program updates.</p>
+    </div>
+  </div>
   <div id="root"></div>
 </div>
 <script src="api.js"></script>
@@ -27,14 +31,14 @@
   const root = document.getElementById('root');
   CMP.loader(root, 'Loading announcements...');
   const { announcements } = await API.listAnnouncements();
-  if (!announcements.length) { root.innerHTML = CMP.emptyState('No announcements yet', 'When the district board posts updates, they will show here.'); return; }
+  if (!announcements.length) { root.innerHTML = '<div class="empty-card"><h3>No announcements yet</h3><p>When the district board posts updates, they\'ll show here.</p></div>'; return; }
   root.innerHTML = announcements.map(a => `
-    <div class="card" style="margin-bottom:16px;">
-      <h3 style="margin:0 0 4px;font-size:16px;">${CMP.escapeHtml(a.title || '(untitled)')}</h3>
-      <div class="small muted">${CMP.fmtDate(a.publishedAt)}${a.publishedBy ? ' &middot; ' + CMP.escapeHtml(a.publishedBy) : ''}</div>
-      <div style="margin-top:12px;white-space:pre-wrap;">${CMP.escapeHtml(a.body || '')}</div>
-      ${a.link ? `<div style="margin-top:10px;"><a href="${CMP.escapeHtml(a.link)}" target="_blank" class="btn btn-sm btn-ghost">Learn more</a></div>` : ''}
-    </div>`).join('');
+    <div class="card" style="margin-bottom:1rem;"><div class="card-body">
+      <div style="font-family:var(--ff-display);font-size:1.25rem;color:var(--navy);">${CMP.escapeHtml(a.title || '(untitled)')}</div>
+      <div style="font-size:.82rem;color:var(--muted);margin-top:.25rem;">${CMP.fmtDate(a.publishedAt)}${a.publishedBy ? ' · ' + CMP.escapeHtml(a.publishedBy) : ''}</div>
+      <div style="margin-top:1rem;white-space:pre-wrap;color:var(--text);font-size:.95rem;line-height:1.65;">${CMP.escapeHtml(a.body || '')}</div>
+      ${a.link ? `<div style="margin-top:1rem;"><a href="${CMP.escapeHtml(a.link)}" target="_blank" class="btn btn-outline btn-sm">Learn more →</a></div>` : ''}
+    </div></div>`).join('');
 })();
 </script>
 </body>

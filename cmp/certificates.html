@@ -1,9 +1,10 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Certificates · MO-ARK CMP</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" type="image/png" href="Key%20Club%20Logo.png">
+<title>Certificates | MO-ARK CMP</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -13,10 +14,13 @@
 </head>
 <body>
 <nav class="topnav"></nav>
-
 <div class="page fade-in">
-  <h1>Service certificates</h1>
-  <p class="lede">Issue a verified certificate with a public lookup ID. College applications love these.</p>
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Service <em>certificates</em></h1>
+      <p class="page-desc">Issue a verified certificate with a public lookup ID. College applications love these.</p>
+    </div>
+  </div>
   <div id="root"></div>
   <div id="qr-staging" style="display:none;"></div>
 </div>
@@ -45,16 +49,16 @@
       hoursByMember.set(e.memberId, (hoursByMember.get(e.memberId) || 0) + Number(e.hours || 0));
     });
     const memberOpts = members.map(m =>
-      `<option value="${m.id}" data-hours="${hoursByMember.get(m.id) || 0}" data-name="${CMP.escapeHtml(m.name)}">${CMP.escapeHtml(m.name)} (${CMP.fmtHours(hoursByMember.get(m.id) || 0)}h verified)</option>`
+      `<option value="${m.id}" data-hours="${hoursByMember.get(m.id) || 0}">${CMP.escapeHtml(m.name)} (${CMP.fmtHours(hoursByMember.get(m.id) || 0)}h verified)</option>`
     ).join('');
 
     root.innerHTML = `
       ${canIssue ? `
-        <div class="card" style="margin-bottom:24px;">
-          <h3>Issue a new certificate</h3>
+        <div class="section-head"><div class="section-title">Issue a new certificate</div></div>
+        <div class="card"><div class="card-body">
           <div class="field-row">
-            <div class="field"><label>Member</label><select id="c-member">${memberOpts}</select></div>
-            <div class="field"><label>Kind</label>
+            <div class="field"><label class="form-label">Member</label><select id="c-member">${memberOpts}</select></div>
+            <div class="field"><label class="form-label">Kind</label>
               <select id="c-kind">
                 <option value="service-hours">Service hours</option>
                 <option value="officer">Officer recognition</option>
@@ -63,29 +67,33 @@
             </div>
           </div>
           <div class="field-row">
-            <div class="field"><label>Total hours</label><input id="c-hours" type="number" step="0.25" placeholder="auto"></div>
-            <div class="field"><label>Period</label><input id="c-period" value="${new Date().getFullYear() - 1}-${new Date().getFullYear()}"></div>
+            <div class="field"><label class="form-label">Total hours</label><input id="c-hours" type="number" step="0.25" placeholder="auto"></div>
+            <div class="field"><label class="form-label">Period</label><input id="c-period" value="${new Date().getFullYear() - 1}-${new Date().getFullYear()}"></div>
           </div>
-          <div class="btn-row"><button class="btn" id="btn-issue">Issue certificate</button></div>
-        </div>` : ''}
+          <div style="display:flex;justify-content:flex-end;">
+            <button class="btn btn-primary" id="btn-issue">Issue certificate →</button>
+          </div>
+        </div></div>` : ''}
 
-      <h2>Issued certificates (${certificates.length})</h2>
+      <div class="section-head"><div class="section-title">Issued certificates <span class="badge badge-approved" style="margin-left:.4rem;">${certificates.length}</span></div></div>
       ${certificates.length === 0
-        ? CMP.emptyState('None yet', '')
-        : `<table class="table">
-            <thead><tr><th>Cert ID</th><th>Recipient</th><th>Kind</th><th>Hours</th><th>Issued</th><th></th></tr></thead>
-            <tbody>
-              ${certificates.map(c => `
-                <tr>
-                  <td><code>${CMP.escapeHtml(c.id)}</code></td>
-                  <td><strong>${CMP.escapeHtml(c.memberName)}</strong></td>
-                  <td>${CMP.escapeHtml(c.kind)}</td>
-                  <td>${c.totalHours != null ? CMP.fmtHours(c.totalHours) : '—'}</td>
-                  <td class="small muted">${CMP.fmtDate(c.issuedAt)}</td>
-                  <td><button class="btn btn-xs btn-ghost" onclick='downloadCert(${JSON.stringify(c)})'>Download PDF</button></td>
-                </tr>`).join('')}
-            </tbody>
-          </table>`}
+        ? '<div class="empty-card"><h3>None yet</h3><p>Issue your first certificate above.</p></div>'
+        : `<div class="card"><div class="card-body" style="padding:0;">
+            <table class="table" style="border:none;box-shadow:none;border-radius:0;">
+              <thead><tr><th>Cert ID</th><th>Recipient</th><th>Kind</th><th>Hours</th><th>Issued</th><th></th></tr></thead>
+              <tbody>
+                ${certificates.map(c => `
+                  <tr>
+                    <td><code>${CMP.escapeHtml(c.id)}</code></td>
+                    <td><strong>${CMP.escapeHtml(c.memberName)}</strong></td>
+                    <td>${CMP.escapeHtml(c.kind)}</td>
+                    <td>${c.totalHours != null ? CMP.fmtHours(c.totalHours) : '—'}</td>
+                    <td class="small muted">${CMP.fmtDate(c.issuedAt)}</td>
+                    <td><button class="btn btn-ghost btn-sm" onclick='downloadCert(${JSON.stringify(c).replace(/'/g,"&#39;")})'>Download PDF</button></td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div></div>`}
     `;
   }
 
@@ -121,17 +129,17 @@
     const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'letter' });
     const W = doc.internal.pageSize.getWidth();
     const H = doc.internal.pageSize.getHeight();
-    doc.setDrawColor(201, 169, 97); doc.setLineWidth(6);
+    doc.setDrawColor(200, 150, 42); doc.setLineWidth(6);
     doc.rect(28, 28, W - 56, H - 56);
-    doc.setDrawColor(26, 42, 58); doc.setLineWidth(1);
+    doc.setDrawColor(11, 27, 51); doc.setLineWidth(1);
     doc.rect(40, 40, W - 80, H - 80);
-    doc.setFont('times', 'bold'); doc.setFontSize(32); doc.setTextColor(26, 42, 58);
+    doc.setFont('times', 'bold'); doc.setFontSize(32); doc.setTextColor(11, 27, 51);
     doc.text('Certificate of Service', W / 2, 120, { align: 'center' });
-    doc.setFont('times', 'italic'); doc.setFontSize(13); doc.setTextColor(201, 169, 97);
+    doc.setFont('times', 'italic'); doc.setFontSize(13); doc.setTextColor(200, 150, 42);
     doc.text('MO-ARK District of Key Club International', W / 2, 150, { align: 'center' });
     doc.setFont('times', 'normal'); doc.setFontSize(14); doc.setTextColor(60, 60, 60);
     doc.text('This certifies that', W / 2, 210, { align: 'center' });
-    doc.setFont('times', 'bold'); doc.setFontSize(36); doc.setTextColor(26, 42, 58);
+    doc.setFont('times', 'bold'); doc.setFontSize(36); doc.setTextColor(11, 27, 51);
     doc.text(cert.memberName, W / 2, 265, { align: 'center' });
     doc.setFont('times', 'normal'); doc.setFontSize(14); doc.setTextColor(60, 60, 60);
     const body = cert.kind === 'service-hours'
@@ -143,12 +151,10 @@
     doc.text(lines, W / 2, 320, { align: 'center' });
     doc.setFontSize(11); doc.setTextColor(120, 120, 120);
     doc.text(`Issued ${new Date(cert.issuedAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}`, W / 2, 400, { align: 'center' });
-    doc.setFont('courier', 'normal'); doc.setFontSize(11); doc.setTextColor(26, 42, 58);
+    doc.setFont('courier', 'normal'); doc.setFontSize(11); doc.setTextColor(11, 27, 51);
     doc.text(`Verify at cmp.moarkkeyclub.org/verify?id=${cert.id}`, W / 2, 470, { align: 'center' });
     doc.setFont('courier', 'bold'); doc.setFontSize(16);
     doc.text(cert.id, W / 2, 500, { align: 'center' });
-
-    // QR code → render to a staging div, read image, embed
     const stage = document.getElementById('qr-staging');
     stage.innerHTML = '';
     new QRCode(stage, { text: `https://cmp.moarkkeyclub.org/verify?id=${cert.id}`, width: 120, height: 120 });

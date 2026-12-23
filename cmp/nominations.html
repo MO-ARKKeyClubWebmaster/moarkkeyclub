@@ -1,9 +1,10 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nominations · MO-ARK CMP</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" type="image/png" href="Key%20Club%20Logo.png">
+<title>Nominations | MO-ARK CMP</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -11,10 +12,13 @@
 </head>
 <body>
 <nav class="topnav"></nav>
-
 <div class="page fade-in">
-  <h1>Key Clubber of the Month</h1>
-  <p class="lede">Nominate one Key Clubber from your club each month. District officers review nominations and announce the winners.</p>
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Key Clubber of the <em>Month</em></h1>
+      <p class="page-desc">Nominate one Key Clubber from your club each month. District officers review nominations and announce the winners.</p>
+    </div>
+  </div>
   <div id="root"></div>
 </div>
 <script src="api.js"></script>
@@ -37,38 +41,40 @@
     const { nominations } = await API.listNominations(club.id);
     root.innerHTML = `
       ${canSubmit ? `
-        <div class="card" style="margin-bottom:24px;">
-          <h3>New nomination</h3>
+        <div class="section-head"><div class="section-title">New nomination</div></div>
+        <div class="card"><div class="card-body">
           <div class="field-row">
-            <div class="field"><label>Nominee name</label><input id="n-name"></div>
-            <div class="field"><label>Grade</label>
+            <div class="field"><label class="form-label">Nominee name</label><input id="n-name"></div>
+            <div class="field"><label class="form-label">Grade</label>
               <select id="n-grade"><option value="">—</option><option>9</option><option>10</option><option>11</option><option>12</option></select>
             </div>
           </div>
           <div class="field-row">
-            <div class="field"><label>Month</label>
+            <div class="field"><label class="form-label">Month</label>
               <select id="n-month">${months.map((m, i) => `<option value="${m}" ${i === now.getMonth() ? 'selected' : ''}>${m}</option>`).join('')}</select>
             </div>
-            <div class="field"><label>Year</label><input id="n-year" type="number" value="${now.getFullYear()}"></div>
+            <div class="field"><label class="form-label">Year</label><input id="n-year" type="number" value="${now.getFullYear()}"></div>
           </div>
-          <div class="field"><label>Why do they deserve it?</label><textarea id="n-write" rows="5" placeholder="A few paragraphs on what they did and why it stands out."></textarea></div>
-          <div class="btn-row"><button class="btn" id="btn-nom">Submit nomination</button></div>
-        </div>` : '<p class="muted">Only officers can submit nominations.</p>'}
+          <div class="field"><label class="form-label">Why do they deserve it?</label><textarea id="n-write" rows="5" placeholder="A few paragraphs on what they did and why it stands out."></textarea></div>
+          <div style="display:flex;justify-content:flex-end;">
+            <button class="btn btn-primary" id="btn-nom">Submit nomination →</button>
+          </div>
+        </div></div>` : '<div class="empty-card"><h3>Only officers can submit nominations</h3><p>Ask your advisor or president to submit for your club.</p></div>'}
 
-      <h2>Submitted (${nominations.length})</h2>
+      <div class="section-head"><div class="section-title">Submitted <span class="badge badge-submitted" style="margin-left:.4rem;">${nominations.length}</span></div></div>
       ${nominations.length === 0
-        ? CMP.emptyState('None yet', '')
+        ? '<div class="empty-card"><h3>None yet</h3><p>Your submitted nominations will show here.</p></div>'
         : nominations.map(n => `
-          <div class="card" style="margin-bottom:12px;">
-            <div class="card-row">
-              <div>
-                <div style="font-weight:700;font-size:16px;">${CMP.escapeHtml(n.nomineeName)} ${n.nomineeGrade ? '<span class="muted small">(grade ' + CMP.escapeHtml(n.nomineeGrade) + ')</span>' : ''}</div>
-                <div class="small muted">${CMP.escapeHtml(n.month)} ${n.year} &middot; submitted ${CMP.fmtDate(n.submittedAt)} by ${CMP.escapeHtml(n.submittedByName)}</div>
+          <div class="card" style="margin-bottom:1rem;"><div class="card-body">
+            <div style="display:flex;align-items:flex-start;gap:1rem;justify-content:space-between;">
+              <div style="flex:1;">
+                <div style="font-family:var(--ff-display);font-size:1.15rem;color:var(--navy);">${CMP.escapeHtml(n.nomineeName)} ${n.nomineeGrade ? '<span style="color:var(--muted);font-size:.85rem;font-family:var(--ff-body);">(grade ' + CMP.escapeHtml(n.nomineeGrade) + ')</span>' : ''}</div>
+                <div style="font-size:.82rem;color:var(--muted);margin-top:.2rem;">${CMP.escapeHtml(n.month)} ${n.year} · submitted ${CMP.fmtDate(n.submittedAt)} by ${CMP.escapeHtml(n.submittedByName)}</div>
               </div>
               <span class="pill pill-${n.status === 'submitted' ? 'pending' : 'verified'}">${CMP.escapeHtml(n.status)}</span>
             </div>
-            <div style="margin-top:10px;white-space:pre-wrap;">${CMP.escapeHtml(n.writeup)}</div>
-          </div>`).join('')
+            <div style="margin-top:1rem;white-space:pre-wrap;color:var(--text);font-size:.92rem;line-height:1.65;">${CMP.escapeHtml(n.writeup)}</div>
+          </div></div>`).join('')
       }`;
   }
 

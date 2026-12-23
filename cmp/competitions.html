@@ -1,9 +1,10 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DCON Competitions · MO-ARK CMP</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" type="image/png" href="Key%20Club%20Logo.png">
+<title>DCON | MO-ARK CMP</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -11,10 +12,13 @@
 </head>
 <body>
 <nav class="topnav"></nav>
-
 <div class="page fade-in">
-  <h1>DCON competitions</h1>
-  <p class="lede">Submit your club's contest entries early. The district reviews at DCON.</p>
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">DCON <em>competitions</em></h1>
+      <p class="page-desc">Submit your club's contest entries early. The district reviews at DCON.</p>
+    </div>
+  </div>
   <div id="root"></div>
 </div>
 <script src="api.js"></script>
@@ -36,35 +40,39 @@
     const open = contests.filter(c => c.open);
     root.innerHTML = `
       ${canSubmit ? `
-        <div class="card" style="margin-bottom:24px;">
-          <h3>New submission</h3>
+        <div class="section-head"><div class="section-title">New submission</div></div>
+        <div class="card"><div class="card-body">
           <div class="field-row">
-            <div class="field"><label>Contest</label><select id="c-contest">${open.map(c => `<option value="${c.id}">${CMP.escapeHtml(c.name)}</option>`).join('')}</select></div>
-            <div class="field"><label>Year</label><input id="c-year" type="number" value="${new Date().getFullYear()}"></div>
+            <div class="field"><label class="form-label">Contest</label><select id="c-contest">${open.map(c => `<option value="${c.id}">${CMP.escapeHtml(c.name)}</option>`).join('')}</select></div>
+            <div class="field"><label class="form-label">Year</label><input id="c-year" type="number" value="${new Date().getFullYear()}"></div>
           </div>
-          <div class="field"><label>Entry title</label><input id="c-title" placeholder="e.g. &quot;Backpacks of Hope&quot;"></div>
-          <div class="field"><label>File URL <span class="muted">(optional, link to a Google Drive, YouTube, or Dropbox)</span></label><input id="c-url" type="url" placeholder="https://..."></div>
-          <div class="field"><label>Notes <span class="muted">(optional)</span></label><textarea id="c-notes" rows="3"></textarea></div>
-          <div class="btn-row"><button class="btn" id="btn-sub">Submit entry</button></div>
-          <p class="small muted mb-0" style="margin-top:12px;">Large files (scrapbook PDFs, video reels): upload to Drive/Dropbox/YouTube and paste the link.</p>
-        </div>` : '<p class="muted">Only officers can submit competitions.</p>'}
+          <div class="field"><label class="form-label">Entry title</label><input id="c-title" placeholder="e.g. &quot;Backpacks of Hope&quot;"></div>
+          <div class="field"><label class="form-label">File URL (optional — Drive, YouTube, Dropbox)</label><input id="c-url" type="url" placeholder="https://..."></div>
+          <div class="field"><label class="form-label">Notes (optional)</label><textarea id="c-notes" rows="3"></textarea></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;">
+            <p style="font-size:.82rem;color:var(--muted);margin:0;">Large files: upload to Drive/Dropbox/YouTube and paste the link.</p>
+            <button class="btn btn-primary" id="btn-sub">Submit entry →</button>
+          </div>
+        </div></div>` : '<div class="empty-card"><h3>Only officers can submit competitions</h3><p>Ask your advisor or president.</p></div>'}
 
-      <h2>Your submissions (${competitions.length})</h2>
+      <div class="section-head"><div class="section-title">Your submissions <span class="badge badge-submitted" style="margin-left:.4rem;">${competitions.length}</span></div></div>
       ${competitions.length === 0
-        ? CMP.emptyState('No submissions yet', canSubmit ? 'Pick a contest above and submit your entry.' : '')
-        : `<table class="table">
-            <thead><tr><th>Contest</th><th>Title</th><th>Year</th><th>Submitted</th><th>Status</th></tr></thead>
-            <tbody>
-              ${competitions.map(c => `
-                <tr>
-                  <td><strong>${CMP.escapeHtml(c.contestName)}</strong></td>
-                  <td>${c.fileUrl ? `<a href="${CMP.escapeHtml(c.fileUrl)}" target="_blank">${CMP.escapeHtml(c.title)}</a>` : CMP.escapeHtml(c.title)}</td>
-                  <td>${c.year}</td>
-                  <td class="small muted">${CMP.fmtDate(c.submittedAt)}</td>
-                  <td><span class="pill pill-${c.status === 'submitted' ? 'pending' : 'verified'}">${CMP.escapeHtml(c.status)}</span></td>
-                </tr>`).join('')}
-            </tbody>
-          </table>`}
+        ? '<div class="empty-card"><h3>No submissions yet</h3><p>' + (canSubmit ? 'Pick a contest above and submit your entry.' : 'Ask an officer to submit for your club.') + '</p></div>'
+        : `<div class="card"><div class="card-body" style="padding:0;">
+            <table class="table" style="border:none;box-shadow:none;border-radius:0;">
+              <thead><tr><th>Contest</th><th>Title</th><th>Year</th><th>Submitted</th><th>Status</th></tr></thead>
+              <tbody>
+                ${competitions.map(c => `
+                  <tr>
+                    <td><strong>${CMP.escapeHtml(c.contestName)}</strong></td>
+                    <td>${c.fileUrl ? `<a href="${CMP.escapeHtml(c.fileUrl)}" target="_blank" style="color:var(--blue);">${CMP.escapeHtml(c.title)}</a>` : CMP.escapeHtml(c.title)}</td>
+                    <td>${c.year}</td>
+                    <td class="small muted">${CMP.fmtDate(c.submittedAt)}</td>
+                    <td><span class="pill pill-${c.status === 'submitted' ? 'pending' : 'verified'}">${CMP.escapeHtml(c.status)}</span></td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div></div>`}
     `;
   }
 

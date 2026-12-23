@@ -1,9 +1,10 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Forms · MO-ARK CMP</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" type="image/png" href="Key%20Club%20Logo.png">
+<title>Forms | MO-ARK CMP</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -11,10 +12,13 @@
 </head>
 <body>
 <nav class="topnav"></nav>
-
 <div class="page fade-in">
-  <h1>District forms</h1>
-  <p class="lede">All open forms from the district board. Submit them without leaving CMP.</p>
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">District <em>forms</em></h1>
+      <p class="page-desc">All open forms from the district board. Submit them without leaving CMP.</p>
+    </div>
+  </div>
   <div id="root"></div>
 </div>
 <script src="api.js"></script>
@@ -32,16 +36,18 @@
   async function render() {
     CMP.loader(root, 'Loading forms...');
     const { forms } = await API.listForms();
-    if (!forms.length) { root.innerHTML = CMP.emptyState('No open forms', 'The district board has no forms open right now. Check back later.'); return; }
+    if (!forms.length) { root.innerHTML = '<div class="empty-card"><h3>No open forms</h3><p>The district board has no forms open right now. Check back later.</p></div>'; return; }
     root.innerHTML = forms.map(f => `
-      <div class="card" style="margin-bottom:16px;" id="form-${f.id}">
-        <h3 style="margin:0 0 4px;">${CMP.escapeHtml(f.title)}</h3>
-        ${f.description ? `<p class="small muted">${CMP.escapeHtml(f.description)}</p>` : ''}
+      <div class="section-head"><div class="section-title">${CMP.escapeHtml(f.title)}</div></div>
+      <div class="card" style="margin-bottom:1.5rem;"><div class="card-body">
+        ${f.description ? `<p style="color:var(--muted);margin-bottom:1rem;">${CMP.escapeHtml(f.description)}</p>` : ''}
         <form data-fid="${f.id}">
           ${(f.fields || []).map(field => renderField(field)).join('')}
-          <div class="btn-row"><button type="submit" class="btn">Submit</button></div>
+          <div style="display:flex;justify-content:flex-end;">
+            <button type="submit" class="btn btn-primary">Submit →</button>
+          </div>
         </form>
-      </div>`).join('');
+      </div></div>`).join('');
 
     document.querySelectorAll('form[data-fid]').forEach(frm => {
       frm.addEventListener('submit', async (e) => {
@@ -63,10 +69,10 @@
   }
 
   function renderField(f) {
-    const label = `<label>${CMP.escapeHtml(f.label || f.name)}${f.required ? ' *' : ''}</label>`;
+    const label = `<label class="form-label">${CMP.escapeHtml(f.label || f.name)}${f.required ? ' *' : ''}</label>`;
     if (f.type === 'textarea') return `<div class="field">${label}<textarea name="${f.name}" ${f.required ? 'required' : ''}></textarea></div>`;
     if (f.type === 'select') return `<div class="field">${label}<select name="${f.name}">${(f.options || []).map(o => `<option value="${CMP.escapeHtml(o)}">${CMP.escapeHtml(o)}</option>`).join('')}</select></div>`;
-    if (f.type === 'checkbox') return `<div class="field"><label style="display:flex;align-items:center;gap:8px;font-weight:400;"><input type="checkbox" name="${f.name}"> ${CMP.escapeHtml(f.label)}</label></div>`;
+    if (f.type === 'checkbox') return `<div class="field"><label style="display:flex;align-items:center;gap:.5rem;font-weight:400;text-transform:none;letter-spacing:0;color:var(--text);"><input type="checkbox" name="${f.name}"> ${CMP.escapeHtml(f.label)}</label></div>`;
     return `<div class="field">${label}<input type="${f.type || 'text'}" name="${f.name}" ${f.required ? 'required' : ''}></div>`;
   }
 
