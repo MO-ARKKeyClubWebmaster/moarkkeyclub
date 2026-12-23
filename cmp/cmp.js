@@ -1,41 +1,74 @@
-/* CMP shared frontend module - DCC-style nav, toasts, helpers */
+/* CMP shared frontend module - DCC-matching nav + helpers.
+   The nav is injected into an existing <nav class="topnav"></nav> element
+   on every inner page (same pattern as DCC's portal.js). */
+
 const CMP = (() => {
   function mountNav(active) {
     const user = AUTH.getUser();
-    const nav = document.createElement('nav');
-    nav.className = 'topnav';
-    const links = user ? [
-      ['Dashboard', '/dashboard', 'dashboard'],
-      ['Club', '/club', 'club'],
-      ['Projects', '/projects', 'projects'],
-      ['Hours', '/hours', 'hours'],
-      ['Nominations', '/nominations', 'nominations'],
-      ['Competitions', '/competitions', 'competitions'],
-      ['Forms', '/forms', 'forms'],
-      ['Certificates', '/certificates', 'certificates'],
-      ['Announcements', '/announcements', 'announcements'],
-    ] : [];
-    const initials = user ? user.name.split(' ').map(s => s[0]).slice(0,2).join('').toUpperCase() : '';
+    const nav = document.querySelector('.topnav');
+    if (!nav) return;
+    if (!user) {
+      nav.innerHTML = `
+        <a href="/" class="topnav-logo">
+          <img src="Key%20Club%20Logo.png" alt="Key Club" class="topnav-mark">
+          <div><div class="topnav-name">MO-ARK District</div><div class="topnav-sub">Club Management Portal</div></div>
+        </a>
+        <div class="topnav-links"></div>
+        <div class="topnav-user">
+          <a href="/login" style="color:rgba(255,255,255,.75);font-size:.82rem;font-weight:600;">Sign in</a>
+        </div>`;
+      return;
+    }
+    const links = [
+      ['dashboard',     'Dashboard',       '/dashboard'],
+      ['club',          'Club',            '/club'],
+      ['projects',      'Projects',        '/projects'],
+      ['hours',         'Hours',           '/hours'],
+      ['nominations',   'KCM Nominations', '/nominations'],
+      ['competitions',  'DCON',            '/competitions'],
+      ['forms',         'Forms',           '/forms'],
+      ['certificates',  'Certificates',    '/certificates'],
+      ['announcements', 'Announcements',   '/announcements'],
+    ];
+    const linkHTML = links.map(([key, label, href]) =>
+      `<a href="${href}" class="topnav-link ${key === active ? 'active' : ''}">${label}</a>`
+    ).join('');
+    const initials = user.name.split(' ').map(s => s[0]).slice(0,2).join('').toUpperCase();
+    const roleLabel = (() => {
+      const m = (user.memberships || [])[0];
+      return m ? m.role.toUpperCase() : '';
+    })();
+
     nav.innerHTML = `
-      <a href="${user ? '/dashboard' : '/'}" class="topnav-brand">
-        <span class="mark">◆</span>
-        <span><span class="name">Club Management Portal</span><span class="sub">MO-ARK Key Club</span></span>
+      <a href="/dashboard" class="topnav-logo">
+        <img src="Key%20Club%20Logo.png" alt="Key Club" class="topnav-mark">
+        <div><div class="topnav-name">MO-ARK District</div><div class="topnav-sub">Club Management Portal</div></div>
       </a>
-      <div class="topnav-links">
-        ${links.map(([label, href, key]) =>
-          `<a href="${href}" class="${key === active ? 'active' : ''}">${label}</a>`
-        ).join('')}
-      </div>
-      ${user ? `
-        <div class="topnav-user">
-          <div class="who">${escapeHtml(user.name)}</div>
-          <button onclick="AUTH.logout()">Sign out</button>
-        </div>` : `
-        <div class="topnav-user">
-          <a href="/login" style="color:#fff;font-size:.82rem;font-weight:600;">Sign in</a>
-        </div>`}
-    `;
-    document.body.insertBefore(nav, document.body.firstChild);
+      <div class="topnav-divider"></div>
+      <div class="topnav-links">${linkHTML}</div>
+      <div class="topnav-user">
+        <button class="nav-menu-btn" id="navMenuBtn">
+          <span class="topnav-username">${escapeHtml(user.name)}</span>
+          ${roleLabel ? `<span class="role-chip" style="background:rgba(232,184,75,.18);color:var(--gold-lt);padding:.15rem .5rem;border-radius:999px;font-size:.62rem;font-weight:700;letter-spacing:.08em;margin-right:.1rem;">${roleLabel}</span>` : ''}
+          <span class="topnav-avatar">${escapeHtml(initials)}</span>
+        </button>
+        <div class="nav-menu" id="navMenu">
+          <div class="nav-menu-head">
+            <span class="topnav-avatar" style="width:42px;height:42px;">${escapeHtml(initials)}</span>
+            <div><div class="nav-menu-name">${escapeHtml(user.name)}</div><div class="nav-menu-sub">${escapeHtml(user.email || '')}</div></div>
+          </div>
+          <a class="nav-menu-item" href="/dashboard">🏠 &nbsp;Dashboard</a>
+          <a class="nav-menu-item" href="/club">🏫 &nbsp;Club settings</a>
+          <button class="nav-menu-item danger" id="navSignOut">⏻ &nbsp;Sign out</button>
+        </div>
+      </div>`;
+    const menu = nav.querySelector('#navMenu');
+    const menuBtn = nav.querySelector('#navMenuBtn');
+    menuBtn.addEventListener('click', e => { e.stopPropagation(); menu.classList.toggle('open'); });
+    nav.querySelector('#navSignOut').addEventListener('click', () => AUTH.logout());
+    document.addEventListener('click', e => {
+      if (!menu.contains(e.target) && !menuBtn.contains(e.target)) menu.classList.remove('open');
+    });
   }
 
   function toast(msg, kind = 'ok', ms = 3600) {
@@ -43,10 +76,13 @@ const CMP = (() => {
     if (!stack) {
       stack = document.createElement('div');
       stack.className = 'toast-stack';
+      stack.style.cssText = 'position:fixed;bottom:1.5rem;right:1.5rem;z-index:300;display:flex;flex-direction:column;gap:.5rem;max-width:360px;';
       document.body.appendChild(stack);
     }
     const t = document.createElement('div');
-    t.className = 'toast ' + (kind === 'err' ? 'err' : kind === 'ok' ? 'ok' : '');
+    const bg = kind === 'err' ? 'linear-gradient(135deg,#b43d3d,#9B1C1C)' :
+               kind === 'ok'  ? 'linear-gradient(135deg,#12643A,#0e4e2c)' : 'var(--navy)';
+    t.style.cssText = `background:${bg};color:#fff;padding:.85rem 1.1rem;border-radius:10px;box-shadow:0 12px 40px rgba(11,27,51,.18);font-size:.9rem;font-weight:500;animation:slideIn .25s cubic-bezier(.4,0,.2,1);`;
     t.textContent = msg;
     stack.appendChild(t);
     setTimeout(() => { t.style.transition = 'opacity .2s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 200); }, ms);
@@ -54,14 +90,14 @@ const CMP = (() => {
 
   function loader(container, label) {
     const el = typeof container === 'string' ? document.querySelector(container) : container;
-    if (el) el.innerHTML = `<div class="loader"><div class="spinner-lg"></div><div>${label || 'Loading...'}</div></div>`;
+    if (el) el.innerHTML = `<div class="loader"><div class="spinner-lg"></div><div class="loader-label">${label || 'Loading...'}</div></div>`;
   }
 
   function loading(button, on) {
     if (!button) return;
     if (on) {
       button.dataset.originalHtml = button.innerHTML;
-      button.innerHTML = '<span class="spinner"></span> Working...';
+      button.innerHTML = '<span class="spin-dot"></span> Working...';
       button.disabled = true;
     } else {
       button.innerHTML = button.dataset.originalHtml || button.innerHTML;
@@ -90,13 +126,14 @@ const CMP = (() => {
   function qs(key) { return new URLSearchParams(location.search).get(key); }
 
   function emptyState(title, msg, actionHtml = '') {
-    return `<div class="empty"><h3>${escapeHtml(title)}</h3><p>${escapeHtml(msg)}</p>${actionHtml}</div>`;
+    return `<div class="empty-state"><div class="empty-title">${escapeHtml(title)}</div><div class="empty-desc">${escapeHtml(msg)}</div>${actionHtml}</div>`;
   }
 
   function modal(html, { onClose } = {}) {
     const back = document.createElement('div');
     back.className = 'modal-backdrop';
-    back.innerHTML = `<div class="modal">${html}</div>`;
+    back.style.cssText = 'position:fixed;inset:0;background:rgba(11,27,51,.6);display:flex;align-items:center;justify-content:center;z-index:400;padding:1.5rem;backdrop-filter:blur(4px);';
+    back.innerHTML = `<div class="modal" style="background:#fff;border-radius:16px;padding:2rem;max-width:500px;width:100%;box-shadow:0 22px 54px rgba(0,0,0,.3);max-height:90vh;overflow-y:auto;">${html}</div>`;
     document.body.appendChild(back);
     const close = () => { back.remove(); onClose && onClose(); };
     back.addEventListener('click', e => { if (e.target === back) close(); });
@@ -117,3 +154,8 @@ const CMP = (() => {
 
   return { mountNav, toast, loader, loading, escapeHtml, fmtDate, fmtDateTime, fmtHours, qs, emptyState, modal, isOfficer, isAdvisor, activeClubId, setActiveClubId };
 })();
+
+// Simple slide-in keyframe for the inline toast style
+const _s = document.createElement('style');
+_s.textContent = '@keyframes slideIn { from { transform: translateX(20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }';
+document.head.appendChild(_s);

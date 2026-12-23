@@ -1,53 +1,44 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Club Management Portal · MO-ARK Key Club</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" type="image/png" href="Key%20Club%20Logo.png">
+<title>Club Management Portal | MO-ARK Key Club</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="cmp.css">
+<link rel="stylesheet" href="auth-inline.css">
 </head>
 <body>
-<div class="landing">
-  <div class="landing-inner">
-    <div class="landing-nav">
-      <div class="brand">
-        <span class="mark">◆</span>
-        <div><b>Club Management Portal</b><span>MO-ARK Key Club</span></div>
-      </div>
-      <a href="/login" class="signin">Sign in</a>
+<div id="loginView">
+  <div class="brand">
+    <div class="brand-logo">
+      <img src="Key%20Club%20Logo.png" alt="Key Club">
+      <div><b>MO-ARK District</b><span>Key Club International</span></div>
     </div>
-
-    <h1>One home for every Key Club, every advisor, <em>every service hour.</em></h1>
-    <p class="lede">Register your club, log and verify service hours, submit DCON contests and Key Clubber of the Month nominations, receive district announcements, and issue auto-verified service certificates to your members.</p>
-
-    <div class="landing-ctas">
-      <a href="/signup" class="cta cta-primary">Register your club →</a>
-      <a href="/login" class="cta cta-secondary">I already have an account</a>
-    </div>
-
-    <div class="landing-tiles">
-      <div class="landing-tile">
-        <div class="eyebrow">For Advisors</div>
-        <b>Verify member hours in one place</b>
-        <p>Add presidents and VPs, see pending hours at a glance, verify in one click.</p>
-      </div>
-      <div class="landing-tile">
-        <div class="eyebrow">For Students</div>
-        <b>Service certificates you can verify</b>
-        <p>Every certificate carries a <code style="color:var(--gold-lt);background:rgba(255,255,255,.08);">MOA-YY-NNNNNN</code> ID verifiable by anyone — colleges included.</p>
-      </div>
-      <div class="landing-tile">
-        <div class="eyebrow">For the District</div>
-        <b>DCON leaderboard, live</b>
-        <p>Verified hours and projects roll up into a district-wide leaderboard with recognition at DLC.</p>
+    <div class="brand-mid">
+      <div class="brand-eyebrow">Club Management Portal</div>
+      <h1 class="brand-h1">One home for every Key Club, <em>every service hour.</em></h1>
+      <p class="brand-p">Register your club, log and verify service hours, submit DCON contests and Key Clubber of the Month nominations, receive district announcements, and issue auto-verified service certificates to your members.</p>
+      <div class="landing-ctas">
+        <a href="/signup" class="cta cta-primary">Register your club →</a>
+        <a href="/login" class="cta cta-secondary">I already have an account</a>
       </div>
     </div>
+    <div class="brand-foot">Caring - our way of life. &copy; 2026 MO-ARK Key Club &middot; <a href="/verify" style="color:var(--gold-lt);">Verify a certificate</a></div>
+  </div>
 
-    <div class="landing-foot">
-      MO-ARK District &middot; Key Club International &middot; <a href="/verify">Verify a certificate</a>
+  <div class="panel">
+    <div class="auth-card">
+      <h2>Welcome.</h2>
+      <p class="sub">The MO-ARK Club Management Portal gives advisors and officers of every club a single place to run their Key Club chapter — register, log hours, submit contests, and earn verified certificates.</p>
+      <div style="display:flex;flex-direction:column;gap:.8rem;">
+        <a href="/signup" class="signin" style="display:block;text-align:center;">Register your club →</a>
+        <a href="/login" class="signin" style="background:#fff;color:var(--navy);border:1.5px solid var(--border);box-shadow:none;display:block;text-align:center;">Sign in instead</a>
+      </div>
+      <a class="back" href="https://moarkkeyclub.org">← Back to moarkkeyclub.org</a>
     </div>
   </div>
 </div>

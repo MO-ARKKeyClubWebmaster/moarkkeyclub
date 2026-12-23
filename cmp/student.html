@@ -10,7 +10,9 @@
 <link rel="stylesheet" href="cmp.css">
 </head>
 <body>
-<div class="page">
+<nav class="topnav"></nav>
+
+<div class="page fade-in">
   <div id="root"></div>
 </div>
 <script src="api.js"></script>
@@ -19,28 +21,13 @@
 <script>
 (async function () {
   if (!AUTH.requireAuth()) return;
+  CMP.mountNav('');
   const root = document.getElementById('root');
   CMP.loader(root, 'Loading...');
   const me = await AUTH.refreshMe();
   if (!me || !me.clubs.length) { root.innerHTML = '<p>No club.</p>'; return; }
 
-  // Simple nav for students
-  const nav = document.createElement('div');
-  nav.className = 'topnav';
-  nav.innerHTML = `
-    <div class="topnav-inner">
-      <a href="/student" class="topnav-brand">
-        <span class="mark">◆</span>
-        <span><span class="name">My service record</span><br><span class="sub">MO-ARK Key Club</span></span>
-      </a>
-      <div class="topnav-user" style="margin-left:auto;">
-        <div class="who">${CMP.escapeHtml(me.account.name)}</div>
-        <button onclick="AUTH.logout()">Sign out</button>
-      </div>
-    </div>`;
-  document.body.insertBefore(nav, document.body.firstChild);
-
-  const sections = [];
+    const sections = [];
   for (const club of me.clubs) {
     const [{ entries }, { certificates }] = await Promise.all([
       API.listHours(club.id),

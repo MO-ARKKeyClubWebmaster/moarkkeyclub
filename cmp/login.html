@@ -1,45 +1,39 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sign in · MO-ARK CMP</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" type="image/png" href="Key%20Club%20Logo.png">
+<title>Sign in | MO-ARK CMP</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="cmp.css">
+<link rel="stylesheet" href="auth-inline.css">
 </head>
 <body>
-<div class="auth-hero">
-  <div class="auth-brand">
-    <a href="/" class="auth-brand-logo">
-      <span class="mark">◆</span>
-      <div><b>Club Management Portal</b><span>MO-ARK Key Club</span></div>
-    </a>
-    <div class="auth-brand-mid">
-      <div class="eyebrow">Welcome back</div>
-      <h1>Pick up <em>where you left off.</em></h1>
-      <p>Check pending hours, post an announcement, verify service, or issue a certificate.</p>
+<div id="loginView">
+  <div class="brand">
+    <div class="brand-logo">
+      <img src="Key%20Club%20Logo.png" alt="Key Club">
+      <div><b>MO-ARK District</b><span>Key Club International</span></div>
     </div>
-    <div class="auth-brand-foot">MO-ARK District &middot; Key Club International</div>
+    <div class="brand-mid">
+      <div class="brand-eyebrow">Club Management Portal</div>
+      <h1 class="brand-h1">Pick up <em>where you left off.</em></h1>
+      <p class="brand-p">Check pending hours, post an announcement, verify service, or issue a certificate.</p>
+    </div>
+    <div class="brand-foot">Caring - our way of life. &copy; 2026 MO-ARK Key Club</div>
   </div>
 
-  <div class="auth-panel">
+  <div class="panel">
     <div class="auth-card">
-      <h2>Sign in</h2>
-      <p class="sub">Use the email and password tied to your advisor or officer account.</p>
-      <div class="field">
-        <label>Email</label>
-        <input id="email" type="email" autocomplete="email">
-      </div>
-      <div class="field">
-        <label>Password</label>
-        <input id="password" type="password" autocomplete="current-password">
-      </div>
-      <button class="btn btn-block" id="btn-login">Sign in</button>
-      <div class="foot">
-        <a href="#" onclick="openReset(event)">Forgot password?</a> &middot; <a href="/signup">Register a new club</a>
-      </div>
+      <h2>Welcome back.</h2>
+      <p class="sub">Sign in with the email and password tied to your advisor or officer account.</p>
+      <div class="field"><label>Email</label><input id="email" type="email" autocomplete="email"></div>
+      <div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
+      <button class="signin" id="btn-login">Sign in →</button>
+      <a class="back" href="#" onclick="openReset(event)">Forgot password?</a> &middot; <a class="back" href="/signup">Register a new club</a>
     </div>
   </div>
 </div>
@@ -62,21 +56,21 @@ function openReset(ev) {
   ev.preventDefault();
   let otpId = null;
   const m = CMP.modal(`
-    <h2>Reset password</h2>
+    <h2 style="font-family:var(--ff-display);font-size:1.5rem;color:var(--navy);margin-bottom:1rem;">Reset password</h2>
     <div id="reset-email">
-      <div class="field"><label>Email on your account</label><input id="r-email" type="email"></div>
-      <div class="btn-row">
+      <div class="field"><label style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);">Email on your account</label><input id="r-email" type="email" style="width:100%;padding:.8rem 1rem;border:1.5px solid var(--border);border-radius:10px;"></div>
+      <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem;">
         <button class="btn btn-ghost" onclick="this.closest('.modal-backdrop').remove()">Cancel</button>
-        <button class="btn" id="r-send">Send code</button>
+        <button class="btn btn-primary" id="r-send">Send code</button>
       </div>
     </div>
     <div id="reset-code" style="display:none;">
-      <p class="small muted">If that email is registered, we sent a 6-digit code.</p>
-      <div class="field"><label>Code</label><input id="r-code" class="otp-input" maxlength="6"></div>
-      <div class="field"><label>New password</label><input id="r-pw" type="password" minlength="10"></div>
-      <div class="btn-row">
+      <p style="font-size:.85rem;color:var(--muted);">If that email is registered, we sent a 6-digit code.</p>
+      <div class="field"><label>Code</label><input id="r-code" class="otp-input" maxlength="6" style="width:100%;border:1.5px solid var(--border);border-radius:10px;"></div>
+      <div class="field"><label>New password</label><input id="r-pw" type="password" minlength="10" style="width:100%;padding:.8rem 1rem;border:1.5px solid var(--border);border-radius:10px;"></div>
+      <div style="display:flex;gap:.6rem;justify-content:flex-end;">
         <button class="btn btn-ghost" onclick="this.closest('.modal-backdrop').remove()">Cancel</button>
-        <button class="btn" id="r-confirm">Reset password</button>
+        <button class="btn btn-primary" id="r-confirm">Reset password</button>
       </div>
     </div>
   `);

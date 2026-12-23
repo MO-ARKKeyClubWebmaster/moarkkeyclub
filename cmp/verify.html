@@ -1,38 +1,33 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Verify a certificate · MO-ARK Key Club</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" type="image/png" href="Key%20Club%20Logo.png">
+<title>Verify a certificate | MO-ARK Key Club</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="cmp.css">
+<link rel="stylesheet" href="auth-inline.css">
 </head>
-<body>
-<div class="landing" style="padding:3rem 2rem;">
-  <div class="landing-inner" style="max-width:780px;">
-    <a href="/" class="landing-nav" style="margin-bottom:2rem;color:rgba(255,255,255,.75);">
-      <div class="brand">
-        <span class="mark">◆</span>
-        <div><b>Club Management Portal</b><span>MO-ARK Key Club</span></div>
+<body style="background:linear-gradient(150deg,#0C1E38 0%,#0B1B33 60%,#10233f 100%);min-height:100vh;color:#fff;">
+<div style="max-width:720px;margin:0 auto;padding:3rem 1.5rem;">
+  <a href="/" style="display:inline-flex;align-items:center;gap:.75rem;color:#fff;margin-bottom:2.5rem;">
+    <img src="Key%20Club%20Logo.png" alt="Key Club" style="width:40px;height:40px;object-fit:contain;">
+    <div><b style="font-size:.95rem;">MO-ARK District</b><br><span style="font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-lt);font-weight:600;">Club Management Portal</span></div>
+  </a>
+  <div style="background:#fff;border-radius:16px;padding:2.5rem;color:var(--text);box-shadow:0 22px 54px rgba(0,0,0,.3);">
+    <h2 style="font-family:var(--ff-display);font-size:1.8rem;color:var(--navy);margin-bottom:.4rem;">Verify a certificate</h2>
+    <p style="color:var(--muted);margin-bottom:1.75rem;">Enter a MO-ARK certificate ID to confirm its authenticity.</p>
+    <div style="display:flex;gap:.75rem;align-items:flex-end;flex-wrap:wrap;">
+      <div class="field" style="flex:1 1 220px;margin-bottom:0;">
+        <label>Certificate ID</label>
+        <input id="certid" placeholder="MOA-27-000042" style="font-family:ui-monospace,Menlo,monospace;text-transform:uppercase;">
       </div>
-    </a>
-
-    <div class="auth-card" style="max-width:none;background:#fff;padding:2.5rem;border-radius:var(--radius);box-shadow:var(--shadow-pop);">
-      <h2 style="font-family:var(--ff-display);font-size:1.8rem;color:var(--navy);margin-bottom:.4rem;">Verify a certificate</h2>
-      <p class="sub" style="color:var(--muted);margin-bottom:1.5rem;">Enter a MO-ARK certificate ID to confirm its authenticity.</p>
-      <div class="field-row">
-        <div class="field" style="flex:1;">
-          <label>Certificate ID</label>
-          <input id="certid" placeholder="MOA-27-000042" style="font-family:ui-monospace,monospace;text-transform:uppercase;">
-        </div>
-        <div class="field" style="padding-top:1.4rem;flex:0;">
-          <button class="btn" id="btn-verify">Verify</button>
-        </div>
-      </div>
-      <div id="result" style="margin-top:1.5rem;"></div>
+      <button class="btn btn-primary" id="btn-verify" style="padding:.75rem 1.4rem;">Verify →</button>
     </div>
+    <div id="result" style="margin-top:1.5rem;"></div>
   </div>
 </div>
 <script src="api.js"></script>
@@ -47,8 +42,8 @@ document.getElementById('certid').addEventListener('keydown', e => { if (e.key =
 async function doVerify() {
   const id = document.getElementById('certid').value.trim().toUpperCase();
   const r = document.getElementById('result');
-  if (!/^MOA-\d{2}-\d{6}$/.test(id)) { r.innerHTML = '<div class="pill pill-rejected">ID should look like MOA-27-000042</div>'; return; }
-  r.innerHTML = '<div class="loader"><div class="spinner-lg"></div><div>Verifying...</div></div>';
+  if (!/^MOA-\d{2}-\d{6}$/.test(id)) { r.innerHTML = '<span class="pill pill-rejected">ID should look like MOA-27-000042</span>'; return; }
+  r.innerHTML = '<div class="loader"><div class="spinner-lg"></div><div class="loader-label">Verifying...</div></div>';
   try {
     const cert = await API.verifyCertificate(id);
     r.innerHTML = `

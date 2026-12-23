@@ -1,18 +1,34 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Dashboard · MO-ARK CMP</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" type="image/png" href="Key%20Club%20Logo.png">
+<title>Dashboard | MO-ARK CMP</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="cmp.css">
 </head>
 <body>
+<nav class="topnav"></nav>
+
 <div class="page fade-in">
-  <div id="root"></div>
+  <div class="hero">
+    <div class="hero-avatar" id="heroAvatar"></div>
+    <div class="hero-body">
+      <div class="hero-eyebrow">MO-ARK Club Management Portal</div>
+      <h1 class="hero-greeting" id="heroGreeting">Hello.</h1>
+      <div class="hero-meta" id="heroMeta"></div>
+    </div>
+    <div class="hero-actions" id="heroActions"></div>
+  </div>
+
+  <div class="stat-grid" id="statGrid"></div>
+
+  <div id="mainContent"><div class="loader"><div class="spinner-lg"></div><div class="loader-label">Loading…</div></div></div>
 </div>
+
 <script src="api.js"></script>
 <script src="auth.js"></script>
 <script src="cmp.js"></script>
@@ -20,25 +36,34 @@
 (async function () {
   if (!AUTH.requireAuth()) return;
   CMP.mountNav('dashboard');
-  const root = document.getElementById('root');
-  CMP.loader(root, 'Loading your dashboard...');
+  const main = document.getElementById('mainContent');
 
   const me = await AUTH.refreshMe();
   if (!me || !me.clubs || !me.clubs.length) {
-    root.innerHTML = `
-      <h1>Welcome</h1>
-      <p class="lede">You're signed in but not attached to a club yet.</p>
-      <div class="card">
-        <h3>Register a club</h3>
-        <p>If you're an advisor, set up your club first. Officers created by an advisor get an invite email instead.</p>
-        <a href="/signup" class="btn">Register your club</a>
-      </div>`;
+    main.innerHTML = `
+      <div class="card"><div class="card-body">
+        <h3 style="font-family:var(--ff-display);font-size:1.3rem;color:var(--navy);margin-bottom:.5rem;">You're not attached to a club yet.</h3>
+        <p style="color:var(--muted);margin-bottom:1rem;">If you're an advisor, register your club to get started. Officers added by an advisor will get an invite email instead.</p>
+        <a href="/signup" class="btn btn-primary">Register your club →</a>
+      </div></div>`;
     return;
   }
 
   const club = me.clubs[0];
   CMP.setActiveClubId(club.id);
   const myRole = club.myRole;
+  const firstName = me.account.name.split(' ')[0];
+  const initials = me.account.name.split(' ').map(s => s[0]).slice(0,2).join('').toUpperCase();
+
+  // Hero
+  document.getElementById('heroAvatar').innerHTML = CMP.escapeHtml(initials);
+  const h = new Date().getHours();
+  const greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('heroGreeting').innerHTML = `${greet}, <em>${CMP.escapeHtml(firstName)}.</em>`;
+  document.getElementById('heroMeta').innerHTML = `<strong>${CMP.escapeHtml(club.name)}</strong> · ${CMP.escapeHtml(club.school)} · ${myRole}`;
+  document.getElementById('heroActions').innerHTML = CMP.isOfficer(myRole)
+    ? `<a href="/hours" class="btn btn-primary">Review hours</a><a href="/projects" class="btn btn-hero">New project</a>`
+    : `<a href="/hours" class="btn btn-primary">Log hours</a>`;
 
   const [hours, projects, nominations, announcements, lb] = await Promise.all([
     API.listHours(club.id).catch(() => ({ entries: [] })),
@@ -50,94 +75,89 @@
   const pending  = hours.entries.filter(e => e.status === 'pending').length;
   const verified = hours.entries.filter(e => e.status === 'verified');
   const totalHrs = verified.reduce((s, e) => s + (Number(e.hours) || 0), 0);
-
   const myRank = lb.leaderboard.findIndex(r => r.clubId === club.id);
-  const myRankStr = myRank >= 0 ? `#${myRank + 1} of ${lb.leaderboard.length}` : '—';
-
+  const myRankStr = myRank >= 0 ? `#${myRank + 1}` : '—';
   const recentAnn = (announcements.announcements || []).slice(0, 3);
   const upcoming = (projects.projects || []).filter(p => p.date >= new Date().toISOString().slice(0, 10)).slice(0, 3);
-  const firstName = me.account.name.split(' ')[0];
-  const initials = me.account.name.split(' ').map(s => s[0]).slice(0,2).join('').toUpperCase();
 
-  root.innerHTML = `
-    <div class="hero">
-      <div class="hero-avatar">${CMP.escapeHtml(initials)}</div>
-      <div class="hero-body">
-        <div class="hero-eyebrow">MO-ARK Club Management Portal</div>
-        <div class="hero-greeting">Hello, ${CMP.escapeHtml(firstName)}.</div>
-        <div class="hero-meta"><strong>${CMP.escapeHtml(club.name)}</strong> &middot; ${CMP.escapeHtml(club.school)} &middot; ${myRole}</div>
-      </div>
-    </div>
+  // Stat grid
+  document.getElementById('statGrid').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Pending hours</div><div class="stat-value">${pending}</div><div class="stat-sub">to review</div></div>
+    <div class="stat-card"><div class="stat-label">Verified hours</div><div class="stat-value">${CMP.fmtHours(totalHrs)}</div><div class="stat-sub">all time</div></div>
+    <div class="stat-card"><div class="stat-label">Projects</div><div class="stat-value">${projects.projects.length}</div><div class="stat-sub">${upcoming.length} upcoming</div></div>
+    <div class="stat-card"><div class="stat-label">District rank</div><div class="stat-value">${myRankStr}</div><div class="stat-sub">by verified projects</div></div>
+  `;
 
-    <div class="grid-4" style="margin-bottom:1.5rem;">
-      <div class="stat"><div class="label">Pending hours</div><div class="val">${pending}</div><div class="delta">to review</div></div>
-      <div class="stat"><div class="label">Verified hours</div><div class="val">${CMP.fmtHours(totalHrs)}</div><div class="delta">this club, all time</div></div>
-      <div class="stat"><div class="label">Projects</div><div class="val">${projects.projects.length}</div><div class="delta">${upcoming.length} upcoming</div></div>
-      <div class="stat"><div class="label">District rank</div><div class="val">${myRankStr}</div><div class="delta">by verified projects</div></div>
-    </div>
-
-    <div class="grid-2">
+  main.innerHTML = `
+    <div class="grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
       <div class="card">
-        <div class="card-row"><div><h3 style="margin:0;">Pending review</h3></div><a href="/hours" class="small">View all</a></div>
-        <p class="small muted" style="margin:.4rem 0 1rem;">Hours waiting for an officer to verify.</p>
+        <div class="card-header"><div class="card-title">Pending review</div><a href="/hours" style="font-size:.78rem;color:var(--blue);font-weight:600;">View all →</a></div>
+        <div class="card-body">
         ${pending === 0
-          ? `<div class="empty" style="padding:1.5rem;"><p>No hours are pending. Nice.</p></div>`
+          ? `<p style="color:var(--muted);">No hours are pending. Nice.</p>`
           : hours.entries.filter(e => e.status === 'pending').slice(0, 5).map(e => `
-            <div class="card-row" style="padding:.7rem 0;border-bottom:1px solid var(--border-lt);">
-              <div>
-                <div style="font-weight:600;">${CMP.escapeHtml(e.memberName)} &middot; ${CMP.fmtHours(e.hours)}h</div>
-                <div class="small muted">${CMP.escapeHtml(e.description || '(no description)')} &middot; ${CMP.fmtDate(e.date)}</div>
+            <div style="padding:.7rem 0;border-bottom:1px solid var(--border-lt);display:flex;align-items:center;gap:.5rem;">
+              <div style="flex:1;">
+                <div style="font-weight:600;color:var(--navy);">${CMP.escapeHtml(e.memberName)} · ${CMP.fmtHours(e.hours)}h</div>
+                <div style="font-size:.82rem;color:var(--muted);margin-top:.15rem;">${CMP.escapeHtml(e.description || '(no description)')} · ${CMP.fmtDate(e.date)}</div>
               </div>
-              ${CMP.isOfficer(myRole) ? `<a href="/hours" class="btn btn-xs">Review</a>` : ''}
+              ${CMP.isOfficer(myRole) ? `<a href="/hours" class="btn btn-ghost" style="padding:.3rem .7rem;font-size:.74rem;">Review</a>` : ''}
             </div>`).join('')
         }
+        </div>
       </div>
 
       <div class="card">
-        <div class="card-row"><div><h3 style="margin:0;">Upcoming projects</h3></div><a href="/projects" class="small">All projects</a></div>
-        <p class="small muted" style="margin:.4rem 0 1rem;">Share the link so attendees log hours automatically.</p>
+        <div class="card-header"><div class="card-title">Upcoming projects</div><a href="/projects" style="font-size:.78rem;color:var(--blue);font-weight:600;">All projects →</a></div>
+        <div class="card-body">
         ${upcoming.length === 0
-          ? `<div class="empty" style="padding:1.5rem;"><p>No upcoming projects.</p>${CMP.isOfficer(myRole) ? '<a href="/projects" class="btn btn-sm">Create one</a>' : ''}</div>`
+          ? `<p style="color:var(--muted);">No upcoming projects.</p>${CMP.isOfficer(myRole) ? '<a href="/projects" class="btn btn-primary" style="margin-top:.5rem;">Create one</a>' : ''}`
           : upcoming.map(p => `
-            <div class="card-row" style="padding:.7rem 0;border-bottom:1px solid var(--border-lt);">
-              <div>
-                <div style="font-weight:600;">${CMP.escapeHtml(p.title)}</div>
-                <div class="small muted">${CMP.fmtDate(p.date)} &middot; ${(p.attendees || []).length} signed up</div>
+            <div style="padding:.7rem 0;border-bottom:1px solid var(--border-lt);display:flex;align-items:center;gap:.5rem;">
+              <div style="flex:1;">
+                <div style="font-weight:600;color:var(--navy);">${CMP.escapeHtml(p.title)}</div>
+                <div style="font-size:.82rem;color:var(--muted);margin-top:.15rem;">${CMP.fmtDate(p.date)} · ${(p.attendees || []).length} signed up</div>
               </div>
-              <a href="/projects" class="btn btn-xs btn-ghost">Open</a>
+              <a href="/projects" class="btn btn-ghost" style="padding:.3rem .7rem;font-size:.74rem;">Open</a>
             </div>`).join('')
         }
+        </div>
       </div>
     </div>
 
-    <div class="card mt-4">
-      <h3>Latest from the district</h3>
+    <div class="card" style="margin-top:1rem;">
+      <div class="card-header"><div class="card-title">Latest from the district</div><a href="/announcements" style="font-size:.78rem;color:var(--blue);font-weight:600;">All announcements →</a></div>
+      <div class="card-body">
       ${recentAnn.length === 0
-        ? `<div class="empty" style="padding:1.5rem;"><p>No announcements yet.</p></div>`
+        ? `<p style="color:var(--muted);">No announcements yet.</p>`
         : recentAnn.map(a => `
           <div style="padding:1rem 0;border-bottom:1px solid var(--border-lt);">
-            <div style="font-weight:600;">${CMP.escapeHtml(a.title || '(no title)')}</div>
-            <div class="small muted" style="margin-top:.25rem;">${CMP.fmtDate(a.publishedAt)}</div>
-            <div class="small" style="margin-top:.4rem;">${CMP.escapeHtml((a.body || '').slice(0, 220))}${(a.body || '').length > 220 ? '…' : ''}</div>
+            <div style="font-weight:600;color:var(--navy);">${CMP.escapeHtml(a.title || '(no title)')}</div>
+            <div style="font-size:.78rem;color:var(--muted);margin-top:.2rem;">${CMP.fmtDate(a.publishedAt)}</div>
+            <div style="font-size:.9rem;margin-top:.4rem;color:var(--text);">${CMP.escapeHtml((a.body || '').slice(0, 240))}${(a.body || '').length > 240 ? '…' : ''}</div>
           </div>`).join('')
       }
+      </div>
     </div>
 
-    <h2>DLC leaderboard</h2>
-    <p class="small muted">Verified projects and hours since ${CMP.fmtDate(lb.since)}. Logged-and-verified only — pending entries don't count.</p>
-    <table class="table">
-      <thead><tr><th>Rank</th><th>Club</th><th>School</th><th>Projects</th><th>Hours</th></tr></thead>
-      <tbody>
-        ${lb.leaderboard.slice(0, 10).map((r, i) => `
-          <tr${r.clubId === club.id ? ' style="background:var(--cream);"' : ''}>
-            <td><strong>${i + 1}</strong></td>
-            <td>${CMP.escapeHtml(r.clubName)}</td>
-            <td>${CMP.escapeHtml(r.school || '—')}</td>
-            <td>${r.verifiedProjects}</td>
-            <td>${CMP.fmtHours(r.verifiedHours)}</td>
-          </tr>`).join('') || '<tr><td colspan="5" class="muted" style="text-align:center;padding:1.5rem;">No clubs ranked yet.</td></tr>'}
-      </tbody>
-    </table>
+    <div class="card" style="margin-top:1rem;">
+      <div class="card-header"><div class="card-title">DLC leaderboard</div><span style="font-size:.78rem;color:var(--muted);">verified projects &amp; hours</span></div>
+      <div class="card-body">
+        <table style="width:100%;border-collapse:collapse;">
+          <thead><tr style="border-bottom:2px solid var(--border);"><th style="text-align:left;padding:.5rem;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);">Rank</th><th style="text-align:left;padding:.5rem;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);">Club</th><th style="text-align:left;padding:.5rem;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);">School</th><th style="text-align:left;padding:.5rem;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);">Projects</th><th style="text-align:left;padding:.5rem;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);">Hours</th></tr></thead>
+          <tbody>
+            ${lb.leaderboard.slice(0, 10).map((r, i) => `
+              <tr${r.clubId === club.id ? ' style="background:var(--cream);"' : ''}>
+                <td style="padding:.6rem .5rem;border-bottom:1px solid var(--border-lt);"><strong>${i + 1}</strong></td>
+                <td style="padding:.6rem .5rem;border-bottom:1px solid var(--border-lt);">${CMP.escapeHtml(r.clubName)}</td>
+                <td style="padding:.6rem .5rem;border-bottom:1px solid var(--border-lt);font-size:.85rem;color:var(--muted);">${CMP.escapeHtml(r.school || '—')}</td>
+                <td style="padding:.6rem .5rem;border-bottom:1px solid var(--border-lt);">${r.verifiedProjects}</td>
+                <td style="padding:.6rem .5rem;border-bottom:1px solid var(--border-lt);">${CMP.fmtHours(r.verifiedHours)}</td>
+              </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;padding:1.5rem;color:var(--muted);">No clubs ranked yet.</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    </div>
   `;
 })();
 </script>
