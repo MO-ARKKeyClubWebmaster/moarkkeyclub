@@ -391,8 +391,9 @@
     </style>
 
     <div class="health-topbar">
-      <select class="filter-select" id="hTimeframe">
-        <option value="term">This term (since Aug 1)</option>
+      <select class="filter-select" id="hTimeframe" onchange="HEALTH.setWindow(this.value)">
+        <option value="term">This term (since DLC 2026)</option>
+        <option value="180">Last 180 days</option>
         <option value="90">Last 90 days</option>
         <option value="30">Last 30 days</option>
       </select>
@@ -1439,17 +1440,22 @@ const BM = (() => {
 
 // ═══════════════════════ LTG HEALTH ═══════════════════════════════════
 const HEALTH = (() => {
-  // Term config
-  const TERM_START  = new Date('2026-08-01T00:00:00Z');
+  // Term config — officer term runs DLC to DLC (March to March)
+  const TERM_START  = new Date('2026-03-10T00:00:00Z');   // DLC 2026 handoff
+  const TERM_END    = new Date('2027-03-10T00:00:00Z');   // DLC 2027 handoff
   const TODAY       = new Date();
 
-  // Deadline schedules
-  const NEWSLETTER_MONTHS = ['September','October','November','December','January','February','March'];
-  const MRF_MONTHS        = ['September','October','November','December','January','February','March','April','May'];
+  // Deadline schedules (month name → deadline is the DAY of that month)
+  //   Newsletter: skips Jun/Jul/Aug (summer break — no newsletter due)
+  //   MRF:        monthly year-round (continues during summer so officers still get credit)
+  const NEWSLETTER_MONTHS = ['April','May','September','October','November','December','January','February','March'];
+  const MRF_MONTHS        = ['March','April','May','June','July','August','September','October','November','December','January','February'];
   const DEADLINE_DAY_NEWS = 10;
   const DEADLINE_DAY_MRF  = 15;
-  const DCM_TARGET_YEAR   = 6;             // expected 6 DCM reports across the year (Aug-Jun)
-  const COMMITTEE_PER_MONTH = 1;           // expected 1 committee report per month in session
+  const DCM_TARGET_YEAR   = 6;
+  const COMMITTEE_PER_MONTH = 1;           // one committee update per month of active service
+  // Months where newsletter is NOT scored (so score stays stagnant through them)
+  const NO_NEWSLETTER_MONTHS = new Set([5, 6, 7]);  // Jun(5), Jul(6), Aug(7) - JS zero-indexed
 
   // Divisions + their LTG email keys (match portal.js ROSTER)
   const LTG_EMAILS = {
@@ -1469,7 +1475,9 @@ const HEALTH = (() => {
   //   Div 4: vacant from term start until Bethany Liao was seated on 2026-09-19
   //   Div 7: currently vacant through today (end:null → open-ended)
   const VACANCIES = {
-    4: [{ start: '2026-08-01', end: '2026-09-19', note: 'Vacant before Bethany Liao seated' }],
+    // Div 4 was vacant from DLC 2026 (new term start) until Bethany Liao was seated
+    4: [{ start: '2026-03-10', end: '2026-09-19', note: 'Vacant from term start until Bethany Liao was seated' }],
+    // Div 7 is currently vacant
     7: [{ start: '2026-10-01', end: null,         note: 'Seat currently vacant' }],
   };
 
@@ -1494,8 +1502,18 @@ const HEALTH = (() => {
   let chart = null;
   let data = { newsletters: [], mrfs: [], dcms: [], committee: [] };
   let cache = { scores: null, series: null };
-  let hiddenDivs = new Set();  // divs the user has toggled off
-  let soloDiv = null;          // if set, only this div (+ overall) shows
+  let hiddenDivs = new Set();
+  let soloDiv = null;
+  let windowMode = 'term';     // 'term' | '180' | '90' | '30'
+
+  function windowStart() {
+    if (windowMode === 'term') return TERM_START;
+    const days = Number(windowMode);
+    const d = new Date(TODAY);
+    d.setUTCDate(d.getUTCDate() - days);
+    // Never show earlier than the term start
+    return d < TERM_START ? TERM_START : d;
+  }
 
   function dateOnly(iso) {
     const d = new Date(iso);
@@ -1514,17 +1532,17 @@ const HEALTH = (() => {
     return false;
   }
 
-  // Deadlines up to (inclusive) the given date
+  // Deadlines up to (inclusive) the given date, within the current term (March 2026 → March 2027)
   function deadlinesPassed(kind, byDate) {
-    const yr = 2026;
     let out = [];
     const months = kind === 'newsletter' ? NEWSLETTER_MONTHS : MRF_MONTHS;
     const dayOf  = kind === 'newsletter' ? DEADLINE_DAY_NEWS : DEADLINE_DAY_MRF;
     for (const m of months) {
-      const mNum = new Date(m + ' 1, ' + yr).getMonth();
-      // Months Sept-Dec belong to calendar year 2026; Jan-May are 2027.
-      const year = (mNum >= 7) ? yr : yr + 1;
+      const mNum = new Date(m + ' 1, 2026').getMonth();
+      // Term spans March 2026 → March 2027. Months Mar-Dec = calendar 2026, Jan-Feb = 2027.
+      const year = (mNum >= 2) ? 2026 : 2027;
       const d = new Date(Date.UTC(year, mNum, dayOf));
+      if (d < TERM_START) continue;
       if (sameOrBefore(d, byDate)) out.push({ month: m, dueOn: d });
     }
     return out;
@@ -1600,14 +1618,19 @@ const HEALTH = (() => {
     };
   }
 
-  // Build per-day series from TERM_START to TODAY
+  // Build per-day series from windowStart() to TODAY.
+  // Downsample when the window is long so the chart stays fast.
   function buildSeries() {
     const labels = [];
     const perDiv = {};
     const overall = [];
     for (let d = 1; d <= 10; d++) perDiv[d] = [];
-    let cur = new Date(TERM_START);
+    const start = windowStart();
     const end = dateOnly(TODAY);
+    const spanDays = Math.max(1, (end - start) / (1000 * 60 * 60 * 24));
+    // Target ~180 data points max — step every N days
+    const step = Math.max(1, Math.ceil(spanDays / 180));
+    let cur = new Date(start);
     while (cur <= end) {
       labels.push(cur.toISOString().slice(0, 10));
       const scores = [];
@@ -1617,9 +1640,15 @@ const HEALTH = (() => {
         if (sc) scores.push(sc.total);
       }
       overall.push(scores.length ? +(scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(2) : null);
-      cur = addDays(cur, 1);
+      cur = addDays(cur, step);
     }
     return { labels, perDiv, overall };
+  }
+
+  function rerender() {
+    hiddenDivs.clear();
+    soloDiv = null;
+    render();
   }
 
   async function ensureLoaded() {
@@ -1646,7 +1675,7 @@ const HEALTH = (() => {
     renderLegend();
     renderCards();
     document.getElementById('hChartSub').textContent =
-      `Scored from Aug 1 through today. Vacancies are excluded from the chart and from the district average.`;
+      `${windowMode === 'term' ? 'Since DLC 2026 (Mar 10)' : 'Last ' + windowMode + ' days'} · ${cache.series.labels.length} data points. Vacancies (and summer, for newsletters) are excluded from scoring.`;
   }
 
   function colorForDiv(d) { return DIV_STYLE[d].color; }
@@ -1773,10 +1802,27 @@ const HEALTH = (() => {
     return 'c-red';
   }
 
+  // Find the series index closest to (today - daysBack)
+  function indexDaysBack(days) {
+    const labels = cache.series.labels;
+    if (!labels.length) return 0;
+    const target = new Date(labels[labels.length - 1]);
+    target.setUTCDate(target.getUTCDate() - days);
+    const targetMs = target.getTime();
+    let bestIdx = 0, bestDiff = Infinity;
+    for (let i = labels.length - 1; i >= 0; i--) {
+      const d = Math.abs(new Date(labels[i]).getTime() - targetMs);
+      if (d < bestDiff) { bestDiff = d; bestIdx = i; }
+      if (new Date(labels[i]).getTime() < targetMs - 86400000) break;
+    }
+    return bestIdx;
+  }
+
   function trendOver(div, days) {
     const series = cache.series.perDiv[div];
+    if (!series.length) return { dir: 'flat', delta: 0 };
     const now = series[series.length - 1];
-    const prev = series[Math.max(0, series.length - 1 - days)];
+    const prev = series[indexDaysBack(days)];
     if (now == null || prev == null) return { dir: 'flat', delta: 0 };
     const delta = +(now - prev).toFixed(2);
     return { dir: delta > 0.2 ? 'up' : delta < -0.2 ? 'down' : 'flat', delta };
@@ -1784,8 +1830,9 @@ const HEALTH = (() => {
 
   function overallTrend(days) {
     const series = cache.series.overall;
+    if (!series.length) return { dir: 'flat', delta: 0 };
     const now = series[series.length - 1];
-    const prev = series[Math.max(0, series.length - 1 - days)];
+    const prev = series[indexDaysBack(days)];
     if (now == null || prev == null) return { dir: 'flat', delta: 0 };
     const delta = +(now - prev).toFixed(2);
     return { dir: delta > 0.2 ? 'up' : delta < -0.2 ? 'down' : 'flat', delta };
@@ -1916,7 +1963,8 @@ const HEALTH = (() => {
 
   function closeDetail() { document.getElementById('hDetailOverlay').classList.remove('open'); }
 
-  return { ensureLoaded, toggleLegend, openDetail, closeDetail };
+  function setWindow(mode) { windowMode = mode; if (loaded) rerender(); }
+  return { ensureLoaded, toggleLegend, openDetail, closeDetail, setWindow };
 })();
 
 
