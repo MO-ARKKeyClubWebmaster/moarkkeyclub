@@ -15,8 +15,8 @@
 <div class="page fade-in">
   <div class="page-header">
     <div>
-      <h1 class="page-title">Key Clubber of the <em>Month</em></h1>
-      <p class="page-desc">Nominate one Key Clubber from your club each month. District officers review nominations and announce the winners.</p>
+      <h1 class="page-title">Key Clubbers of the <em>Month</em></h1>
+      <p class="page-desc">Each club nominates <strong>one</strong> Key Clubber per month. The district picks <strong>two winners per state</strong> — two from Missouri and two from Arkansas.</p>
     </div>
   </div>
   <div id="root"></div>
@@ -40,6 +40,14 @@
     CMP.loader(root, 'Loading...');
     const { nominations } = await API.listNominations(club.id);
     root.innerHTML = `
+      <div class="card" style="margin-bottom:1.5rem;background:linear-gradient(135deg,var(--cream),#fff);"><div class="card-body" style="display:flex;gap:1.5rem;align-items:center;flex-wrap:wrap;">
+  <div style="font-family:var(--ff-display);font-size:2.6rem;color:var(--gold);line-height:1;">◆</div>
+  <div style="flex:1;min-width:240px;">
+    <div style="font-family:var(--ff-display);font-size:1.2rem;color:var(--navy);margin-bottom:.35rem;">How Key Clubbers of the Month works</div>
+    <div style="font-size:.9rem;color:var(--text);line-height:1.6;">Each club may submit <strong>one nomination per month</strong>. The MO-ARK board selects <strong>two winners from Missouri</strong> and <strong>two winners from Arkansas</strong> each month — four winners total district-wide.</div>
+  </div>
+</div></div>
+
       ${canSubmit ? `
         <div class="section-head"><div class="section-title">New nomination</div></div>
         <div class="card"><div class="card-body">

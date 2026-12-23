@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" type="image/png" href="Key%20Club%20Logo.png">
+<title>Judge Dashboard | MO-ARK Judging</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="judging.css">
+</head>
+<body>
+<nav class="topnav">
+  <a href="/dashboard" class="topnav-logo">
+    <img src="Key%20Club%20Logo.png" alt="Key Club" class="topnav-mark">
+    <div><div class="topnav-name">MO-ARK Judging</div><div class="topnav-sub">Judge Portal</div></div>
+  </a>
+  <div class="topnav-links"></div>
+  <div class="topnav-user">
+    <span class="topnav-username" id="whoName"></span>
+    <button class="topnav-logout" onclick="signOut()">Sign out</button>
+  </div>
+</nav>
+
+<div class="page fade-in">
+  <div id="root"></div>
+</div>
+<script src="judging.js"></script>
+<script>
+(async function () {
+  const token = sessionStorage.getItem('judging_judge_token');
+  if (!token) { location.href = '/'; return; }
+  let j = null;
+  try { const r = await J.api.get('/judge/me', 'judging_judge_token'); j = r.judge; }
+  catch (e) { sessionStorage.clear(); location.href = '/'; return; }
+  document.getElementById('whoName').textContent = j.name;
+
+  document.getElementById('root').innerHTML = `
+    <div class="hero">
+      <div class="hero-avatar">${J.escapeHtml(j.name.split(' ').map(s => s[0]).slice(0,2).join('').toUpperCase())}</div>
+      <div class="hero-body">
+        <div class="hero-eyebrow">MO-ARK Judging Platform</div>
+        <h1 class="hero-greeting">Hello, <em>${J.escapeHtml(j.name.split(' ')[0])}.</em></h1>
+        <div class="hero-meta"><strong>${J.escapeHtml(j.eventName || 'Event')}</strong>${j.timing ? ' &middot; ' + J.escapeHtml(j.timing) : ''}</div>
+      </div>
+    </div>
+
+    <div class="section-head"><div class="section-title">Your judging session</div></div>
+    <div class="card"><div class="card-body" style="padding:2.5rem;text-align:center;">
+      <div style="font-family:var(--ff-display);font-size:2rem;color:var(--navy);margin-bottom:.5rem;">You're signed in.</div>
+      <p style="color:var(--muted);max-width:50ch;margin:0 auto;">The judging interface itself will appear here. Watch for instructions from the judging table captain.</p>
+    </div></div>
+  `;
+})();
+
+function signOut() { sessionStorage.clear(); location.href = '/'; }
+</script>
+</body>
+</html>

@@ -6,3 +6,5 @@ node_modules/
 .fuse_hidden*
 cmp/.generated-secrets.txt
 cmp/.wrangler/
+judging/.generated-secrets.txt
+judging/.wrangler/

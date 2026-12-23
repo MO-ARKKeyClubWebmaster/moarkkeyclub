@@ -1,0 +1,13 @@
+name = "moark-judging-api"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Nightly snapshot of all judge/event data at 3am UTC (9pm Central)
+[triggers]
+crons = ["0 3 * * *"]
+
+# Secrets:
+#   GITHUB_TOKEN        write access to monorepo data branch
+#   JWT_SECRET          HS256 session signing (64-hex)
+#   DCC_AUTH_URL        https://moark-portal-api.moarkkeyclubwebmaster.workers.dev
