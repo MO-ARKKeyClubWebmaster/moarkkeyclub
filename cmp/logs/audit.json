@@ -14,5 +14,11 @@
     "ts": "2026-12-23T00:19:29.396Z",
     "action": "SIGNUP_START",
     "email": "moarkkeyclubwebmaster+advisor@gmail.com"
+  },
+  {
+    "ts": "2026-12-23T00:19:37.942Z",
+    "action": "OTP_VERIFY_OK",
+    "email": "moarkkeyclubwebmaster+advisor@gmail.com",
+    "purpose": "signup"
   }
 ]
