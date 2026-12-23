@@ -51,5 +51,11 @@
     "ts": "2026-12-23T03:07:37.666Z",
     "action": "LOGIN_OK",
     "email": "moarkkeyclubwebmaster+advisor@gmail.com"
+  },
+  {
+    "ts": "2026-12-23T03:27:44.954Z",
+    "action": "CLUB_UPDATE",
+    "clubId": "club_54f4e91ac9c6dde2a9d04bd6",
+    "by": "moarkkeyclubwebmaster+advisor@gmail.com"
   }
 ]
