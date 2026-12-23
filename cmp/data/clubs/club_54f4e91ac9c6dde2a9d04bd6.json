@@ -3,11 +3,12 @@
   "name": "Test Advisor Club",
   "school": "Rockwood Summit High School",
   "state": "MO",
-  "kciCode": null,
+  "kciCode": "f1e",
   "createdBy": "acct_efaea8d9f90b401534bc1068",
   "createdAt": "2026-12-23T00:20:34.483Z",
   "options": {
     "memberHoursEnabled": true,
     "autoVerifyMagicLink": true
-  }
+  },
+  "updatedAt": "2026-12-23T03:27:43.595Z"
 }
