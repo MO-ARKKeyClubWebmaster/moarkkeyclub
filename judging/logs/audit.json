@@ -61,5 +61,10 @@
     "ts": "2026-12-23T04:11:09.898Z",
     "action": "JUDGE_LOGIN_FAIL",
     "username": "firstLast 3"
+  },
+  {
+    "ts": "2026-12-23T04:11:40.883Z",
+    "action": "JUDGE_CONFIRM_FAIL",
+    "judgeId": "jg_cfb15f3e08cab8e0c2b6064e"
   }
 ]
