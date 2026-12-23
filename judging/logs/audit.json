@@ -11,5 +11,24 @@
     "by": "moarkkeyclubwebmaster@gmail.com",
     "eventId": "evt_788233e67ccc49f35edb9e1a",
     "name": "TESTEVENT1"
+  },
+  {
+    "ts": "2026-12-23T04:09:27.435Z",
+    "action": "JUDGE_CREATE",
+    "by": "moarkkeyclubwebmaster@gmail.com",
+    "judgeId": "jg_cfb15f3e08cab8e0c2b6064e",
+    "username": "firstLast",
+    "after": {
+      "id": "jg_cfb15f3e08cab8e0c2b6064e",
+      "username": "firstLast",
+      "password": "51412",
+      "confirmationId": "84194",
+      "name": "Bob Jacobson",
+      "eventId": "evt_788233e67ccc49f35edb9e1a",
+      "eventName": "TESTEVENT1",
+      "timing": "9:30 AM - 11 AM",
+      "createdBy": "moarkkeyclubwebmaster@gmail.com",
+      "createdAt": "2026-12-23T04:09:24.638Z"
+    }
   }
 ]
