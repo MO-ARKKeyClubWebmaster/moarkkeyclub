@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" type="image/png" href="Key%20Club%20Logo.png">
+<title>Judging Vault | MO-ARK Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="portal.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  .readonly-banner { background: var(--pending-editor-bg); border: 1px solid var(--pending-editor-border); color: var(--pending-editor-text); padding: .85rem 1.2rem; border-radius: 10px; margin-bottom: 1.5rem; font-size: .9rem; font-weight: 600; }
+  .judges-table { width: 100%; border-collapse: collapse; }
+  .judges-table th { text-align: left; padding: .9rem 1rem; font-size: .68rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 700; background: var(--cream); border-bottom: 1px solid var(--border); }
+  .judges-table td { padding: .9rem 1rem; border-bottom: 1px solid var(--border-lt); font-size: .9rem; vertical-align: middle; }
+  .judges-table td input, .judges-table td select { padding: .45rem .6rem; font-size: .85rem; border: 1px solid var(--border-lt); border-radius: 8px; background: #fff; font-family: var(--ff-body); color: var(--text); width: 100%; }
+  .judges-table td input:focus, .judges-table td select:focus { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(30,80,160,.12); outline: none; }
+  .pw-cell input { font-family: ui-monospace, Menlo, monospace; letter-spacing: .08em; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(11,27,51,.6); display: flex; align-items: center; justify-content: center; z-index: 400; padding: 1.5rem; backdrop-filter: blur(4px); }
+  .modal { background: #fff; border-radius: 16px; padding: 2rem; max-width: 520px; width: 100%; box-shadow: 0 22px 54px rgba(0,0,0,.3); }
+  .modal h2 { font-family: var(--ff-display); font-size: 1.5rem; color: var(--navy); margin-bottom: 1rem; }
+  .modal .field-row { display: flex; gap: .9rem; flex-wrap: wrap; }
+  .modal .field-row .field { flex: 1 1 180px; }
+  .modal input, .modal select, .modal textarea { width: 100%; padding: .7rem .95rem; border: 1px solid var(--border-lt); border-radius: 10px; font-family: var(--ff-body); font-size: .9rem; }
+  .modal input:focus, .modal select:focus, .modal textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(30,80,160,.12); outline: none; }
+  .empty-card { padding: 3rem 1.5rem; text-align: center; color: var(--muted); background: #fff; border: 1px dashed var(--border); border-radius: var(--radius); }
+  .empty-card h3 { font-family: var(--ff-display); font-size: 1.25rem; color: var(--navy); margin-bottom: .5rem; }
+</style>
+</head>
+<body>
+<nav class="topnav"></nav>
+
+<div class="page fade-in">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Judging <em>Vault</em></h1>
+      <p class="page-desc">Manage judges, events, timings, and confirmation IDs for DCON judging. Compile printable judge slips for the tables. Writes mirror to a backup copy, and a full snapshot is taken nightly.</p>
+    </div>
+    <div class="page-header-actions" id="headerActions"></div>
+  </div>
+
+  <div id="bootZone">
+    <div class="loader" style="padding:3rem;display:flex;flex-direction:column;align-items:center;gap:1rem;">
+      <div class="spinner-lg"></div>
+      <div class="loader-label">Opening Judging Vault…</div>
+    </div>
+  </div>
+
+  <div id="readonlyBanner" class="readonly-banner" style="display:none;">Read-only mode — only the webmaster can add or edit judges and events.</div>
+
+  <div id="eventsSection" style="display:none;">
+    <div class="section-head"><div class="section-title">Events</div><div class="section-sub" id="evtCount"></div></div>
+    <div id="eventsZone"></div>
+  </div>
+
+  <div id="judgesSection" style="display:none;">
+    <div class="section-head" style="margin-top:2.5rem;"><div class="section-title">Judges</div><div class="section-sub" id="jgCount"></div></div>
+    <div id="judgesZone"></div>
+  </div>
+</div>
+
+<script src="auth.js"></script>
+<script src="api.js"></script>
+<script src="logger.js"></script>
+<script src="portal.js"></script>
+<script>
+const JUDGING_API = 'https://moark-judging-api.moarkkeyclubwebmaster.workers.dev';
+let Admin = { token: null, me: null, events: [], judges: [] };
+
+const user = AUTH.requireAuth();
+
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function toast(msg, kind = 'ok') { if (typeof PORTAL !== 'undefined' && PORTAL.toast) return PORTAL.toast(msg, kind); alert(msg); }
+
+async function api(method, path, body) {
+  const h = { 'Content-Type': 'application/json' };
+  if (Admin.token) h['Authorization'] = 'Bearer ' + Admin.token;
+  const opts = { method, headers: h };
+  if (body !== undefined) opts.body = JSON.stringify(body);
+  const res = await fetch(JUDGING_API + path, opts);
+  let data = null; try { data = await res.json(); } catch (_) {}
+  if (!res.ok) { const e = new Error((data && data.error) || res.statusText); e.status = res.status; throw e; }
+  return data;
+}
+
+(async function bootstrap() {
+  try {
+    // SSO: exchange DCC session token for a judging admin token
+    const dccToken = AUTH.getToken();
+    const res = await fetch(JUDGING_API + '/admin/sso', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + dccToken },
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'SSO failed');
+    Admin.token = data.token;
+    Admin.me = data.admin;
+    document.getElementById('bootZone').style.display = 'none';
+    document.getElementById('eventsSection').style.display = '';
+    document.getElementById('judgesSection').style.display = '';
+    if (!Admin.me.canWrite) document.getElementById('readonlyBanner').style.display = 'block';
+
+    // Header actions
+    const acts = [];
+    if (Admin.me.canWrite) {
+      acts.push('<button class="btn btn-primary" onclick="openAddJudge()">Add judge →</button>');
+      acts.push('<button class="btn btn-outline" onclick="openAddEvent()">New event</button>');
+    }
+    acts.push('<button class="btn btn-outline" onclick="compilePDF()">Compile PDF</button>');
+    acts.push('<button class="btn btn-ghost" onclick="downloadBackup()">Download backup</button>');
+    document.getElementById('headerActions').innerHTML = acts.join(' ');
+
+    await renderAll();
+  } catch (e) {
+    document.getElementById('bootZone').innerHTML = `
+      <div class="empty-card" style="border-color:var(--denied-border);background:var(--denied-bg);color:var(--denied-text);">
+        <h3 style="color:var(--denied-text);">Can't open Judging Vault</h3>
+        <p>${esc(e.message)}</p>
+        <a href="index.html" class="btn btn-outline" style="margin-top:1rem;">Back to Command Center</a>
+      </div>`;
+  }
+})();
+
+async function renderAll() {
+  const [{ events }, { judges }] = await Promise.all([api('GET', '/admin/events'), api('GET', '/admin/judges')]);
+  Admin.events = events; Admin.judges = judges;
+  document.getElementById('evtCount').textContent = events.length + ' event' + (events.length === 1 ? '' : 's');
+  document.getElementById('jgCount').textContent  = judges.length + ' judge' + (judges.length === 1 ? '' : 's');
+  renderEvents(); renderJudges();
+}
+
+function renderEvents() {
+  const z = document.getElementById('eventsZone');
+  if (Admin.events.length === 0) { z.innerHTML = '<div class="empty-card"><h3>No events yet</h3><p>' + (Admin.me.canWrite ? 'Create one with "New event" to organize judges by.' : 'No events to show.') + '</p></div>'; return; }
+  z.innerHTML = '<div class="card"><div class="card-body" style="padding:0;"><table class="judges-table"><thead><tr><th>Event</th><th>Date</th><th>Description</th><th>Judges</th>' + (Admin.me.canWrite ? '<th></th>' : '') + '</tr></thead><tbody>' +
+    Admin.events.map(e => {
+      const jc = Admin.judges.filter(j => j.eventId === e.id).length;
+      return `<tr>
+        <td><strong>${esc(e.name)}</strong></td>
+        <td style="font-size:.85rem;color:var(--muted);">${esc(e.date || '—')}</td>
+        <td style="font-size:.85rem;color:var(--muted);">${esc(e.description || '—')}</td>
+        <td>${jc}</td>
+        ${Admin.me.canWrite ? `<td><button class="btn btn-ghost btn-sm" onclick="editEvent('${e.id}')">Edit</button> <button class="btn btn-deny btn-sm" onclick="deleteEvent('${e.id}')">Delete</button></td>` : ''}
+      </tr>`;
+    }).join('') + '</tbody></table></div></div>';
+}
+
+function renderJudges() {
+  const z = document.getElementById('judgesZone');
+  if (Admin.judges.length === 0) { z.innerHTML = '<div class="empty-card"><h3>No judges yet</h3><p>' + (Admin.me.canWrite ? 'Click "Add judge" to get started.' : 'No judges to show.') + '</p></div>'; return; }
+  const ro = !Admin.me.canWrite;
+  const rows = Admin.judges.map(j => `
+    <tr data-id="${j.id}">
+      <td><input ${ro?'readonly':''} data-f="username" value="${esc(j.username)}"></td>
+      <td><input ${ro?'readonly':''} data-f="name" value="${esc(j.name)}"></td>
+      <td>
+        <select ${ro?'disabled':''} data-f="eventId">
+          <option value="">—</option>
+          ${Admin.events.map(e => `<option value="${e.id}" ${j.eventId===e.id?'selected':''}>${esc(e.name)}</option>`).join('')}
+        </select>
+      </td>
+      <td><input ${ro?'readonly':''} data-f="timing" value="${esc(j.timing || '')}" placeholder="9:00-10:00"></td>
+      <td class="pw-cell"><input ${ro?'readonly':''} data-f="password" maxlength="5" inputmode="numeric" value="${esc(j.password)}"></td>
+      <td class="pw-cell"><input ${ro?'readonly':''} data-f="confirmationId" value="${esc(j.confirmationId)}"></td>
+      ${ro ? '' : '<td style="white-space:nowrap;"><button class="btn btn-primary btn-sm" onclick="saveJudge(this)">Save</button> <button class="btn btn-deny btn-sm" onclick="deleteJudge(this)">Delete</button></td>'}
+    </tr>`).join('');
+  z.innerHTML = `<div class="card"><div class="card-body" style="padding:0;"><table class="judges-table">
+    <thead><tr><th>Username</th><th>Name</th><th>Event</th><th>Timing</th><th>Password</th><th>Confirmation ID</th>${ro?'':'<th></th>'}</tr></thead>
+    <tbody>${rows}</tbody>
+  </table></div></div>`;
+}
+
+function openAddJudge() {
+  if (Admin.events.length === 0) return toast('Create an event first', 'err');
+  const back = document.createElement('div');
+  back.className = 'modal-backdrop';
+  back.innerHTML = `
+    <div class="modal">
+      <h2>Add judge</h2>
+      <div class="field-row">
+        <div class="field"><label class="form-label">Username</label><input id="n-username"></div>
+        <div class="field"><label class="form-label">5-digit password</label><input id="n-password" maxlength="5" inputmode="numeric" placeholder="e.g. 48291"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label class="form-label">Judge name</label><input id="n-name"></div>
+        <div class="field"><label class="form-label">Confirmation ID</label><input id="n-conf" placeholder="e.g. MARTY-KEY"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label class="form-label">Event</label><select id="n-event">${Admin.events.map(e => `<option value="${e.id}">${esc(e.name)}</option>`).join('')}</select></div>
+        <div class="field"><label class="form-label">Timing</label><input id="n-timing" placeholder="9:00 AM - 10:00 AM"></div>
+      </div>
+      <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem;">
+        <button class="btn btn-outline" onclick="this.closest('.modal-backdrop').remove()">Cancel</button>
+        <button class="btn btn-primary" id="n-save">Add judge</button>
+      </div>
+    </div>`;
+  document.body.appendChild(back);
+  back.querySelector('#n-save').onclick = async (ev) => {
+    const payload = {
+      username: back.querySelector('#n-username').value.trim(),
+      password: back.querySelector('#n-password').value.trim(),
+      name: back.querySelector('#n-name').value.trim(),
+      confirmationId: back.querySelector('#n-conf').value.trim(),
+      eventId: back.querySelector('#n-event').value,
+      timing: back.querySelector('#n-timing').value.trim(),
+    };
+    try { await api('POST', '/admin/judges', payload); toast('Judge added', 'ok'); back.remove(); await renderAll(); }
+    catch (e) { toast(e.message, 'err'); }
+  };
+}
+
+function openAddEvent() {
+  const back = document.createElement('div');
+  back.className = 'modal-backdrop';
+  back.innerHTML = `
+    <div class="modal">
+      <h2>New event</h2>
+      <div class="field"><label class="form-label">Event name</label><input id="e-name" placeholder="e.g. DCON 2027 Oratorical"></div>
+      <div class="field"><label class="form-label">Date (optional)</label><input id="e-date" type="date"></div>
+      <div class="field"><label class="form-label">Description (optional)</label><textarea id="e-desc" rows="2"></textarea></div>
+      <div style="display:flex;gap:.6rem;justify-content:flex-end;">
+        <button class="btn btn-outline" onclick="this.closest('.modal-backdrop').remove()">Cancel</button>
+        <button class="btn btn-primary" id="e-save">Create</button>
+      </div>
+    </div>`;
+  document.body.appendChild(back);
+  back.querySelector('#e-save').onclick = async () => {
+    const name = back.querySelector('#e-name').value.trim();
+    if (!name) return toast('Name required', 'err');
+    const payload = { name, date: back.querySelector('#e-date').value || null, description: back.querySelector('#e-desc').value.trim() };
+    try { await api('POST', '/admin/events', payload); toast('Event created', 'ok'); back.remove(); await renderAll(); }
+    catch (e) { toast(e.message, 'err'); }
+  };
+}
+
+async function editEvent(id) {
+  const ev = Admin.events.find(e => e.id === id); if (!ev) return;
+  const newName = prompt('Event name:', ev.name); if (newName == null) return;
+  const newDate = prompt('Date (YYYY-MM-DD) or blank:', ev.date || ''); if (newDate == null) return;
+  const newDesc = prompt('Description or blank:', ev.description || ''); if (newDesc == null) return;
+  try { await api('PATCH', '/admin/events/' + id, { name: newName.trim(), date: newDate || null, description: newDesc }); toast('Updated', 'ok'); await renderAll(); }
+  catch (e) { toast(e.message, 'err'); }
+}
+async function deleteEvent(id) {
+  const ev = Admin.events.find(e => e.id === id); if (!ev) return;
+  if (!confirm(`Delete event "${ev.name}"? Judges tied to it will keep working but lose their event label.`)) return;
+  try { await api('DELETE', '/admin/events/' + id); toast('Event deleted', 'ok'); await renderAll(); }
+  catch (e) { toast(e.message, 'err'); }
+}
+async function saveJudge(btn) {
+  const row = btn.closest('tr'); const id = row.dataset.id; const payload = {};
+  row.querySelectorAll('[data-f]').forEach(el => { payload[el.dataset.f] = el.value; });
+  try { await api('PATCH', '/admin/judges/' + id, payload); toast('Saved', 'ok'); await renderAll(); }
+  catch (e) { toast(e.message, 'err'); }
+}
+async function deleteJudge(btn) {
+  const row = btn.closest('tr'); const id = row.dataset.id;
+  const j = Admin.judges.find(x => x.id === id);
+  if (!confirm(`Delete judge "${j.name}" (${j.username})? A backup copy is retained.`)) return;
+  try { await api('DELETE', '/admin/judges/' + id); toast('Deleted', 'ok'); await renderAll(); }
+  catch (e) { toast(e.message, 'err'); }
+}
+
+async function downloadBackup() {
+  const res = await fetch(JUDGING_API + '/admin/backup', { headers: { 'Authorization': 'Bearer ' + Admin.token } });
+  if (!res.ok) return toast('Backup failed', 'err');
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `judging-backup-${new Date().toISOString().slice(0,10)}.json`; a.click();
+  URL.revokeObjectURL(url); toast('Backup downloaded', 'ok');
+}
+
+function compilePDF() {
+  if (Admin.judges.length === 0) return toast('No judges to print', 'err');
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'letter' });
+  doc.setFont('times', 'normal');
+  doc.setFontSize(11);
+  const LH = 13; const X = 72;
+  let first = true;
+  for (const j of Admin.judges) {
+    if (!first) doc.addPage();
+    first = false;
+    let y = 72;
+    doc.text(`JUDGE NAME: ${j.name}`, X, y); y += LH;
+    doc.text(`JUDGE PASSWORD: ${j.password}`, X, y); y += LH;
+    doc.text(`JUDGE CONFIRMATION ID: ${j.confirmationId}`, X, y); y += LH;
+    doc.text(`JUDGING EVENT: ${j.eventName || '—'}`, X, y); y += LH;
+    doc.text(`JUDGING TIMING: ${j.timing || '—'}`, X, y);
+  }
+  doc.save(`moark-judging-slips-${new Date().toISOString().slice(0,10)}.pdf`);
+}
+</script>
+</body>
+</html>

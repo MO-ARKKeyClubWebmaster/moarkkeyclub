@@ -10,4 +10,5 @@ crons = ["0 3 * * *"]
 # Secrets:
 #   GITHUB_TOKEN        write access to monorepo data branch
 #   JWT_SECRET          HS256 session signing (64-hex)
-#   DCC_AUTH_URL        https://moark-portal-api.moarkkeyclubwebmaster.workers.dev
+#   DCC_AUTH_SECRET     shared AUTH_SECRET from moark-portal-api (for SSO bridge)
+#   DCC_AUTH_URL        https://moark-portal-api.moarkkeyclubwebmaster.workers.dev (fallback for password login)

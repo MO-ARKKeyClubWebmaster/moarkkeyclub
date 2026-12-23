@@ -138,6 +138,56 @@ async function audit(env, entry) {
   } catch (e) { console.error('audit fail', e); }
 }
 
+
+// ══ DCC TOKEN VERIFIER ══════════════════════════════════════════════════
+// DCC's moark-portal-api signs sessions with AUTH_SECRET using HMAC-SHA256
+// over a base64(JSON) payload. Format: "<b64body>.<hmac-b64>".
+// Here we mirror its b64 (standard, not url-safe) encoding to validate.
+function _dccB64FromStr(s) {
+  return btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+}
+async function _dccHmac(msg, secret) {
+  const key = await crypto.subtle.importKey('raw', te.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', key, te.encode(msg));
+  return btoa(String.fromCharCode(...new Uint8Array(sig)));
+}
+async function verifyDccToken(token, secret) {
+  if (!token || typeof token !== 'string' || token.indexOf('.') < 0) return null;
+  const dot = token.lastIndexOf('.');
+  const body = token.slice(0, dot);
+  const sig = token.slice(dot + 1);
+  if (!body || !sig) return null;
+  const expected = await _dccHmac(body, secret);
+  if (sig !== expected) return null;
+  let payload;
+  try {
+    const decoded = atob(body);
+    const bytes = new Uint8Array([...decoded].map(c => c.charCodeAt(0)));
+    payload = JSON.parse(new TextDecoder().decode(bytes));
+  } catch (_) { return null; }
+  if (payload && payload.exp && Date.now() > payload.exp) return null;
+  return payload;
+}
+
+// ══ ADMIN SSO (bridge: DCC session → judging admin JWT) ═════════════════
+async function routeAdminSso(env, request) {
+  if (!env.DCC_AUTH_SECRET) return err('DCC_AUTH_SECRET not configured on this worker.', 500);
+  const h = request.headers.get('Authorization') || '';
+  const token = h.startsWith('Bearer ') ? h.slice(7) : '';
+  if (!token) return err('Missing DCC session token.', 401);
+  const dccPayload = await verifyDccToken(token, env.DCC_AUTH_SECRET);
+  if (!dccPayload) return err('Invalid or expired DCC session.', 401);
+  const role = dccPayload.role;
+  if (!ADMIN_ROLES_ALL.includes(role)) return err('Your role does not have access to the judging platform.', 403);
+  const canWrite = ADMIN_ROLES_WRITE.includes(role);
+  const adminToken = await signJWT({
+    kind: 'admin', sub: dccPayload.email || dccPayload.username,
+    name: dccPayload.name, role, canWrite,
+  }, env.JWT_SECRET, 60 * 60 * 8);
+  await audit(env, { action: 'ADMIN_SSO', by: dccPayload.email || dccPayload.username, role });
+  return ok({ token: adminToken, admin: { name: dccPayload.name, role, canWrite } });
+}
+
 // ══ ADMIN AUTH (bridges to DCC) ═════════════════════════════════════════
 async function routeAdminLogin(env, body) {
   const { identifier, password } = body;
@@ -440,6 +490,7 @@ export default {
       if (path === '/' || path === '/health') return ok({ status: 'ok', service: 'moark-judging-api' });
 
       // Admin
+      if (path === '/admin/sso' && request.method === 'POST') return await routeAdminSso(env, request);
       if (path === '/admin/login' && request.method === 'POST') return await routeAdminLogin(env, body);
       if (path === '/admin/me'    && request.method === 'GET')  return await routeAdminMe(env, request);
       if (path === '/admin/events' && request.method === 'GET') return await routeListEvents(env, request);
