@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="portal.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
 /* Console-specific layout - log viewer, console tabs & flags now live in portal.css */
 .compliance-section-hd{display:flex;align-items:center;gap:0.75rem;padding:1rem 1.5rem;background:var(--bg);border-bottom:1px solid var(--border);border-top:1px solid var(--border);}
@@ -133,6 +134,7 @@
   <div class="console-tabs">
     <button class="console-tab active" id="tab-compliance" onclick="switchTab('compliance')">📊 Compliance</button>
     <button class="console-tab tab-log" id="tab-log" onclick="switchTab('log')">🖥 Activity Log</button>
+    <button class="console-tab" id="tab-health" onclick="switchTab('health')">💚 LTG Health</button>
     <button class="console-tab" id="tab-boardmeetings" onclick="switchTab('boardmeetings')">🏛 Board Meetings</button>
     <button class="console-tab" id="tab-boardmembers" onclick="switchTab('boardmembers')">👥 Board Members</button>
   </div>
@@ -322,6 +324,99 @@
   </div>
 
   <div id="panel-boardmembers" style="display:none;"><div class="bm-editor" id="bmEditor"></div></div>
+
+  <!-- ═══════════════════════ LTG HEALTH PANEL ═══════════════════════ -->
+  <div id="panel-health" style="display:none;">
+    <style>
+      .health-topbar { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+      .health-topbar .filter-select { padding: .5rem .8rem; border: 1px solid var(--border); border-radius: 10px; background: #fff; font: inherit; font-size: .88rem; }
+      .health-chart-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 1.25rem 1.5rem 1rem; box-shadow: var(--shadow-card); margin-bottom: 2rem; }
+      .health-chart-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: .75rem; }
+      .health-chart-title { font-family: var(--ff-display); font-size: 1.2rem; color: var(--navy); }
+      .health-chart-sub { font-size: .78rem; color: var(--muted); }
+      .health-chart-wrap { position: relative; height: 360px; }
+      .health-legend { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-lt); }
+      .health-legend-chip { cursor: pointer; padding: .35rem .75rem; border-radius: 100px; background: #fff; border: 1px solid var(--border); font-size: .78rem; font-weight: 600; color: var(--text); display: inline-flex; align-items: center; gap: .4rem; user-select: none; transition: all .15s; }
+      .health-legend-chip:hover { border-color: var(--navy); }
+      .health-legend-chip.off { opacity: .35; background: var(--bg); }
+      .health-legend-chip .swatch { width: 14px; height: 14px; border-radius: 3px; flex: none; }
+      .health-legend-chip.chip-overall .swatch { background: #000; border-radius: 2px; width: 18px; height: 3px; }
+      .health-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+      .health-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 1.1rem; box-shadow: var(--shadow-card); cursor: pointer; transition: transform .15s, box-shadow .15s; position: relative; overflow: hidden; }
+      .health-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+      .health-card.c-red::before, .health-card.c-yellow::before, .health-card.c-green::before, .health-card.c-gray::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; }
+      .health-card.c-red::before { background: linear-gradient(#c23b3b, #7a1313); }
+      .health-card.c-yellow::before { background: linear-gradient(#caa23b, #8a6b0b); }
+      .health-card.c-green::before { background: linear-gradient(#2f8b4e, #125027); }
+      .health-card.c-gray::before { background: linear-gradient(#aaa, #777); }
+      .health-card-overall { background: linear-gradient(135deg, #0C1E38, #0B1B33); color: #fff; }
+      .health-card-overall::before { background: linear-gradient(var(--gold), var(--gold-lt)); }
+      .health-card-overall .hc-name, .health-card-overall .hc-sub { color: #fff; }
+      .health-card-overall .hc-score { color: var(--gold-lt); }
+      .health-card-overall .hc-meta { color: rgba(255,255,255,.72); }
+      .hc-head { display: flex; align-items: center; gap: .75rem; margin-bottom: .6rem; }
+      .hc-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--blue), var(--blue-lt)); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: .82rem; flex: none; overflow: hidden; }
+      .hc-avatar img { width: 100%; height: 100%; object-fit: cover; }
+      .hc-name { font-weight: 700; font-size: .95rem; color: var(--navy); }
+      .hc-sub { font-size: .74rem; color: var(--muted); }
+      .hc-score { font-family: var(--ff-display); font-size: 2.5rem; line-height: 1; color: var(--navy); margin: .2rem 0 .4rem; }
+      .hc-score-of { font-size: 1rem; color: var(--muted); font-family: var(--ff-body); }
+      .hc-meta { font-size: .76rem; color: var(--muted); display: flex; justify-content: space-between; margin-top: .4rem; }
+      .hc-trend { font-weight: 700; font-size: .82rem; }
+      .hc-trend.up { color: var(--approved-text); }
+      .hc-trend.down { color: var(--denied-text); }
+      .hc-trend.flat { color: var(--muted); }
+      .hc-bars { display: flex; gap: .3rem; margin-top: .5rem; height: 6px; border-radius: 100px; overflow: hidden; background: var(--bg-2); }
+      .hc-bars > div { height: 100%; transition: width .3s; }
+      .hc-vacant { padding: 1.2rem; text-align: center; color: var(--muted); font-style: italic; border: 2px dashed var(--border); background: var(--bg); border-radius: 14px; }
+
+      .health-detail-overlay { position: fixed; inset: 0; background: rgba(11,27,51,.6); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 1.5rem; z-index: 500; }
+      .health-detail-overlay.open { display: flex; }
+      .health-detail { background: #fff; border-radius: 16px; padding: 2rem; max-width: 680px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: 0 22px 54px rgba(0,0,0,.3); }
+      .health-detail h2 { font-family: var(--ff-display); font-size: 1.5rem; color: var(--navy); margin-bottom: .2rem; }
+      .health-detail .hd-sub { color: var(--muted); font-size: .9rem; margin-bottom: 1.5rem; }
+      .hd-component { padding: 1rem 0; border-bottom: 1px solid var(--border-lt); }
+      .hd-component:last-child { border-bottom: none; }
+      .hd-comp-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: .5rem; }
+      .hd-comp-name { font-weight: 700; color: var(--navy); font-size: 1rem; }
+      .hd-comp-count { font-family: var(--ff-display); color: var(--navy); font-size: 1.1rem; }
+      .hd-comp-bar { height: 8px; background: var(--bg-2); border-radius: 100px; overflow: hidden; margin: .4rem 0 .6rem; }
+      .hd-comp-bar > div { height: 100%; }
+      .hd-items { font-size: .82rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: .4rem; }
+      .hd-item { padding: .2rem .55rem; border-radius: 6px; font-weight: 600; background: var(--bg-2); color: var(--muted); border: 1px solid var(--border); }
+      .hd-item.ok { background: var(--approved-bg); color: var(--approved-text); border-color: var(--approved-border); }
+      .hd-item.late { background: var(--pending-editor-bg); color: var(--pending-editor-text); border-color: var(--pending-editor-border); }
+      .hd-item.miss { background: var(--denied-bg); color: var(--denied-text); border-color: var(--denied-border); }
+      .hd-close { background: none; border: none; font-size: 1.4rem; color: var(--muted); cursor: pointer; float: right; padding: 0; line-height: 1; }
+    </style>
+
+    <div class="health-topbar">
+      <select class="filter-select" id="hTimeframe">
+        <option value="term">This term (since Aug 1)</option>
+        <option value="90">Last 90 days</option>
+        <option value="30">Last 30 days</option>
+      </select>
+      <span style="color:var(--muted);font-size:.82rem;">Each LTG gets a 0-10 score based on their <strong>paperwork cadence</strong> — Newsletters (3.5), MRFs (3.5), DCM reports (2), Committee reports (1). Not a quality judgment.</span>
+    </div>
+
+    <div class="health-chart-card">
+      <div class="health-chart-head">
+        <div>
+          <div class="health-chart-title">LTG Health, day by day</div>
+          <div class="health-chart-sub" id="hChartSub"></div>
+        </div>
+      </div>
+      <div class="health-chart-wrap"><canvas id="hChart"></canvas></div>
+      <div class="health-legend" id="hLegend"></div>
+    </div>
+
+    <div class="health-cards-grid" id="hCardsGrid"></div>
+
+    <div class="health-detail-overlay" id="hDetailOverlay" onclick="if(event.target===this)HEALTH.closeDetail()">
+      <div class="health-detail" id="hDetail"></div>
+    </div>
+  </div>
+
 </div><!-- /consoleContent -->
 
 <script src="auth.js"></script>
@@ -359,9 +454,10 @@ const TAB_ACCESS = {
   log:           'Webmaster, Governor, Adult Treasurer, and District Administrator',
   boardmeetings: 'Webmaster, Governor, Treasurer, Adult Treasurer, District Administrator, and Adult Board Members',
   boardmembers:  'Webmaster and Governor',
+  health:        'Webmaster, Governor, Secretary, Treasurer, Editor, International Trustee, and the adult board',
 };
 function showNoClearance(tab){
-  ['compliance','log','boardmeetings','boardmembers'].forEach(function(t){ var pn=document.getElementById('panel-'+t); if(pn) pn.style.display='none'; });
+  ['compliance','health','log','boardmeetings','boardmembers'].forEach(function(t){ var pn=document.getElementById('panel-'+t); if(pn) pn.style.display='none'; });
   var t=document.querySelector('#noClearance .no-clearance-title'); if(t) t.textContent='You do not have clearance.';
   var m=document.querySelector('#noClearance .no-clearance-msg');
   if(m) m.textContent='Only '+(TAB_ACCESS[tab]||'Webmaster, Governor, and District Administrator')+' get access to this section.';
@@ -371,7 +467,7 @@ function showNoClearance(tab){
 // ── TAB SWITCHER ──────────────────────────────────────────────────────────
 function canTab(tab){ return tab === 'boardmembers' ? CAN_BOARD : CAN(tab); }
 function switchTab(tab) {
-  ['compliance','log','boardmeetings','boardmembers'].forEach(function(t){
+  ['compliance','health','log','boardmeetings','boardmembers'].forEach(function(t){
     var tb=document.getElementById('tab-'+t); if(tb) tb.classList.toggle('active', t===tab);
     var pn=document.getElementById('panel-'+t); if(pn) pn.style.display='none';
   });
@@ -380,6 +476,7 @@ function switchTab(tab) {
   var panel=document.getElementById('panel-'+tab); if(panel) panel.style.display='';
   if (tab === 'log' && allLogs === null) loadLogs();
   if (tab === 'boardmeetings') BM.ensureLoaded();
+  if (tab === 'health') HEALTH.ensureLoaded();
   if (tab === 'boardmembers') loadRoster();
 }
 
@@ -1339,6 +1436,490 @@ const BM = (() => {
     saveAttendance, editAttendance, confirmSend, openManualAdd, resend, viewPdf,
     tApprove, tDeny, aApprove, aReject };
 })();
+
+// ═══════════════════════ LTG HEALTH ═══════════════════════════════════
+const HEALTH = (() => {
+  // Term config
+  const TERM_START  = new Date('2026-08-01T00:00:00Z');
+  const TODAY       = new Date();
+
+  // Deadline schedules
+  const NEWSLETTER_MONTHS = ['September','October','November','December','January','February','March'];
+  const MRF_MONTHS        = ['September','October','November','December','January','February','March','April','May'];
+  const DEADLINE_DAY_NEWS = 10;
+  const DEADLINE_DAY_MRF  = 15;
+  const DCM_TARGET_YEAR   = 6;             // expected 6 DCM reports across the year (Aug-Jun)
+  const COMMITTEE_PER_MONTH = 1;           // expected 1 committee report per month in session
+
+  // Divisions + their LTG email keys (match portal.js ROSTER)
+  const LTG_EMAILS = {
+    1:  'moarkkcltg1@gmail.com',
+    2:  'moarkkcltg002@gmail.com',
+    3:  'moarkkeyclubltg3@gmail.com',
+    4:  'moarkeyclubltg04@gmail.com',
+    5:  'moarkkcltg05@gmail.com',
+    6:  'moarkkcltg6@gmail.com',
+    7:  'moarkkcltg007@gmail.com',
+    8:  'moarkkcltg08@gmail.com',
+    9:  'moarkkcltg9@gmail.com',
+    10: 'moarkkcltg010@gmail.com',
+  };
+
+  // Vacancy ranges (self-destructing — only affect dates inside the range).
+  //   Div 4: vacant from term start until Bethany Liao was seated on 2026-09-19
+  //   Div 7: currently vacant through today (end:null → open-ended)
+  const VACANCIES = {
+    4: [{ start: '2026-08-01', end: '2026-09-19', note: 'Vacant before Bethany Liao seated' }],
+    7: [{ start: '2026-10-01', end: null,         note: 'Seat currently vacant' }],
+  };
+
+  // Per-division visual: distinctive color + chart.js point shape
+  const DIV_STYLE = {
+    1:  { color: '#D64545', shape: 'circle'      },
+    2:  { color: '#E08043', shape: 'triangle'    },
+    3:  { color: '#C8962A', shape: 'rect'        },
+    4:  { color: '#5B9D3D', shape: 'rectRot'     },
+    5:  { color: '#2BA19C', shape: 'cross'       },
+    6:  { color: '#1E50A0', shape: 'crossRot'    },
+    7:  { color: '#8057B8', shape: 'star'        },
+    8:  { color: '#D9679A', shape: 'rectRounded' },
+    9:  { color: '#7E5330', shape: 'dash'        },
+    10: { color: '#6E7781', shape: 'line'        },
+  };
+
+  const WEIGHTS = { newsletter: 3.5, mrf: 3.5, dcm: 2.0, committee: 1.0 };
+
+  // State
+  let loaded = false;
+  let chart = null;
+  let data = { newsletters: [], mrfs: [], dcms: [], committee: [] };
+  let cache = { scores: null, series: null };
+  let hiddenDivs = new Set();  // divs the user has toggled off
+  let soloDiv = null;          // if set, only this div (+ overall) shows
+
+  function dateOnly(iso) {
+    const d = new Date(iso);
+    return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+  }
+  function addDays(d, n) { const r = new Date(d); r.setUTCDate(r.getUTCDate() + n); return r; }
+  function sameOrBefore(a, b) { return a.getTime() <= b.getTime(); }
+
+  function isVacantOn(div, date) {
+    const ranges = VACANCIES[div] || [];
+    for (const r of ranges) {
+      const start = new Date(r.start);
+      const end = r.end ? new Date(r.end) : new Date('2100-01-01');
+      if (date >= start && date < end) return true;
+    }
+    return false;
+  }
+
+  // Deadlines up to (inclusive) the given date
+  function deadlinesPassed(kind, byDate) {
+    const yr = 2026;
+    let out = [];
+    const months = kind === 'newsletter' ? NEWSLETTER_MONTHS : MRF_MONTHS;
+    const dayOf  = kind === 'newsletter' ? DEADLINE_DAY_NEWS : DEADLINE_DAY_MRF;
+    for (const m of months) {
+      const mNum = new Date(m + ' 1, ' + yr).getMonth();
+      // Months Sept-Dec belong to calendar year 2026; Jan-May are 2027.
+      const year = (mNum >= 7) ? yr : yr + 1;
+      const d = new Date(Date.UTC(year, mNum, dayOf));
+      if (sameOrBefore(d, byDate)) out.push({ month: m, dueOn: d });
+    }
+    return out;
+  }
+
+  // Count submissions for a division + kind up to date
+  function countSubs(items, div, byDate, filterFn) {
+    let n = 0;
+    const seenMonths = new Set();
+    for (const it of items) {
+      if (it.division !== div) continue;
+      if (filterFn && !filterFn(it)) continue;
+      const sub = dateOnly(it.submittedAt || it.createdAt);
+      if (sub > byDate) continue;
+      // Dedup by month+year so multiple files for the same deadline count once
+      const key = (it.month || '') + '|' + (it.year || '');
+      if (seenMonths.has(key)) continue;
+      seenMonths.add(key);
+      n++;
+    }
+    return n;
+  }
+
+  // Score one division as of the given date. Returns null if vacant.
+  function scoreOn(div, date) {
+    if (isVacantOn(div, date)) return null;
+    // Prorate from the later of: term start, or the end of the most recent vacancy before now.
+    const ranges = VACANCIES[div] || [];
+    let effectiveStart = TERM_START;
+    for (const r of ranges) {
+      const end = r.end ? new Date(r.end) : null;
+      if (end && end > effectiveStart && end <= date) effectiveStart = end;
+    }
+
+    // Newsletters & MRFs: deadlines that have passed since effectiveStart
+    const nlDeadlines  = deadlinesPassed('newsletter', date).filter(x => x.dueOn >= effectiveStart);
+    const mrfDeadlines = deadlinesPassed('mrf', date).filter(x => x.dueOn >= effectiveStart);
+    const nlDone  = countSubs(data.newsletters, div, date, s => nlDeadlines.find(x => x.month === s.month));
+    const mrfDone = countSubs(data.mrfs,        div, date, s => mrfDeadlines.find(x => x.month === s.month));
+
+    // DCM: prorate target over the active year span up to today.
+    // Full year window = Aug 1 → Jul 31 (12 months). Expected by this date = (months elapsed in active window / 12) * DCM_TARGET_YEAR.
+    const yearEnd = new Date('2027-07-31T00:00:00Z');
+    const yearSpan = (yearEnd - TERM_START) / (1000 * 60 * 60 * 24);
+    const activeSpan = Math.max(0, (date - effectiveStart) / (1000 * 60 * 60 * 24));
+    const dcmExpected = Math.max(0, (activeSpan / yearSpan) * DCM_TARGET_YEAR);
+    const dcmDone = data.dcms.filter(d => d.division === div && dateOnly(d.date || d.createdAt) <= date && new Date(d.date || d.createdAt) >= effectiveStart).length;
+
+    // Committee: expected ~1 per month of active service
+    const monthsActive = Math.max(0, activeSpan / 30.4);
+    const comExpected = monthsActive * COMMITTEE_PER_MONTH;
+    const comDone = data.committee.filter(c => c.division === div && dateOnly(c.submittedAt || c.createdAt) <= date && dateOnly(c.submittedAt || c.createdAt) >= effectiveStart).length;
+
+    const nlScore  = nlDeadlines.length  ? Math.min(1, nlDone  / nlDeadlines.length)  : 1;
+    const mrfScore = mrfDeadlines.length ? Math.min(1, mrfDone / mrfDeadlines.length) : 1;
+    const dcmScore = dcmExpected > 0 ? Math.min(1, dcmDone / dcmExpected) : 1;
+    const comScore = comExpected > 0 ? Math.min(1, comDone / comExpected) : 1;
+
+    const total = nlScore  * WEIGHTS.newsletter
+                + mrfScore * WEIGHTS.mrf
+                + dcmScore * WEIGHTS.dcm
+                + comScore * WEIGHTS.committee;
+
+    return {
+      total: +total.toFixed(2),
+      components: {
+        newsletter: { done: nlDone,  expected: nlDeadlines.length,  weight: WEIGHTS.newsletter, items: nlDeadlines },
+        mrf:        { done: mrfDone, expected: mrfDeadlines.length, weight: WEIGHTS.mrf,        items: mrfDeadlines },
+        dcm:        { done: dcmDone, expected: +dcmExpected.toFixed(1), weight: WEIGHTS.dcm },
+        committee:  { done: comDone, expected: +comExpected.toFixed(1), weight: WEIGHTS.committee },
+      },
+      effectiveStart,
+    };
+  }
+
+  // Build per-day series from TERM_START to TODAY
+  function buildSeries() {
+    const labels = [];
+    const perDiv = {};
+    const overall = [];
+    for (let d = 1; d <= 10; d++) perDiv[d] = [];
+    let cur = new Date(TERM_START);
+    const end = dateOnly(TODAY);
+    while (cur <= end) {
+      labels.push(cur.toISOString().slice(0, 10));
+      const scores = [];
+      for (let d = 1; d <= 10; d++) {
+        const sc = scoreOn(d, cur);
+        perDiv[d].push(sc ? sc.total : null);
+        if (sc) scores.push(sc.total);
+      }
+      overall.push(scores.length ? +(scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(2) : null);
+      cur = addDays(cur, 1);
+    }
+    return { labels, perDiv, overall };
+  }
+
+  async function ensureLoaded() {
+    if (loaded) return;
+    try {
+      const [subs, mrfs, dcms, committee] = await Promise.all([
+        API.getAll(), API.getMRFs(), API.getDCMs(), API.getCommitteeReports(),
+      ]);
+      data.newsletters = (subs || []).filter(s => s.type === 'newsletter' && s.year === '2026-2027');
+      data.mrfs        = (mrfs || []).filter(m => m.year === '2026-2027');
+      data.dcms        = (dcms || []).filter(d => d.year === '2026-2027');
+      data.committee   = (committee || []).filter(c => c.year === '2026-2027');
+    } catch (e) {
+      console.error('Health load failed', e);
+      data = { newsletters: [], mrfs: [], dcms: [], committee: [] };
+    }
+    loaded = true;
+    render();
+  }
+
+  function render() {
+    cache.series = buildSeries();
+    renderChart();
+    renderLegend();
+    renderCards();
+    document.getElementById('hChartSub').textContent =
+      `Scored from Aug 1 through today. Vacancies are excluded from the chart and from the district average.`;
+  }
+
+  function colorForDiv(d) { return DIV_STYLE[d].color; }
+  function shapeForDiv(d) { return DIV_STYLE[d].shape; }
+
+  function renderChart() {
+    const ctx = document.getElementById('hChart').getContext('2d');
+    const labels = cache.series.labels;
+    const ds = [];
+    // Overall dataset — thick black
+    ds.push({
+      label: 'District overall',
+      data: cache.series.overall,
+      borderColor: '#000',
+      backgroundColor: 'rgba(0,0,0,.1)',
+      borderWidth: 3,
+      pointRadius: 0,
+      pointHoverRadius: 4,
+      tension: 0.2,
+      spanGaps: false,
+      meta: { div: 'overall' },
+    });
+    for (let d = 1; d <= 10; d++) {
+      ds.push({
+        label: `Division ${d}`,
+        data: cache.series.perDiv[d],
+        borderColor: colorForDiv(d),
+        backgroundColor: colorForDiv(d) + '22',
+        borderWidth: 1.75,
+        pointRadius: 0,
+        pointHoverRadius: 5,
+        pointStyle: shapeForDiv(d),
+        tension: 0.2,
+        spanGaps: false,
+        meta: { div: d },
+      });
+    }
+    if (chart) chart.destroy();
+    chart = new Chart(ctx, {
+      type: 'line',
+      data: { labels, datasets: ds },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            mode: 'index', intersect: false,
+            callbacks: {
+              title: (items) => new Date(items[0].label).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }),
+              label: (ctx) => ctx.dataset.label + ': ' + (ctx.parsed.y != null ? ctx.parsed.y.toFixed(2) : '—'),
+            },
+          },
+        },
+        scales: {
+          y: { min: 0, max: 10, ticks: { stepSize: 2 }, grid: { color: 'rgba(16,35,63,.06)' } },
+          x: {
+            ticks: { maxTicksLimit: 10, autoSkip: true, callback: function(v) { const d = new Date(labels[v]); return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); } },
+            grid: { display: false },
+          },
+        },
+        onClick: (e, els) => {
+          if (!els.length) return;
+          const ds = chart.data.datasets[els[0].datasetIndex];
+          const div = ds.meta.div;
+          if (div === 'overall') { soloDiv = null; hiddenDivs.clear(); } 
+          else soloDiv = (soloDiv === div ? null : div);
+          applyVisibility();
+        },
+      },
+    });
+    applyVisibility();
+  }
+
+  function applyVisibility() {
+    if (!chart) return;
+    chart.data.datasets.forEach((ds, i) => {
+      const div = ds.meta.div;
+      let visible;
+      if (soloDiv !== null) {
+        visible = (div === soloDiv || div === 'overall');
+      } else {
+        visible = (div === 'overall') ? true : !hiddenDivs.has(div);
+      }
+      chart.setDatasetVisibility(i, visible);
+    });
+    chart.update();
+    document.querySelectorAll('.health-legend-chip').forEach(chip => {
+      const div = chip.dataset.div;
+      let on;
+      if (soloDiv !== null) on = (div === String(soloDiv) || div === 'overall');
+      else on = (div === 'overall') ? true : !hiddenDivs.has(Number(div));
+      chip.classList.toggle('off', !on);
+    });
+  }
+
+  function renderLegend() {
+    const el = document.getElementById('hLegend');
+    const chips = [];
+    chips.push(`<button class="health-legend-chip chip-overall" data-div="overall" onclick="HEALTH.toggleLegend('overall')"><span class="swatch"></span>District overall</button>`);
+    for (let d = 1; d <= 10; d++) {
+      chips.push(`<button class="health-legend-chip" data-div="${d}" onclick="HEALTH.toggleLegend(${d})"><span class="swatch" style="background:${colorForDiv(d)};"></span>Div ${d}</button>`);
+    }
+    el.innerHTML = chips.join('');
+  }
+
+  function toggleLegend(div) {
+    if (div === 'overall') { soloDiv = null; hiddenDivs.clear(); }
+    else {
+      if (soloDiv === div) soloDiv = null;
+      else if (soloDiv !== null) soloDiv = div;
+      else {
+        if (hiddenDivs.has(div)) hiddenDivs.delete(div);
+        else hiddenDivs.add(div);
+      }
+    }
+    applyVisibility();
+  }
+
+  function colorClass(score) {
+    if (score == null) return 'c-gray';
+    if (score >= 8) return 'c-green';
+    if (score >= 5) return 'c-yellow';
+    return 'c-red';
+  }
+
+  function trendOver(div, days) {
+    const series = cache.series.perDiv[div];
+    const now = series[series.length - 1];
+    const prev = series[Math.max(0, series.length - 1 - days)];
+    if (now == null || prev == null) return { dir: 'flat', delta: 0 };
+    const delta = +(now - prev).toFixed(2);
+    return { dir: delta > 0.2 ? 'up' : delta < -0.2 ? 'down' : 'flat', delta };
+  }
+
+  function overallTrend(days) {
+    const series = cache.series.overall;
+    const now = series[series.length - 1];
+    const prev = series[Math.max(0, series.length - 1 - days)];
+    if (now == null || prev == null) return { dir: 'flat', delta: 0 };
+    const delta = +(now - prev).toFixed(2);
+    return { dir: delta > 0.2 ? 'up' : delta < -0.2 ? 'down' : 'flat', delta };
+  }
+
+  function renderCards() {
+    const grid = document.getElementById('hCardsGrid');
+    const cards = [];
+    // Overall first
+    const nowOverall = cache.series.overall[cache.series.overall.length - 1];
+    const trO = overallTrend(14);
+    cards.push(`
+      <div class="health-card health-card-overall" onclick="HEALTH.openDetail('overall')">
+        <div class="hc-head">
+          <div class="hc-avatar" style="background:linear-gradient(135deg,var(--gold),var(--gold-lt));color:var(--navy);">D</div>
+          <div><div class="hc-name">District overall</div><div class="hc-sub">Average of all seated LTGs</div></div>
+        </div>
+        <div class="hc-score">${nowOverall != null ? nowOverall.toFixed(1) : '—'}<span class="hc-score-of"> / 10</span></div>
+        <div class="hc-meta"><span>Last 14 days</span><span class="hc-trend ${trO.dir}">${trO.dir === 'up' ? '▲' : trO.dir === 'down' ? '▼' : '◆'} ${Math.abs(trO.delta).toFixed(2)}</span></div>
+      </div>
+    `);
+    // Per-division
+    for (let d = 1; d <= 10; d++) {
+      const vacantNow = isVacantOn(d, TODAY);
+      if (vacantNow) {
+        cards.push(`
+          <div class="health-card c-gray" onclick="HEALTH.openDetail(${d})" style="cursor:default;">
+            <div class="hc-head">
+              <div class="hc-avatar" style="background:#bbb;">${d}</div>
+              <div><div class="hc-name">Division ${d}</div><div class="hc-sub">Seat vacant</div></div>
+            </div>
+            <div class="hc-vacant">No LTG currently seated — excluded from the chart and the district average.</div>
+          </div>
+        `);
+        continue;
+      }
+      const now = cache.series.perDiv[d][cache.series.perDiv[d].length - 1];
+      const tr = trendOver(d, 14);
+      const cls = colorClass(now);
+      cards.push(`
+        <div class="health-card ${cls}" onclick="HEALTH.openDetail(${d})">
+          <div class="hc-head">
+            <div class="hc-avatar" style="background:${colorForDiv(d)};">${d}</div>
+            <div><div class="hc-name">Division ${d}</div><div class="hc-sub">LTG</div></div>
+          </div>
+          <div class="hc-score">${now != null ? now.toFixed(1) : '—'}<span class="hc-score-of"> / 10</span></div>
+          <div class="hc-meta"><span>Last 14 days</span><span class="hc-trend ${tr.dir}">${tr.dir === 'up' ? '▲' : tr.dir === 'down' ? '▼' : '◆'} ${Math.abs(tr.delta).toFixed(2)}</span></div>
+        </div>
+      `);
+    }
+    grid.innerHTML = cards.join('');
+  }
+
+  function componentPct(c) { if (!c.expected) return 100; return Math.min(100, (c.done / c.expected) * 100); }
+  function monthLabel(d) { return new Date(d).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }); }
+
+  function openDetail(key) {
+    const overlay = document.getElementById('hDetailOverlay');
+    const el = document.getElementById('hDetail');
+    if (key === 'overall') {
+      const items = [];
+      for (let d = 1; d <= 10; d++) {
+        if (isVacantOn(d, TODAY)) { items.push(`<div class="hd-component"><div class="hd-comp-head"><div class="hd-comp-name" style="color:var(--muted);">Division ${d}</div><div class="hd-comp-count" style="color:var(--muted);">vacant</div></div></div>`); continue; }
+        const now = cache.series.perDiv[d][cache.series.perDiv[d].length - 1];
+        const col = colorForDiv(d);
+        items.push(`<div class="hd-component"><div class="hd-comp-head"><div class="hd-comp-name">Division ${d}</div><div class="hd-comp-count">${now != null ? now.toFixed(2) : '—'} / 10</div></div><div class="hd-comp-bar"><div style="width:${(now||0)*10}%;background:${col};"></div></div></div>`);
+      }
+      el.innerHTML = `<button class="hd-close" onclick="HEALTH.closeDetail()">✕</button>
+        <h2>District overall</h2>
+        <div class="hd-sub">Each division's current score. Vacant seats are excluded from the overall average.</div>
+        ${items.join('')}`;
+      overlay.classList.add('open');
+      return;
+    }
+    const div = Number(key);
+    const vacantNow = isVacantOn(div, TODAY);
+    if (vacantNow) {
+      el.innerHTML = `<button class="hd-close" onclick="HEALTH.closeDetail()">✕</button>
+        <h2>Division ${div}</h2>
+        <div class="hd-sub">Seat is currently vacant and is excluded from the chart and the district average.</div>`;
+      overlay.classList.add('open'); return;
+    }
+    const sc = scoreOn(div, TODAY);
+    if (!sc) { overlay.classList.remove('open'); return; }
+    const c = sc.components;
+    function rowItems(items, kind) {
+      // For NL/MRF show per-month items: on-time / late / missing
+      const subs = (kind === 'newsletter' ? data.newsletters : data.mrfs).filter(s => s.division === div);
+      return items.map(x => {
+        const match = subs.find(s => s.month === x.month);
+        if (!match) return `<span class="hd-item miss">${x.month}: missing</span>`;
+        const sub = new Date(match.submittedAt);
+        const onTime = sub <= x.dueOn;
+        return `<span class="hd-item ${onTime ? 'ok' : 'late'}">${x.month}: ${onTime ? 'on time' : 'late'}</span>`;
+      }).join('');
+    }
+    el.innerHTML = `
+      <button class="hd-close" onclick="HEALTH.closeDetail()">✕</button>
+      <h2>Division ${div}</h2>
+      <div class="hd-sub">Score as of ${TODAY.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}: <strong>${sc.total.toFixed(2)} / 10</strong></div>
+
+      <div class="hd-component">
+        <div class="hd-comp-head"><div class="hd-comp-name">Newsletters</div><div class="hd-comp-count">${c.newsletter.done} / ${c.newsletter.expected}</div></div>
+        <div class="hd-comp-bar"><div style="width:${componentPct(c.newsletter)}%;background:${colorForDiv(div)};"></div></div>
+        <div class="hd-items">${c.newsletter.expected ? rowItems(c.newsletter.items, 'newsletter') : '<span class="hd-item">None due yet</span>'}</div>
+      </div>
+
+      <div class="hd-component">
+        <div class="hd-comp-head"><div class="hd-comp-name">Monthly Report Forms</div><div class="hd-comp-count">${c.mrf.done} / ${c.mrf.expected}</div></div>
+        <div class="hd-comp-bar"><div style="width:${componentPct(c.mrf)}%;background:${colorForDiv(div)};"></div></div>
+        <div class="hd-items">${c.mrf.expected ? rowItems(c.mrf.items, 'mrf') : '<span class="hd-item">None due yet</span>'}</div>
+      </div>
+
+      <div class="hd-component">
+        <div class="hd-comp-head"><div class="hd-comp-name">DCM reports</div><div class="hd-comp-count">${c.dcm.done} / ${c.dcm.expected}</div></div>
+        <div class="hd-comp-bar"><div style="width:${componentPct(c.dcm)}%;background:${colorForDiv(div)};"></div></div>
+        <div class="hd-items"><span class="hd-item">Target cadence: ${DCM_TARGET_YEAR} per year, prorated.</span></div>
+      </div>
+
+      <div class="hd-component">
+        <div class="hd-comp-head"><div class="hd-comp-name">Committee work</div><div class="hd-comp-count">${c.committee.done} / ${c.committee.expected}</div></div>
+        <div class="hd-comp-bar"><div style="width:${componentPct(c.committee)}%;background:${colorForDiv(div)};"></div></div>
+        <div class="hd-items"><span class="hd-item">Target: ~${COMMITTEE_PER_MONTH} per month of active service.</span></div>
+      </div>
+    `;
+    overlay.classList.add('open');
+  }
+
+  function closeDetail() { document.getElementById('hDetailOverlay').classList.remove('open'); }
+
+  return { ensureLoaded, toggleLegend, openDetail, closeDetail };
+})();
+
+
 </script>
 </body>
 </html>

@@ -136,14 +136,15 @@ const AUTH = (() => {
 
   // Which panels each role sees inside the console.
   const CONSOLE_SECTIONS = {
-    webmaster:         ['compliance', 'log', 'boardmeetings'],
-    governor:          ['compliance', 'log', 'boardmeetings'],
-    editor:            ['compliance'],
-    'adult-treasurer': ['compliance', 'log', 'boardmeetings'],
-    'district-admin':  ['compliance', 'log', 'boardmeetings'],
-    treasurer:         ['boardmeetings'],   // board treasurer: reimbursements only
-    'adult-member':    ['boardmeetings'],   // adult board members: board meetings only
-    'international-trustee': ['compliance', 'log', 'boardmeetings'], // KCI trustee: full read-only oversight
+    webmaster:         ['compliance', 'health', 'log', 'boardmeetings'],
+    governor:          ['compliance', 'health', 'log', 'boardmeetings'],
+    editor:            ['compliance', 'health'],
+    secretary:         ['health'],
+    treasurer:         ['health', 'boardmeetings'],
+    'adult-treasurer': ['compliance', 'health', 'log', 'boardmeetings'],
+    'district-admin':  ['compliance', 'health', 'log', 'boardmeetings'],
+    'adult-member':    ['health', 'boardmeetings'],
+    'international-trustee': ['compliance', 'health', 'log', 'boardmeetings'],
   };
 
   function canAccessConsole() {
