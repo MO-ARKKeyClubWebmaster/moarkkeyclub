@@ -49,7 +49,9 @@ const COMMITTEE_PDF_PATH = 'dcc/committee-pdfs';
 //    but are never written to again.) ─────────────────────────────────
 const BOARD_MEETINGS_DIR         = 'dcc/data/board-meetings';
 const REIMBURSEMENTS_DIR         = 'dcc/data/reimbursements';
+const REIMBURSEMENTS_BACKUP_DIR  = 'dcc/data/reimbursements-backup';   // write-through mirror (data-loss safety)
 const REIMB_PDF_PATH             = 'dcc/reimbursement-pdfs';
+const REIMB_PDF_BACKUP_PATH      = 'dcc/reimbursement-pdfs-backup';
 const BOARD_MEETINGS_PATH_LEGACY = 'dcc/data/board-meetings.json';
 const REIMBURSEMENTS_PATH_LEGACY = 'dcc/data/reimbursements.json';
 // ── BOARD ROSTER (master list of everyone: names, titles, emails, photos) ──
@@ -1260,7 +1262,7 @@ async function sendReimbursements(body, env, wait) {
       createdAt: now, updatedAt: now,
       history: [{ at: now, event: 'sent', by: body._actorName || '' }],
     };
-    await ghWriteJSON(`${REIMBURSEMENTS_DIR}/${rec.id}.json`, rec, null, `Reimbursement sent: ${rec.officerName} for ${body.boardMeetingId}`, env);
+    await ghWriteJSONHardened(`${REIMBURSEMENTS_DIR}/${rec.id}.json`, rec, null, `Reimbursement sent: ${rec.officerName} for ${body.boardMeetingId}`, env, `${REIMBURSEMENTS_BACKUP_DIR}/${rec.id}.json`);
     created.push(rec);
     if (rec.contactEmail) wait(sendEmail(rec.contactEmail, 'Reimbursement form — immediate attention', emailReimbRequest(rec), env));
   }
@@ -1305,7 +1307,7 @@ async function updateReimbursement(id, body, env, wait, ip) {
     // Snapshot the filled PDF (unsigned) alongside the record.
     if (body.pdfData) {
       try {
-        await ghWritePDF(`${REIMB_PDF_PATH}/${id}.pdf`, body.pdfData, null, `Reimbursement PDF: ${rec.officerName}`, env);
+        await ghWritePDFHardened(`${REIMB_PDF_PATH}/${id}.pdf`, body.pdfData, null, `Reimbursement PDF: ${rec.officerName}`, env, `${REIMB_PDF_BACKUP_PATH}/${id}.pdf`);
         rec.pdfUrl = `/reimb-pdf/${id}`;
       } catch (e) { console.error('reimb pdf write failed:', e.message); }
     }
@@ -1358,7 +1360,7 @@ async function updateReimbursement(id, body, env, wait, ip) {
           // Overwrite with signed copy.
           const existing = await ghFetch(`${REIMB_PDF_PATH}/${id}.pdf`, 'GET', null, env);
           const existingSha = existing && existing.sha ? existing.sha : null;
-          await ghWritePDF(`${REIMB_PDF_PATH}/${id}.pdf`, body.pdfData, existingSha, `Signed reimbursement PDF: ${rec.officerName}`, env);
+          await ghWritePDFHardened(`${REIMB_PDF_PATH}/${id}.pdf`, body.pdfData, existingSha, `Signed reimbursement PDF: ${rec.officerName}`, env, `${REIMB_PDF_BACKUP_PATH}/${id}.pdf`);
           rec.pdfUrl = `/reimb-pdf/${id}`;
         } catch (e) { console.error('signed reimb pdf write failed:', e.message); }
       }
@@ -1381,22 +1383,10 @@ async function updateReimbursement(id, body, env, wait, ip) {
   }
 
   rec.updatedAt = now;
-  // Write, retrying on a sha conflict. Side effects (emails/log/PDF) already ran
-  // via waitUntil above, so we retry ONLY the write with a refreshed sha rather
-  // than re-running the whole handler (which would re-send emails).
-  for (let attempt = 0; attempt < 4; attempt++) {
-    try {
-      await ghWriteJSON(filePath, rec, sha, `Reimbursement ${body.action}: ${id}`, env);
-      return rec;
-    } catch (e) {
-      if (isShaConflict(e) && attempt < 3) {
-        const fresh = await ghReadJSON(filePath, env);
-        sha = fresh.sha;            // re-point at the current version and retry
-        continue;
-      }
-      throw e;
-    }
-  }
+  // Hardened write: sha-conflict retry + read-back verification + backup mirror.
+  // Side effects (emails/log/PDF) already ran via waitUntil above, so this only
+  // retries the write itself — it never re-runs the handler or re-sends emails.
+  await ghWriteJSONHardened(filePath, rec, sha, `Reimbursement ${body.action}: ${id}`, env, `${REIMBURSEMENTS_BACKUP_DIR}/${id}.json`);
   return rec;
 }
 
@@ -1608,6 +1598,57 @@ async function ghWritePDF(filePath, dataURL, sha, message, env) {
   return ghFetch(filePath, 'PUT', body, env);
 }
 async function ghDelete(filePath, sha, message, env) { return ghFetch(filePath, 'DELETE', { message, sha, branch: GITHUB_BRANCH }, env); }
+
+/* ════════════════════ HARDENED WRITES (financial data) ════════════════
+ * Used for reimbursements — the money path. A write is not considered done
+ * until it has: (1) landed on the primary file (with sha-conflict retry),
+ * (2) been read back and byte-verified, and (3) been mirrored to a backup
+ * path. If the primary ever corrupts or a stale manual upload clobbers it,
+ * the backup still holds the last good copy. */
+async function ghWriteJSONHardened(filePath, content, sha, message, env, backupPath) {
+  const want = JSON.stringify(content);
+  // 1 — write primary, retrying on sha conflict
+  let curSha = sha;
+  let lastErr = null;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try { await ghWriteJSON(filePath, content, curSha, message, env); lastErr = null; break; }
+    catch (e) {
+      lastErr = e;
+      if (isShaConflict(e) && attempt < 3) { const fresh = await ghReadJSON(filePath, env); curSha = fresh.sha; continue; }
+      throw e;
+    }
+  }
+  if (lastErr) throw lastErr;
+  // 2 — read back and verify it actually persisted intact
+  let ok = false;
+  for (let v = 0; v < 2; v++) {
+    const check = await ghReadJSON(filePath, env);
+    if (check.content && JSON.stringify(check.content) === want) { ok = true; break; }
+    // mismatch/empty → force a rewrite against the latest sha, then re-verify
+    await ghWriteJSON(filePath, content, check.sha, message + ' (reverify)', env);
+  }
+  if (!ok) throw new Error('Write verification failed for ' + filePath);
+  // 3 — mirror to backup (best-effort; a backup failure never blocks the primary)
+  if (backupPath) {
+    try { const b = await ghReadJSON(backupPath, env); await ghWriteJSON(backupPath, content, b.sha, message + ' (backup)', env); }
+    catch (e) { console.error('backup mirror failed for ' + backupPath + ':', e.message); }
+  }
+  return true;
+}
+
+async function ghWritePDFHardened(filePath, dataURL, sha, message, env, backupPath) {
+  await ghWritePDF(filePath, dataURL, sha, message, env);
+  // verify the blob is present and non-empty
+  const check = await ghFetch(filePath, 'GET', null, env);
+  if (!check || !(check.size > 0 || (check.content && check.content.trim().length))) {
+    throw new Error('PDF write verification failed for ' + filePath);
+  }
+  if (backupPath) {
+    try { const b = await ghFetch(backupPath, 'GET', null, env); await ghWritePDF(backupPath, dataURL, b && b.sha ? b.sha : null, message + ' (backup)', env); }
+    catch (e) { console.error('PDF backup mirror failed:', e.message); }
+  }
+  return true;
+}
 async function ghList(env) {
   const data = await ghFetch(DATA_PATH, 'GET', null, env);
   return (data && Array.isArray(data)) ? data.filter(f => f.name.endsWith('.json')) : [];

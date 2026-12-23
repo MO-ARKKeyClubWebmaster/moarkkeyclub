@@ -1670,6 +1670,10 @@ const HEALTH = (() => {
   }
 
   function render() {
+    // Move the detail overlay out of the transformed .page ancestor so its
+    // position:fixed covers the real viewport (fixes the broken blur/offset).
+    const ov = document.getElementById('hDetailOverlay');
+    if (ov && ov.parentElement !== document.body) document.body.appendChild(ov);
     cache.series = buildSeries();
     renderChart();
     renderLegend();

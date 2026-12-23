@@ -645,14 +645,26 @@ const REIMB = (() => {
     doc.setFont('helvetica', 'normal');
     const cvCols = [M, M + 150, M + 300, M + 470, W - M];
     const cvHead = ['From', 'To', 'Purpose', 'Miles'];
-    const drawRow = (cols, vals, yy, h) => {
+    // Row height grows to fit wrapped cell text so long addresses never
+    // overlap the next row. Returns the actual height used.
+    const drawRow = (cols, vals, yy, minH) => {
+      const lineH = 10;
+      const cellLines = vals.map((v, i) => {
+        const w = cols[i + 1] - cols[i] - 8;
+        return doc.splitTextToSize(String(v == null ? '' : v), w);
+      });
+      const maxLines = Math.max(1, ...cellLines.map(l => l.length));
+      const h = Math.max(minH, maxLines * lineH + 6);
       line(cols[0], yy, cols[cols.length - 1], yy);
       for (let i = 0; i < cols.length; i++) line(cols[i], yy, cols[i], yy + h);
       line(cols[0], yy + h, cols[cols.length - 1], yy + h);
-      vals.forEach((v, i) => doc.text(String(v == null ? '' : v).slice(0, 34), cols[i] + 4, yy + h - 5, { maxWidth: cols[i+1]-cols[i]-8 }));
+      cellLines.forEach((lines, i) => {
+        lines.forEach((ln, li) => doc.text(ln, cols[i] + 4, yy + 10 + li * lineH));
+      });
+      return h;
     };
-    doc.setFont('helvetica', 'bold'); drawRow(cvCols, cvHead, y, 16); doc.setFont('helvetica', 'normal'); y += 16;
-    for (let i = 0; i < 4; i++) { const r = cv[i] || {}; drawRow(cvCols, [r.from, r.to, r.purpose, r.miles || ''], y, 16); y += 16; }
+    doc.setFont('helvetica', 'bold'); let rh = drawRow(cvCols, cvHead, y, 16); doc.setFont('helvetica', 'normal'); y += rh;
+    for (let i = 0; i < 4; i++) { const r = cv[i] || {}; rh = drawRow(cvCols, [r.from, r.to, r.purpose, r.miles || ''], y, 16); y += rh; }
     y += 6;
     text('Total miles: ' + (Math.round(cvMiles * 10) / 10), 360, y);
     y += 14;
@@ -665,9 +677,9 @@ const REIMB = (() => {
     text('Details of miles driven for board meetings.', M, y); y += 6;
     doc.setFont('helvetica', 'normal');
     const bmCols = [M, M + 150, M + 300, M + 470, W - M];
-    doc.setFont('helvetica', 'bold'); drawRow(bmCols, ['From', 'To', 'Comment', 'Miles'], y, 16); doc.setFont('helvetica', 'normal'); y += 16;
-    drawRow(bmCols, [arr.from, arr.to, arr.comment, arr.miles || ''], y, 16); y += 16;
-    drawRow(bmCols, [dep.from, dep.to, dep.comment, dep.miles || ''], y, 16); y += 16;
+    doc.setFont('helvetica', 'bold'); rh = drawRow(bmCols, ['From', 'To', 'Comment', 'Miles'], y, 16); doc.setFont('helvetica', 'normal'); y += rh;
+    rh = drawRow(bmCols, [arr.from, arr.to, arr.comment, arr.miles || ''], y, 16); y += rh;
+    rh = drawRow(bmCols, [dep.from, dep.to, dep.comment, dep.miles || ''], y, 16); y += rh;
     y += 6;
     text('Total miles: ' + (Math.round(bmMiles * 10) / 10), 360, y); y += 14;
     text('Miles driven ' + (Math.round(bmMiles * 10) / 10) + '  x $.50 = $ ' + (bmMiles * RATE).toFixed(2), M, y);

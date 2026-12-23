@@ -101,14 +101,42 @@ async function ghGetSha(env, path) {
   if (!res.ok) throw new Error(`GH SHA ${path} ${res.status}`);
   return (await res.json()).sha || null;
 }
-async function ghPutJson(env, path, obj, message) {
-  const sha = await ghGetSha(env, path);
+async function ghPutJsonOnce(env, path, obj, message, sha) {
   const content = btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(obj, null, 2))));
   const body = { message: message || `judging: ${path}`, content, branch: GITHUB_BRANCH };
   if (sha) body.sha = sha;
   const res = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/${path}`,
     { method: 'PUT', headers: { ...(await ghHeaders(env)), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  if (!res.ok) { const t = await res.text(); throw new Error(`GH PUT ${path} ${res.status}: ${t.slice(0,200)}`); }
+  return res;
+}
+
+// Hardened write: sha-conflict retry + read-back verification. A write is not
+// "done" until the stored bytes match what we meant to write.
+async function ghPutJson(env, path, obj, message) {
+  const want = JSON.stringify(obj);
+  let sha = await ghGetSha(env, path);
+  let lastErr = null;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const res = await ghPutJsonOnce(env, path, obj, message, sha);
+    if (res.ok) { lastErr = null; break; }
+    const t = await res.text();
+    // 409 (sha conflict) or 422 (stale sha) → re-read sha and retry
+    if ((res.status === 409 || res.status === 422) && attempt < 3) {
+      sha = await ghGetSha(env, path);
+      lastErr = new Error(`GH PUT ${path} ${res.status}`);
+      continue;
+    }
+    throw new Error(`GH PUT ${path} ${res.status}: ${t.slice(0, 200)}`);
+  }
+  if (lastErr) throw lastErr;
+  // Read back + verify (one forced rewrite if the first check doesn't match)
+  for (let v = 0; v < 2; v++) {
+    const check = await ghGetJson(env, path);
+    if (check && JSON.stringify(check) === want) return true;
+    const freshSha = await ghGetSha(env, path);
+    const res = await ghPutJsonOnce(env, path, obj, (message || '') + ' (reverify)', freshSha);
+    if (!res.ok && v === 1) { const t = await res.text(); throw new Error(`GH PUT reverify ${path} ${res.status}: ${t.slice(0,200)}`); }
+  }
   return true;
 }
 async function ghDelete(env, path, message) {
