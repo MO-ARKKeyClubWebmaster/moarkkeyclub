@@ -4,5 +4,12 @@
     "action": "ADMIN_SSO",
     "by": "moarkkeyclubwebmaster@gmail.com",
     "role": "webmaster"
+  },
+  {
+    "ts": "2026-12-23T04:08:40.616Z",
+    "action": "EVENT_CREATE",
+    "by": "moarkkeyclubwebmaster@gmail.com",
+    "eventId": "evt_788233e67ccc49f35edb9e1a",
+    "name": "TESTEVENT1"
   }
 ]
