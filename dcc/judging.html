@@ -146,6 +146,16 @@ function renderEvents() {
     }).join('') + '</tbody></table></div></div>';
 }
 
+
+function _parseTimingStart(t) { if (!t) return ''; const m = String(t).match(/^(\d{1,2}:\d{2})/); return m ? m[1].padStart(5,'0') : ''; }
+function _parseTimingEnd(t) { if (!t) return ''; const m = String(t).match(/-\s*(\d{1,2}:\d{2})/); return m ? m[1].padStart(5,'0') : ''; }
+function _mergeTiming(el) {
+  const row = el.closest('tr'); if (!row) return;
+  const start = row.querySelector('[data-timing-start]').value;
+  const end = row.querySelector('[data-timing-end]').value;
+  row.querySelector('[data-f="timing"]').value = (start && end) ? (start + ' - ' + end) : (start || end || '');
+}
+
 function renderJudges() {
   const z = document.getElementById('judgesZone');
   if (Admin.judges.length === 0) { z.innerHTML = '<div class="empty-card"><h3>No judges yet</h3><p>' + (Admin.me.canWrite ? 'Click "Add judge" to get started.' : 'No judges to show.') + '</p></div>'; return; }
@@ -160,7 +170,14 @@ function renderJudges() {
           ${Admin.events.map(e => `<option value="${e.id}" ${j.eventId===e.id?'selected':''}>${esc(e.name)}</option>`).join('')}
         </select>
       </td>
-      <td><input ${ro?'readonly':''} data-f="timing" value="${esc(j.timing || '')}" placeholder="9:00-10:00"></td>
+      <td>
+        <div style="display:flex;gap:.3rem;align-items:center;min-width:200px;">
+          <input ${ro?'disabled':''} type="time" step="900" data-timing-start value="${_parseTimingStart(j.timing)}" style="padding:.4rem;font-size:.82rem;" oninput="_mergeTiming(this)">
+          <span style="color:var(--muted);font-size:.72rem;">to</span>
+          <input ${ro?'disabled':''} type="time" step="900" data-timing-end   value="${_parseTimingEnd(j.timing)}"   style="padding:.4rem;font-size:.82rem;" oninput="_mergeTiming(this)">
+          <input type="hidden" data-f="timing" value="${esc(j.timing || '')}">
+        </div>
+      </td>
       <td class="pw-cell"><input ${ro?'readonly':''} data-f="password" maxlength="5" inputmode="numeric" value="${esc(j.password)}"></td>
       <td class="pw-cell"><input ${ro?'readonly':''} data-f="confirmationId" value="${esc(j.confirmationId)}"></td>
       ${ro ? '' : '<td style="white-space:nowrap;"><button class="btn btn-primary btn-sm" onclick="saveJudge(this)">Save</button> <button class="btn btn-deny btn-sm" onclick="deleteJudge(this)">Delete</button></td>'}
@@ -188,7 +205,13 @@ function openAddJudge() {
       </div>
       <div class="field-row">
         <div class="field"><label class="form-label">Event</label><select id="n-event">${Admin.events.map(e => `<option value="${e.id}">${esc(e.name)}</option>`).join('')}</select></div>
-        <div class="field"><label class="form-label">Timing</label><input id="n-timing" placeholder="9:00 AM - 10:00 AM"></div>
+        <div class="field"><label class="form-label">Timing</label>
+          <div style="display:flex;gap:.5rem;align-items:center;">
+            <input id="n-timing-start" type="time" style="flex:1;" step="900">
+            <span style="color:var(--muted);font-weight:600;">to</span>
+            <input id="n-timing-end" type="time" style="flex:1;" step="900">
+          </div>
+        </div>
       </div>
       <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem;">
         <button class="btn btn-outline" onclick="this.closest('.modal-backdrop').remove()">Cancel</button>
@@ -197,13 +220,16 @@ function openAddJudge() {
     </div>`;
   document.body.appendChild(back);
   back.querySelector('#n-save').onclick = async (ev) => {
+    const ts = back.querySelector('#n-timing-start').value;
+    const te = back.querySelector('#n-timing-end').value;
+    const timing = (ts && te) ? `${ts} - ${te}` : (ts || te || '');
     const payload = {
       username: back.querySelector('#n-username').value.trim(),
       password: back.querySelector('#n-password').value.trim(),
       name: back.querySelector('#n-name').value.trim(),
       confirmationId: back.querySelector('#n-conf').value.trim(),
       eventId: back.querySelector('#n-event').value,
-      timing: back.querySelector('#n-timing').value.trim(),
+      timing,
     };
     try { await api('POST', '/admin/judges', payload); toast('Judge added', 'ok'); back.remove(); await renderAll(); }
     catch (e) { toast(e.message, 'err'); }
@@ -276,21 +302,65 @@ function compilePDF() {
   if (Admin.judges.length === 0) return toast('No judges to print', 'err');
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'letter' });
-  doc.setFont('times', 'normal');
-  doc.setFontSize(11);
-  const LH = 13; const X = 72;
+
+  // Group + number judges per event (001, 002, ...)
+  const judgeNumByEvent = new Map();
+  const getNum = (eventKey) => {
+    const n = (judgeNumByEvent.get(eventKey) || 0) + 1;
+    judgeNumByEvent.set(eventKey, n);
+    return String(n).padStart(3, '0');
+  };
+  // Stable sort: by event name then creation time
+  const sorted = [...Admin.judges].sort((a, b) =>
+    (a.eventName || 'z').localeCompare(b.eventName || 'z') ||
+    (a.createdAt || '').localeCompare(b.createdAt || '')
+  );
+
+  const LH = 13;      // 11pt single-spacing line height
+  const X  = 72;      // 1" left margin
+  const PW = doc.internal.pageSize.getWidth();
   let first = true;
-  for (const j of Admin.judges) {
+
+  for (const j of sorted) {
     if (!first) doc.addPage();
     first = false;
-    let y = 72;
-    doc.text(`JUDGE NAME: ${j.name}`, X, y); y += LH;
-    doc.text(`JUDGE PASSWORD: ${j.password}`, X, y); y += LH;
-    doc.text(`JUDGE CONFIRMATION ID: ${j.confirmationId}`, X, y); y += LH;
-    doc.text(`JUDGING EVENT: ${j.eventName || '—'}`, X, y); y += LH;
-    doc.text(`JUDGING TIMING: ${j.timing || '—'}`, X, y);
+
+    const eventKey = (j.eventId || 'none');
+    const eventName = (j.eventName || 'UNASSIGNED EVENT').toUpperCase();
+    const judgeNum  = getNum(eventKey);
+
+    // ── Professional header row ───────────────────────────────────────
+    doc.setFont('times', 'bold');
+    doc.setFontSize(9);
+    const headerParts = [
+      'JUDGING INFORMATION [CONFIDENTIAL]',
+      eventName,
+      'JUDGE ' + judgeNum,
+    ];
+    doc.text(headerParts.join('   |   '), X, 54);
+    // Thin rule under the header
+    doc.setDrawColor(60);
+    doc.setLineWidth(0.5);
+    doc.line(X, 60, PW - 72, 60);
+
+    // Small secondary line: issued date (right-aligned under the rule)
+    doc.setFont('times', 'italic');
+    doc.setFontSize(8);
+    const issued = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    doc.text('Issued ' + issued + ' · MO-ARK District, Key Club International', PW - 72, 72, { align: 'right' });
+
+    // ── Body (11pt Times New Roman, single-spaced, top-left) ─────────
+    doc.setFont('times', 'normal');
+    doc.setFontSize(11);
+    let y = 110;
+    doc.text('JUDGE NAME:            ' + (j.name || ''),            X, y); y += LH;
+    doc.text('JUDGE PASSWORD:        ' + (j.password || ''),        X, y); y += LH;
+    doc.text('JUDGE CONFIRMATION ID: ' + (j.confirmationId || ''),  X, y); y += LH;
+    doc.text('JUDGING EVENT:         ' + (j.eventName || '—'),      X, y); y += LH;
+    doc.text('JUDGING TIMING:        ' + (j.timing || '—'),         X, y);
   }
-  doc.save(`moark-judging-slips-${new Date().toISOString().slice(0,10)}.pdf`);
+
+  doc.save('moark-judging-slips-' + new Date().toISOString().slice(0, 10) + '.pdf');
 }
 </script>
 </body>
