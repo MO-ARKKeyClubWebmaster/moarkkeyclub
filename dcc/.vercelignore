@@ -2,6 +2,8 @@
 
 # Cloudflare Worker source (deployed in Cloudflare, never served from the web root)
 worker.js
+wrangler.toml
+.wrangler/
 *.bak
 
 # Operational / setup docs

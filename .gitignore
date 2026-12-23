@@ -8,3 +8,5 @@ cmp/.generated-secrets.txt
 cmp/.wrangler/
 judging/.generated-secrets.txt
 judging/.wrangler/
+dcc/.generated-secrets.txt
+dcc/.wrangler/

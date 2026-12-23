@@ -1,0 +1,21 @@
+name = "moark-portal-api"
+main = "worker.js"
+compatibility_date = "2026-12-17"
+workers_dev = true
+
+# IMPORTANT: no [assets] block on purpose.
+# The dcc/ folder's front-end (HTML/CSS/JS) is served by VERCEL, not Cloudflare.
+# This config deploys ONLY worker.js (the API backend) to the Worker, exactly as
+# the old dashboard copy-paste did. `npx wrangler deploy` from dcc/ now targets
+# moark-portal-api directly — no scaffold prompt, no accidental "dcc" worker.
+
+# Daily deadline reminders (runReminders) — 14:00 UTC / 8am Central.
+# Must stay declared here, or a wrangler deploy would REMOVE the cron trigger.
+[triggers]
+crons = ["0 14 * * *"]
+
+# Secrets (set once on the Worker; wrangler deploy preserves them — do NOT commit):
+#   AUTH_SECRET        64-hex HMAC session signing key (also shared to judging as DCC_AUTH_SECRET)
+#   GITHUB_TOKEN       classic PAT, repo scope — write access to the monorepo data branch
+#   RESEND_API_KEY     Resend email key (deadline reminders + reimbursement emails)
+#   GOOGLE_MAPS_API_KEY  Maps/geocoding for the mileage + reimbursement address lookups

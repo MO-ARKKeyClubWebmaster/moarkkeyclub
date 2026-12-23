@@ -1441,18 +1441,18 @@ const BM = (() => {
 // ═══════════════════════ LTG HEALTH ═══════════════════════════════════
 const HEALTH = (() => {
   // Term config — officer term runs DLC to DLC (March to March)
-  const TERM_START  = new Date('2026-03-10T00:00:00Z');   // DLC 2026 handoff
+  const TERM_START  = new Date('2026-05-01T00:00:00Z');   // Scoring starts here: terms began at DLC (Mar) but Mar+Apr had NO newsletters or MRFs due; first ones were May.
   const TERM_END    = new Date('2027-03-10T00:00:00Z');   // DLC 2027 handoff
   const TODAY       = new Date();
 
   // Deadline schedules (month name → deadline is the DAY of that month)
   //   Newsletter: skips Jun/Jul/Aug (summer break — no newsletter due)
   //   MRF:        monthly year-round (continues during summer so officers still get credit)
-  const NEWSLETTER_MONTHS = ['April','May','September','October','November','December','January','February','March'];
-  const MRF_MONTHS        = ['March','April','May','June','July','August','September','October','November','December','January','February'];
+  const NEWSLETTER_MONTHS = ['May','September','October','November','December','January','February','March'];
+  const MRF_MONTHS        = ['May','June','July','August','September','October','November','December','January','February'];
   const DEADLINE_DAY_NEWS = 10;
   const DEADLINE_DAY_MRF  = 15;
-  const DCM_TARGET_YEAR   = 6;
+  const DCM_TARGET_YEAR   = 4;
   const COMMITTEE_PER_MONTH = 1;           // one committee update per month of active service
   // Months where newsletter is NOT scored (so score stays stagnant through them)
   const NO_NEWSLETTER_MONTHS = new Set([5, 6, 7]);  // Jun(5), Jul(6), Aug(7) - JS zero-indexed
@@ -1495,7 +1495,7 @@ const HEALTH = (() => {
     10: { color: '#6E7781', shape: 'line'        },
   };
 
-  const WEIGHTS = { newsletter: 3.5, mrf: 3.5, dcm: 2.0, committee: 1.0 };
+  const WEIGHTS = { newsletter: 4.0, mrf: 4.0, dcm: 2.0 };   // committee work removed for now (too nuanced); still sums to 10
 
   // State
   let loaded = false;
@@ -1584,27 +1584,19 @@ const HEALTH = (() => {
     const mrfDone = countSubs(data.mrfs,        div, date, s => mrfDeadlines.find(x => x.month === s.month));
 
     // DCM: prorate target over the active year span up to today.
-    // Full year window = Aug 1 → Jul 31 (12 months). Expected by this date = (months elapsed in active window / 12) * DCM_TARGET_YEAR.
-    const yearEnd = new Date('2027-07-31T00:00:00Z');
-    const yearSpan = (yearEnd - TERM_START) / (1000 * 60 * 60 * 24);
+    // Prorate DCM_TARGET_YEAR across the active term (effectiveStart -> today vs full term span).
+    const yearSpan = (TERM_END - TERM_START) / (1000 * 60 * 60 * 24);  // May 2026 -> DLC 2027
     const activeSpan = Math.max(0, (date - effectiveStart) / (1000 * 60 * 60 * 24));
     const dcmExpected = Math.max(0, (activeSpan / yearSpan) * DCM_TARGET_YEAR);
     const dcmDone = data.dcms.filter(d => d.division === div && dateOnly(d.date || d.createdAt) <= date && new Date(d.date || d.createdAt) >= effectiveStart).length;
 
-    // Committee: expected ~1 per month of active service
-    const monthsActive = Math.max(0, activeSpan / 30.4);
-    const comExpected = monthsActive * COMMITTEE_PER_MONTH;
-    const comDone = data.committee.filter(c => c.division === div && dateOnly(c.submittedAt || c.createdAt) <= date && dateOnly(c.submittedAt || c.createdAt) >= effectiveStart).length;
-
     const nlScore  = nlDeadlines.length  ? Math.min(1, nlDone  / nlDeadlines.length)  : 1;
     const mrfScore = mrfDeadlines.length ? Math.min(1, mrfDone / mrfDeadlines.length) : 1;
     const dcmScore = dcmExpected > 0 ? Math.min(1, dcmDone / dcmExpected) : 1;
-    const comScore = comExpected > 0 ? Math.min(1, comDone / comExpected) : 1;
 
     const total = nlScore  * WEIGHTS.newsletter
                 + mrfScore * WEIGHTS.mrf
-                + dcmScore * WEIGHTS.dcm
-                + comScore * WEIGHTS.committee;
+                + dcmScore * WEIGHTS.dcm;
 
     return {
       total: +total.toFixed(2),
@@ -1612,7 +1604,6 @@ const HEALTH = (() => {
         newsletter: { done: nlDone,  expected: nlDeadlines.length,  weight: WEIGHTS.newsletter, items: nlDeadlines },
         mrf:        { done: mrfDone, expected: mrfDeadlines.length, weight: WEIGHTS.mrf,        items: mrfDeadlines },
         dcm:        { done: dcmDone, expected: +dcmExpected.toFixed(1), weight: WEIGHTS.dcm },
-        committee:  { done: comDone, expected: +comExpected.toFixed(1), weight: WEIGHTS.committee },
       },
       effectiveStart,
     };
@@ -1956,11 +1947,6 @@ const HEALTH = (() => {
         <div class="hd-items"><span class="hd-item">Target cadence: ${DCM_TARGET_YEAR} per year, prorated.</span></div>
       </div>
 
-      <div class="hd-component">
-        <div class="hd-comp-head"><div class="hd-comp-name">Committee work</div><div class="hd-comp-count">${c.committee.done} / ${c.committee.expected}</div></div>
-        <div class="hd-comp-bar"><div style="width:${componentPct(c.committee)}%;background:${colorForDiv(div)};"></div></div>
-        <div class="hd-items"><span class="hd-item">Target: ~${COMMITTEE_PER_MONTH} per month of active service.</span></div>
-      </div>
     `;
     overlay.classList.add('open');
   }
