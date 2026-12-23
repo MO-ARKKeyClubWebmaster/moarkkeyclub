@@ -143,13 +143,23 @@ async function audit(env, entry) {
 // DCC's moark-portal-api signs sessions with AUTH_SECRET using HMAC-SHA256
 // over a base64(JSON) payload. Format: "<b64body>.<hmac-b64>".
 // Here we mirror its b64 (standard, not url-safe) encoding to validate.
-function _dccB64FromStr(s) {
-  return btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+function _dccB64urlFromBytes(buf) {
+  const b = new Uint8Array(buf); let bin = '';
+  for (let i = 0; i < b.length; i++) bin += String.fromCharCode(b[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function _dccBytesFromB64url(str) {
+  str = String(str).replace(/-/g, '+').replace(/_/g, '/');
+  while (str.length % 4) str += '=';
+  const bin = atob(str);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
 }
 async function _dccHmac(msg, secret) {
   const key = await crypto.subtle.importKey('raw', te.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const sig = await crypto.subtle.sign('HMAC', key, te.encode(msg));
-  return btoa(String.fromCharCode(...new Uint8Array(sig)));
+  return _dccB64urlFromBytes(sig);
 }
 async function verifyDccToken(token, secret) {
   if (!token || typeof token !== 'string' || token.indexOf('.') < 0) return null;
@@ -160,11 +170,8 @@ async function verifyDccToken(token, secret) {
   const expected = await _dccHmac(body, secret);
   if (sig !== expected) return null;
   let payload;
-  try {
-    const decoded = atob(body);
-    const bytes = new Uint8Array([...decoded].map(c => c.charCodeAt(0)));
-    payload = JSON.parse(new TextDecoder().decode(bytes));
-  } catch (_) { return null; }
+  try { payload = JSON.parse(new TextDecoder().decode(_dccBytesFromB64url(body))); }
+  catch (_) { return null; }
   if (payload && payload.exp && Date.now() > payload.exp) return null;
   return payload;
 }
