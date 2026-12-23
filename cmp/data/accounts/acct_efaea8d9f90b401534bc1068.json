@@ -8,7 +8,13 @@
     "hash": "pP9CUS0SB5tweomri4bXXu5WN0ZUqwMI9OSDsr6UpqY",
     "iter": 10000
   },
-  "memberships": [],
+  "memberships": [
+    {
+      "clubId": "club_54f4e91ac9c6dde2a9d04bd6",
+      "role": "advisor",
+      "since": "2026-12-23T00:20:35.694Z"
+    }
+  ],
   "createdAt": "2026-12-22T23:44:53.538Z",
   "verifiedAt": "2026-12-23T00:19:48.547Z"
 }
