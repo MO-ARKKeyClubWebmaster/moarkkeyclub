@@ -9,6 +9,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="cmp.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <style>
   .dlc-subhead { font-weight:700; color:var(--navy); font-size:.92rem; margin:1.1rem 0 .3rem; }
   .dlc-opts { display:flex; flex-direction:column; gap:.4rem; }
@@ -18,6 +20,11 @@
   .dlc-save { font-size:.78rem; color:var(--muted); }
   .dlc-cert { display:flex; gap:.6rem; align-items:flex-start; font-size:.9rem; color:var(--text); margin-bottom:.9rem; line-height:1.5; cursor:pointer; }
   .dlc-cert input { width:auto; margin-top:.2rem; flex:none; }
+  .dlc-roster-row { display:flex; align-items:center; gap:.5rem; margin-bottom:.5rem; }
+  .dlc-roster-num { flex:none; width:1.6rem; text-align:right; color:var(--muted); font-size:.82rem; font-weight:700; }
+  .dlc-roster-row input { margin:0; }
+  .dlc-roster-del { flex:none; background:none; border:none; color:var(--muted); font-size:1.2rem; cursor:pointer; line-height:1; padding:0 .3rem; }
+  .dlc-roster-del:hover { color:var(--navy); }
 </style>
 </head>
 <body>
@@ -55,20 +62,33 @@
 
   document.getElementById('formTitle').textContent = form.title;
   if (form.intro) document.getElementById('formIntro').textContent = form.intro;
-
   const draftKey = `cmp_dlcdraft_${club.id}_${form.id}`;
 
+  // ---- field rendering ----
+  function rosterRow(cols, i, vals) {
+    vals = vals || {};
+    return `<div class="dlc-roster-row">
+      <span class="dlc-roster-num"></span>
+      ${cols.map((c, ci) => `<input data-col="${esc(c)}" placeholder="${esc(c)}" value="${esc(vals[c]||'')}" ${ci===0?'':'style="max-width:150px"'}>`).join('')}
+      <button type="button" class="dlc-roster-del" title="Remove">&times;</button>
+    </div>`;
+  }
   function fieldHTML(f) {
     if (f.type === 'subhead') return `<div class="dlc-subhead">${esc(f.label)}</div>`;
     const fid = 'f_' + f.name;
-    const lab = `<label class="form-label" for="${fid}">${esc(f.label)}</label>`;
+    const lab = f.label ? `<label class="form-label" for="${fid}">${esc(f.label)}</label>` : '';
     if (f.type === 'textarea') return `<div class="field">${lab}<textarea id="${fid}" data-name="${esc(f.name)}" rows="4"></textarea></div>`;
     if (f.type === 'date')     return `<div class="field">${lab}<input id="${fid}" data-name="${esc(f.name)}" type="date"></div>`;
     if (f.type === 'checkboxes') return `<div class="field">${lab}<div class="dlc-opts" data-name="${esc(f.name)}">${(f.options||[]).map(o=>`<label class="dlc-opt"><input type="checkbox" value="${esc(o)}"> ${esc(o)}</label>`).join('')}</div></div>`;
     if (f.type === 'radio')      return `<div class="field">${lab}<div class="dlc-opts dlc-opts-inline" data-name="${esc(f.name)}">${(f.options||[]).map(o=>`<label class="dlc-opt"><input type="radio" name="${fid}" value="${esc(o)}"> ${esc(o)}</label>`).join('')}</div></div>`;
+    if (f.type === 'roster') {
+      const cols = f.columns || [];
+      return `<div class="field dlc-roster" data-name="${esc(f.name)}" data-cols='${esc(JSON.stringify(cols))}'>
+        <div class="dlc-roster-rows">${[0,1,2].map(i=>rosterRow(cols,i)).join('')}</div>
+        <button type="button" class="btn btn-ghost btn-sm dlc-roster-add">+ Add row</button></div>`;
+    }
     return `<div class="field">${lab}<input id="${fid}" data-name="${esc(f.name)}" type="text"></div>`;
   }
-
   const sectionsHTML = form.sections.map(s => `
     ${s.heading ? `<div class="section-head"><div class="section-title">${esc(s.heading)}</div></div>` : ''}
     <div class="card" style="margin-bottom:1.25rem;"><div class="card-body">${s.fields.map(fieldHTML).join('')}</div></div>`).join('');
@@ -76,7 +96,7 @@
   root.innerHTML = `
     <form id="dlcForm">${sectionsHTML}</form>
     <div class="card"><div class="card-body" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
-      <span class="dlc-save" id="saveStatus">Your progress saves automatically on this device.</span>
+      <span class="dlc-save" id="saveStatus">Your progress saves automatically.</span>
       ${canSubmit ? '<button class="btn btn-primary" id="submitBtn">Review &amp; submit &rarr;</button>'
                   : '<span class="dlc-save">Only club officers can submit. Your draft is saved.</span>'}
     </div></div>`;
@@ -84,11 +104,31 @@
   const formEl = document.getElementById('dlcForm');
   const status = document.getElementById('saveStatus');
 
+  // roster add/remove + renumbering
+  function renumber(wrap) { wrap.querySelectorAll('.dlc-roster-num').forEach((n,i)=>{ n.textContent = (i+1)+'.'; }); }
+  formEl.querySelectorAll('.dlc-roster').forEach(wrap => renumber(wrap.querySelector('.dlc-roster-rows')));
+  formEl.addEventListener('click', (e) => {
+    if (e.target.classList.contains('dlc-roster-add')) {
+      const wrap = e.target.closest('.dlc-roster'); const cols = JSON.parse(wrap.dataset.cols);
+      const rows = wrap.querySelector('.dlc-roster-rows');
+      rows.insertAdjacentHTML('beforeend', rosterRow(cols)); renumber(rows); scheduleSave();
+    }
+    if (e.target.classList.contains('dlc-roster-del')) {
+      const rows = e.target.closest('.dlc-roster-rows'); e.target.closest('.dlc-roster-row').remove(); renumber(rows); scheduleSave();
+    }
+  });
+
+  // ---- collect / restore ----
   function collect() {
     const data = {};
     formEl.querySelectorAll('[data-name]').forEach(el => {
       const name = el.dataset.name;
-      if (el.classList.contains('dlc-opts')) {
+      if (el.classList.contains('dlc-roster')) {
+        const cols = JSON.parse(el.dataset.cols);
+        data[name] = [...el.querySelectorAll('.dlc-roster-row')].map(r => {
+          const o = {}; cols.forEach(c => { o[c] = (r.querySelector(`[data-col="${CSS.escape(c)}"]`)||{}).value || ''; }); return o;
+        }).filter(o => Object.values(o).some(v => v));
+      } else if (el.classList.contains('dlc-opts')) {
         const inputs = [...el.querySelectorAll('input')];
         if (inputs[0] && inputs[0].type === 'radio') { const c = inputs.find(i => i.checked); data[name] = c ? c.value : ''; }
         else data[name] = inputs.filter(i => i.checked).map(i => i.value);
@@ -101,7 +141,12 @@
       const wrap = formEl.querySelector(`[data-name="${CSS.escape(name)}"]`);
       if (!wrap) continue;
       const val = data[name];
-      if (wrap.classList.contains('dlc-opts')) {
+      if (wrap.classList.contains('dlc-roster')) {
+        const cols = JSON.parse(wrap.dataset.cols); const rowsEl = wrap.querySelector('.dlc-roster-rows');
+        const arr = Array.isArray(val) ? val : [];
+        rowsEl.innerHTML = (arr.length ? arr : [{}]).map(v => rosterRow(cols, 0, v)).join('');
+        renumber(rowsEl);
+      } else if (wrap.classList.contains('dlc-opts')) {
         const inputs = [...wrap.querySelectorAll('input')];
         if (inputs[0] && inputs[0].type === 'radio') { const c = inputs.find(i => i.value === val); if (c) c.checked = true; }
         else if (Array.isArray(val)) inputs.forEach(i => { if (val.includes(i.value)) i.checked = true; });
@@ -109,21 +154,62 @@
     }
   }
 
-  try { const saved = localStorage.getItem(draftKey); if (saved) restore(JSON.parse(saved)); } catch (_) {}
+  // ---- drafts: localStorage (instant) + KV (cross-device), newest wins ----
+  let localDraft = null;
+  try { const s = localStorage.getItem(draftKey); if (s) localDraft = JSON.parse(s); } catch (_) {}
+  if (localDraft && localDraft.data) restore(localDraft.data);
+  try {
+    const { draft } = await API.getDraft(form.id);
+    if (draft && draft.data && (!localDraft || (draft.at||0) > (localDraft.at||0))) restore(draft.data);
+  } catch (_) { /* KV off or offline — localStorage stands */ }
 
-  let timer;
+  let localTimer, kvTimer;
+  function saveLocal() { try { localStorage.setItem(draftKey, JSON.stringify({ data: collect(), at: Date.now() })); status.textContent = 'Draft saved ' + new Date().toLocaleTimeString(); } catch (_) {} }
+  function saveKv() { API.putDraft(form.id, { data: collect() }).catch(() => {}); }
   function scheduleSave() {
     status.textContent = 'Saving…';
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      try { localStorage.setItem(draftKey, JSON.stringify(collect())); status.textContent = 'Draft saved ' + new Date().toLocaleTimeString(); }
-      catch (_) { status.textContent = 'Could not save draft on this device.'; }
-    }, 400);
+    clearTimeout(localTimer); localTimer = setTimeout(saveLocal, 400);   // instant, per-device
+    clearTimeout(kvTimer);    kvTimer    = setTimeout(saveKv, 4000);     // debounced, cross-device (not per keystroke)
   }
   formEl.addEventListener('input', scheduleSave);
   formEl.addEventListener('change', scheduleSave);
+  window.addEventListener('pagehide', () => { try { localStorage.setItem(draftKey, JSON.stringify({ data: collect(), at: Date.now() })); } catch (_) {} saveKv(); });
 
   if (canSubmit) document.getElementById('submitBtn').addEventListener('click', openCertify);
+
+  // ---- branded filled PDF ----
+  function buildPdf(values) {
+    try {
+      const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit: 'pt', format: 'letter' });
+      const W = doc.internal.pageSize.getWidth(); const NAVY = [0,51,102], GOLD = [180,151,89], INK = [35,31,32];
+      const head = () => {
+        doc.setFillColor(...NAVY); doc.rect(0,0,W,44,'F'); doc.setFillColor(...GOLD); doc.rect(0,44,W,2.5,'F');
+        doc.setTextColor(255); doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.text('MO-ARK Key Club', 40, 28);
+        doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.text(form.title, W-40, 28, { align:'right' });
+      };
+      head();
+      doc.setTextColor(...INK); doc.setFont('helvetica','bold'); doc.setFontSize(15); doc.text(form.title, 40, 76);
+      doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(90,90,90);
+      doc.text(`${club.name || ''}  ·  Submitted by ${me.account.name}  ·  ${new Date().toLocaleDateString()}`, 40, 92);
+      let y = 110;
+      for (const s of form.sections) {
+        const rows = [], rosters = [];
+        for (const f of s.fields) {
+          if (f.type === 'subhead') continue;
+          const v = values[f.name];
+          if (f.type === 'roster') rosters.push({ cols: f.columns || [], data: Array.isArray(v) ? v : [] });
+          else rows.push([f.label, Array.isArray(v) ? v.join(', ') : (v || '')]);
+        }
+        if (s.heading) { if (y > 720) { doc.addPage(); y = 64; } doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(...NAVY); doc.text(s.heading, 40, y); y += 6; }
+        if (rows.length) { doc.autoTable({ startY: y + 4, head: [['Field','Response']], body: rows, theme:'striped', styles:{ fontSize:9, cellPadding:4, textColor:INK }, headStyles:{ fillColor:NAVY, textColor:255, fontSize:8 }, columnStyles:{ 0:{ cellWidth:180, textColor:[90,90,90] } }, margin:{ left:40, right:40 }, didDrawPage: head }); y = doc.lastAutoTable.finalY + 12; }
+        for (const rt of rosters) { const body = rt.data.map((r,i)=>[String(i+1), ...rt.cols.map(c=>r[c]||'')]); doc.autoTable({ startY: y + 4, head:[['#', ...rt.cols]], body: body.length ? body : [['','(none)','']], theme:'grid', styles:{ fontSize:9, cellPadding:4, textColor:INK }, headStyles:{ fillColor:NAVY, textColor:255, fontSize:8 }, columnStyles:{ 0:{ cellWidth:26 } }, margin:{ left:40, right:40 }, didDrawPage: head }); y = doc.lastAutoTable.finalY + 12; }
+      }
+      if (y > 735) { doc.addPage(); y = 64; }
+      doc.setFont('helvetica','italic'); doc.setFontSize(8); doc.setTextColor(110,110,110);
+      doc.text(`Certified accurate and submitted with authority by ${me.account.name} on ${new Date().toLocaleString()}.`, 40, y + 8);
+      return doc.output('datauristring').split(',')[1];
+    } catch (e) { return null; }
+  }
 
   function openCertify() {
     const { el, close } = CMP.modal(`
@@ -143,8 +229,11 @@
     go.onclick = async () => {
       CMP.loading(go, true);
       try {
-        await API.submitDlcForm(form.id, { clubId: club.id, formTitle: form.title, group: form.group, fields: collect(), certification: { accurate: true, authority: true } });
+        const values = collect();
+        const pdfBase64 = buildPdf(values);
+        await API.submitDlcForm(form.id, { clubId: club.id, formTitle: form.title, group: form.group, fields: values, certification: { accurate: true, authority: true }, pdfBase64 });
         try { localStorage.removeItem(draftKey); } catch (_) {}
+        API.putDraft(form.id, { data: null }).catch(() => {});
         close();
         root.innerHTML = `<div class="empty-card" style="border-color:var(--approved-border);background:var(--approved-bg);">
           <h3 style="color:var(--navy);">Submitted</h3>

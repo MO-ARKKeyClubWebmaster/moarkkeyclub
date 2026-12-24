@@ -167,7 +167,10 @@ function subCard(s) {
     <div style="display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;">
       <div><div style="font-weight:700;color:var(--navy);">${esc(s.formTitle)}</div>
         <div style="font-size:.82rem;color:var(--muted);margin-top:.15rem;">${esc(s.clubName || '(club)')} · ${esc(s.submittedByName || s.submittedBy)} · ${fmtDate(s.submittedAt)}</div></div>
-      <button class="btn btn-outline btn-sm" onclick="const d=this.closest('.card').querySelector('.sub-detail');d.style.display=d.style.display==='none'?'':'none';this.textContent=d.style.display==='none'?'View':'Hide';">View</button>
+      <div style="display:flex;gap:.4rem;flex:none;">
+        ${s.hasPdf ? `<button class="btn btn-ghost btn-sm" onclick="dlSubPdf('${s.id}', this)">PDF</button>` : ''}
+        <button class="btn btn-outline btn-sm" onclick="const d=this.closest('.card').querySelector('.sub-detail');d.style.display=d.style.display==='none'?'':'none';this.textContent=d.style.display==='none'?'View':'Hide';">View</button>
+      </div>
     </div>
     <div class="sub-detail" style="display:none;margin-top:.9rem;">
       <table class="cmp-table" style="font-size:.86rem;"><tbody>${rows || '<tr><td>(no fields)</td></tr>'}</tbody></table>
@@ -212,6 +215,17 @@ async function renderAdvisors() {
       </tbody>
     </table></div></div>`;
 }
+window.dlSubPdf = async (subId, btn) => {
+  const old = btn.textContent; btn.textContent = '…'; btn.disabled = true;
+  try {
+    const res = await fetch(CMP_API + '/dlc-sub-pdf/' + subId, { headers: { Authorization: 'Bearer ' + AUTH.getToken() } });
+    if (!res.ok) throw new Error('not found');
+    const blob = await res.blob(); const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = subId + '.pdf'; document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+  } catch (e) { toast('Could not download PDF', 'err'); }
+  btn.textContent = old; btn.disabled = false;
+};
 window.openAs = async (accountId, name) => {
   if (!confirm('Open the club portal signed in as ' + name + '?\n\nYou will have full advisor access. This is logged.')) return;
   try {

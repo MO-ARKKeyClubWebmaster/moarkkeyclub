@@ -22,6 +22,7 @@ const API = (() => {
 
   const get    = (p)        => req('GET',    p);
   const post   = (p, body)  => req('POST',   p, body || {});
+  const put    = (p, body)  => req('PUT',    p, body || {});
   const patch  = (p, body)  => req('PATCH',  p, body || {});
   const del    = (p)        => req('DELETE', p);
 
@@ -57,6 +58,8 @@ const API = (() => {
   const joinVerify                 = (body)             => post('/join/verify', body);
   const sendContact                = (body)             => post('/contact', body);
   const submitDlcForm              = (id, body)         => post('/dlc-forms/' + encodeURIComponent(id) + '/submit', body);
+  const getDraft                   = (id)               => get('/dlc-drafts/' + encodeURIComponent(id));
+  const putDraft                   = (id, body)         => put('/dlc-drafts/' + encodeURIComponent(id), body);
 
   return {
     get, post, patch, del,
@@ -69,6 +72,6 @@ const API = (() => {
     listForms, submitForm,
     listAnnouncements,
     listCertificates, issueCertificate, verifyCertificate,
-    leaderboard, joinStart, joinVerify, sendContact, submitDlcForm,
+    leaderboard, joinStart, joinVerify, sendContact, submitDlcForm, getDraft, putDraft,
   };
 })();

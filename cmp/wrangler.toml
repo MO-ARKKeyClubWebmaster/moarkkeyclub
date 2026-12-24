@@ -8,8 +8,20 @@ workers_dev = true
 [triggers]
 crons = ["0 14 * * *"]
 
+# Cross-device DLC form drafts live in this KV namespace.
+# ONE-TIME SETUP before the next deploy:
+#   npx wrangler kv namespace create DRAFTS
+# then paste the printed id below in place of REPLACE_WITH_KV_ID.
+# (If the id is left as-is, deploy will fail; drafts still work per-device via
+# the browser even without KV, so you can also just delete this block to skip
+# cross-device drafts for now.)
+[[kv_namespaces]]
+binding = "DRAFTS"
+id = "59e0f336a53146a0bcffcd1f1f5f7937"
+
 # Secrets to set (via `wrangler secret put <NAME>`):
 #   GITHUB_TOKEN        same value the moark-portal-api worker already uses
 #   RESEND_API_KEY      same value the moark-portal-api worker already uses
 #   JWT_SECRET          random 64-char hex string (see SETUP.md)
 #   MAGIC_LINK_SECRET   random 64-char hex string (see SETUP.md)
+#   DCC_AUTH_SECRET     same value as moark-portal-api's AUTH_SECRET (powers the DCC CMP app)

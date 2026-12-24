@@ -32,6 +32,7 @@ const P = {
   announcements:  'cmp/data/announcements',
   contacts:       'cmp/data/contacts',
   dlcSubs:        'cmp/data/dlc-submissions',
+  dlcSubPdfs:     'cmp/data/dlc-submission-pdfs',
   certificates:   'cmp/data/certificates',
   otp:            'cmp/data/otp',
   audit:          'cmp/logs/audit.json',
@@ -107,6 +108,19 @@ async function ghPutJson(env, path, obj, message) {
     const t = await res.text();
     throw new Error(`GitHub PUT ${path} ${res.status}: ${t.slice(0, 200)}`);
   }
+  return true;
+}
+
+// Store already-base64 content (e.g. a generated PDF) as a file.
+async function ghPutB64(env, path, b64, message) {
+  const existing = await ghGetSha(env, path);
+  const body = { message: message || `cmp: ${path}`, content: b64, branch: GITHUB_BRANCH };
+  if (existing) body.sha = existing;
+  const res = await fetch(
+    `https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/${path}`,
+    { method: 'PUT', headers: { ...(await ghHeaders(env)), 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+  );
+  if (!res.ok) { const t = await res.text(); throw new Error(`GitHub PUT ${path} ${res.status}: ${t.slice(0, 150)}`); }
   return true;
 }
 
@@ -1307,8 +1321,9 @@ async function routeSubmitDlcForm(env, request, formId, body) {
     fields: body.fields || {},
     certification: { accurate: true, authority: true, at: new Date().toISOString(), by: me.email, byName: me.name },
     submittedBy: me.email, submittedByName: me.name, submittedAt: new Date().toISOString(),
-    status: 'submitted',
+    status: 'submitted', hasPdf: false,
   };
+  if (body.pdfBase64) { try { await ghPutB64(env, `${P.dlcSubPdfs}/${sub.id}.pdf`, body.pdfBase64, `cmp: dlc pdf ${sub.id}`); sub.hasPdf = true; } catch (_) {} }
   await ghPutJson(env, `${P.dlcSubs}/${sub.id}.json`, sub, `cmp: dlc ${sub.formId} ${club ? club.name : ''}`);
   const html = `<p><strong>${escHtml(sub.formTitle)}</strong> submitted by ${escHtml(me.name)} (${escHtml(me.email)})`
     + `${club ? ' for ' + escHtml(club.name) : ''}.</p><p>Open it in the DCC Club Management Portal.</p>`;
@@ -1330,6 +1345,40 @@ async function routeAdminDlcSubmissions(env, request) {
   return ok({ submissions: items });
 }
 
+// ── Cross-device DLC form drafts (Cloudflare KV). Falls back to a no-op if the
+// DRAFTS KV namespace isn't bound, so the frontend's localStorage still works.
+function draftKey(me, formId) {
+  const clubId = (me.memberships && me.memberships[0] && me.memberships[0].clubId) || 'none';
+  return `draft:${me.id}:${clubId}:${formId}`;
+}
+async function routeGetDraft(env, request, formId) {
+  const me = await getAuth(env, request);
+  if (!me) return err('Not authenticated', 401);
+  if (!env.DRAFTS) return ok({ draft: null });
+  const raw = await env.DRAFTS.get(draftKey(me, formId));
+  return ok({ draft: raw ? JSON.parse(raw) : null });
+}
+async function routePutDraft(env, request, formId, body) {
+  const me = await getAuth(env, request);
+  if (!me) return err('Not authenticated', 401);
+  if (!env.DRAFTS) return ok({ saved: false, kv: false });
+  const key = draftKey(me, formId);
+  if (body.data == null) { await env.DRAFTS.delete(key); return ok({ cleared: true }); }
+  await env.DRAFTS.put(key, JSON.stringify({ data: body.data, at: Date.now() }), { expirationTtl: 60 * 60 * 24 * 60 });
+  return ok({ saved: true, kv: true });
+}
+async function routeServeDlcPdf(env, request, id) {
+  const admin = await getDccAdmin(env, request);
+  if (!admin) return new Response('Not authorized', { status: 403, headers: CORS });
+  const res = await fetch(
+    `https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/${P.dlcSubPdfs}/${id}.pdf?ref=${GITHUB_BRANCH}`,
+    { headers: await ghHeaders(env, 'application/vnd.github.raw') }
+  );
+  if (!res.ok) return new Response('Not found', { status: 404, headers: CORS });
+  const buf = await res.arrayBuffer();
+  return new Response(buf, { status: 200, headers: { ...CORS, 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="${id}.pdf"` } });
+}
+
 // ══ ROUTER ══════════════════════════════════════════════════════════════
 export default {
   async fetch(request, env, ctx) {
@@ -1337,7 +1386,7 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '') || '/';
     let body = {};
-    if (['POST', 'PATCH', 'DELETE'].includes(request.method)) {
+    if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method)) {
       try { body = await request.json(); } catch (_) { body = {}; }
     }
     try {
@@ -1402,6 +1451,11 @@ export default {
       if (path === '/contact' && request.method === 'POST') return await routeSubmitContact(env, request, body);
       if ((m = path.match(/^\/dlc-forms\/([^\/]+)\/submit$/)) && request.method === 'POST') return await routeSubmitDlcForm(env, request, decodeURIComponent(m[1]), body);
       if (path === '/admin/dlc-submissions' && request.method === 'GET') return await routeAdminDlcSubmissions(env, request);
+      if ((m = path.match(/^\/dlc-drafts\/([^\/]+)$/))) {
+        if (request.method === 'GET') return await routeGetDraft(env, request, decodeURIComponent(m[1]));
+        if (request.method === 'PUT') return await routePutDraft(env, request, decodeURIComponent(m[1]), body);
+      }
+      if ((m = path.match(/^\/dlc-sub-pdf\/([^\/]+)$/)) && request.method === 'GET') return await routeServeDlcPdf(env, request, m[1]);
       if (path === '/admin/stats' && request.method === 'GET') return await routeAdminStats(env, request);
       if (path === '/admin/advisors' && request.method === 'GET') return await routeAdminAdvisors(env, request);
       if (path === '/admin/impersonate' && request.method === 'POST') return await routeAdminImpersonate(env, request, body);
