@@ -85,5 +85,11 @@
     "date": "2026-12-24",
     "judgeCount": 2,
     "eventCount": 2
+  },
+  {
+    "ts": "2026-12-24T22:47:18.705Z",
+    "action": "ADMIN_SSO",
+    "by": "moarkkeyclubwebmaster@gmail.com",
+    "role": "webmaster"
   }
 ]
