@@ -132,7 +132,7 @@ const AUTH = (() => {
 
   // ── CONSOLE ACCESS ───────────────────────────────────────────────────
   // Roles that can open the console at all.
-  const CONSOLE_ROLES = ['webmaster', 'editor', 'governor', 'adult-treasurer', 'district-admin', 'treasurer', 'adult-member', 'international-trustee'];
+  const CONSOLE_ROLES = ['webmaster', 'editor', 'governor', 'secretary', 'adult-treasurer', 'district-admin', 'treasurer', 'adult-member', 'international-trustee'];
 
   // Which panels each role sees inside the console.
   const CONSOLE_SECTIONS = {
