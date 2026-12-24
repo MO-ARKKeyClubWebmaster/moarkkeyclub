@@ -88,5 +88,13 @@
     "ts": "2026-12-24T22:42:07.370Z",
     "action": "LOGIN_OK",
     "email": "moarkkeyclubwebmaster+advisor@gmail.com"
+  },
+  {
+    "ts": "2026-12-24T22:42:36.016Z",
+    "action": "IMPERSONATE",
+    "target": "moarkkeyclubwebmaster+advisor@gmail.com",
+    "targetId": "acct_efaea8d9f90b401534bc1068",
+    "by": "moarkkeyclubwebmaster@gmail.com",
+    "role": "webmaster"
   }
 ]
