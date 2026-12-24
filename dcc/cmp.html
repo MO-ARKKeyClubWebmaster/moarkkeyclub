@@ -160,7 +160,9 @@ async function renderDLC() {
   main.innerHTML = html;
 }
 function subCard(s) {
-  const rows = Object.entries(s.fields || {}).map(([k, v]) =>
+  const fields = s.fields || {};
+  const hasFields = Object.keys(fields).length > 0;
+  const rows = Object.entries(fields).map(([k, v]) =>
     `<tr><td style="color:var(--muted);width:42%;vertical-align:top;">${esc(k)}</td><td>${esc(Array.isArray(v) ? v.join(', ') : v)}</td></tr>`).join('');
   const cert = s.certification || {};
   return `<div class="card" style="margin-bottom:1rem;"><div class="card-body">
@@ -168,14 +170,13 @@ function subCard(s) {
       <div><div style="font-weight:700;color:var(--navy);">${esc(s.formTitle)}</div>
         <div style="font-size:.82rem;color:var(--muted);margin-top:.15rem;">${esc(s.clubName || '(club)')} · ${esc(s.submittedByName || s.submittedBy)} · ${fmtDate(s.submittedAt)}</div></div>
       <div style="display:flex;gap:.4rem;flex:none;">
-        ${s.hasPdf ? `<button class="btn btn-ghost btn-sm" onclick="dlSubPdf('${s.id}', this)">PDF</button>` : ''}
-        <button class="btn btn-outline btn-sm" onclick="const d=this.closest('.card').querySelector('.sub-detail');d.style.display=d.style.display==='none'?'':'none';this.textContent=d.style.display==='none'?'View':'Hide';">View</button>
+        ${s.hasPdf ? `<button class="btn btn-primary btn-sm" onclick="dlSubPdf('${s.id}', this)">Download PDF</button>` : '<span style="font-size:.78rem;color:var(--muted);align-self:center;">no file</span>'}
+        ${hasFields ? `<button class="btn btn-outline btn-sm" onclick="const d=this.closest('.card').querySelector('.sub-detail');d.style.display=d.style.display==='none'?'':'none';this.textContent=d.style.display==='none'?'Data':'Hide';">Data</button>` : ''}
       </div>
     </div>
-    <div class="sub-detail" style="display:none;margin-top:.9rem;">
-      <table class="cmp-table" style="font-size:.86rem;"><tbody>${rows || '<tr><td>(no fields)</td></tr>'}</tbody></table>
-      <div style="font-size:.76rem;color:var(--muted);margin-top:.6rem;">Certified accurate, with authority to submit, by ${esc(cert.byName || cert.by || '')}${cert.at ? ' on ' + fmtDate(cert.at) : ''}.</div>
-    </div></div></div>`;
+    <div style="font-size:.76rem;color:var(--muted);margin-top:.5rem;">Certified accurate, with authority to submit, by ${esc(cert.byName || cert.by || '')}${cert.at ? ' on ' + fmtDate(cert.at) : ''}.</div>
+    ${hasFields ? `<div class="sub-detail" style="display:none;margin-top:.9rem;"><table class="cmp-table" style="font-size:.86rem;"><tbody>${rows}</tbody></table></div>` : ''}
+  </div></div>`;
 }
 
 async function renderContacts() {
