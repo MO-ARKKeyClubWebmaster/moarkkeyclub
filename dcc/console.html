@@ -639,8 +639,12 @@ async function saveRoster(){
   }catch(e){ st.textContent='Error: '+e.message; }
 }
 
-switchTab(DEFAULT_TAB);
-if (CAN('compliance')) loadAll();
+// Defer the initial tab-open until the whole inline script has executed, so the
+// modules defined later in it (BM ~L993, HEALTH ~L1442) are initialized before a
+// default tab that uses them opens. Without this, any role whose default tab is
+// Health (secretary, treasurer, adult-member) hit a temporal-dead-zone error on
+// HEALTH and the chart never rendered — the panel showed but stayed blank.
+setTimeout(function () { switchTab(DEFAULT_TAB); if (CAN('compliance')) loadAll(); }, 0);
 
 // ── HELPERS ───────────────────────────────────────────────────────────────
 function fmtDate(iso) { return new Date(iso).toLocaleDateString('en-US', {month:'short',day:'numeric',year:'numeric'}); }
