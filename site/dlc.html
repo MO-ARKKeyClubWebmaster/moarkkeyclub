@@ -335,6 +335,22 @@
 
   @media(max-width:1024px){.dlc-hero-inner{grid-template-columns:1fr;gap:2.5rem;}.packet-card{flex-direction:column;gap:1.5rem;}.footer-top{grid-template-columns:1fr 1fr;}}
   @media(max-width:768px){.nav-links{display:none;}.nav-toggle{display:flex;}.dlc-actions{flex-direction:column;}.footer-top{grid-template-columns:1fr;}}
+
+  /* DLC FORMS & APPLICATIONS (moved from Resources) */
+  .forms-bg{background:var(--cream);padding:5rem 1.5rem;}
+  .forms-inner{max-width:1200px;margin:0 auto;}
+  .forms-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2rem;margin-top:2.5rem;}
+  .forms-group{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:1.75rem;}
+  .forms-group h4{font-family:var(--ff-display);font-size:1.125rem;color:var(--navy);margin-bottom:1.25rem;padding-bottom:0.75rem;border-bottom:2px solid var(--gold);}
+  .form-link{display:flex;align-items:flex-start;gap:0.625rem;padding:0.625rem 0;font-size:0.875rem;color:var(--blue);font-weight:500;border-bottom:1px solid var(--border);transition:color var(--transition);}
+  .form-link:last-child{border-bottom:none;}
+  .form-link:hover{color:var(--navy);}
+  .form-link::before{content:'→';font-size:0.75rem;line-height:1.5;flex:0 0 auto;opacity:0.6;transition:transform var(--transition),opacity var(--transition);}
+  .form-link:hover::before{transform:translateX(3px);opacity:1;}
+  .examples-btn{display:inline-flex;align-items:center;gap:0.5rem;margin-top:1rem;padding:0.75rem 1.125rem;background:var(--gold);color:var(--navy);font-weight:700;font-size:0.875rem;border-radius:var(--radius-sm);transition:all var(--transition);align-self:flex-start;}
+  .examples-btn:hover{background:var(--gold-lt);transform:translateY(-2px);box-shadow:0 4px 12px rgba(200,150,42,0.4);}
+  @media(max-width:1024px){.forms-grid{grid-template-columns:1fr 1fr;}}
+  @media(max-width:768px){.forms-grid{grid-template-columns:1fr;}}
 </style>
 <link rel="stylesheet" href="paper-revision.css?v=4">
 <link rel="stylesheet" href="paper-v2.css?v=9">
@@ -384,7 +400,7 @@
         <div class="nav-dropdown">
           <a href="dlc.html">DLC 2027</a>
           <a href="dlc.html#calendar">Event Calendar</a>
-          <a href="resources.html#forms">DLC Forms</a>
+          <a href="dlc.html#forms">DLC Forms</a>
         </div>
       </li>
       <li><a href="contact.html" class="nav-cta nav-link">Contact Us</a></li>
@@ -431,7 +447,7 @@
         <div class="dlc-theme-text">Patriotic - Red, White & You — Making a Difference</div>
       </div>
       <div class="dlc-actions">
-        <a href="resources.html#forms" class="btn btn-primary">
+        <a href="dlc.html#forms" class="btn btn-primary">
           DLC Forms &amp; Registration
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
         </a>
@@ -482,9 +498,10 @@
 
 <!-- WHAT IS DLC -->
 <nav class="section-tabs" aria-label="DLC sections">
-  <div class="section-tabs-inner" data-count="3">
+  <div class="section-tabs-inner" data-count="4">
     <a href="#overview" class="section-tab active">DLC Overview</a>
     <a href="#packet" class="section-tab">Info Packet</a>
+    <a href="#forms" class="section-tab">Forms</a>
     <a href="#calendar" class="section-tab">Calendar</a>
   </div>
 </nav>
@@ -513,9 +530,86 @@
       <h3 style="font-family:var(--ff-display);font-size:1.25rem;color:var(--navy);margin-bottom:0.375rem;">Access All DLC Forms</h3>
       <p style="font-size:0.875rem;color:var(--muted);">Registration, awards, contests, candidate packets, and distinguished club member forms — all in one place.</p>
     </div>
-    <a href="resources.html#forms" style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.875rem 1.75rem;background:var(--navy);color:var(--white);font-weight:700;border-radius:var(--radius-sm);font-size:0.9375rem;white-space:nowrap;transition:all var(--transition);" onmouseover="this.style.background='var(--blue)'" onmouseout="this.style.background='var(--navy)'">
+    <a href="dlc.html#forms" style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.875rem 1.75rem;background:var(--navy);color:var(--white);font-weight:700;border-radius:var(--radius-sm);font-size:0.9375rem;white-space:nowrap;transition:all var(--transition);" onmouseover="this.style.background='var(--blue)'" onmouseout="this.style.background='var(--navy)'">
       View All Forms →
     </a>
+  </div>
+</div>
+
+<!-- DLC FORMS & APPLICATIONS -->
+<div class="forms-bg" id="forms">
+  <div class="forms-inner">
+    <div class="section-label fade-in">DLC 2027</div>
+    <h2 class="section-title fade-in">Forms &amp; <em>Applications</em></h2>
+    <p style="font-size:1rem;color:var(--muted);line-height:1.7;max-width:60ch;margin-top:0.5rem;" class="fade-in">All forms due <strong>February 1st, 2027</strong> unless stated otherwise. All paper forms (PDFs) to be turned in at DLC. Submitting by Feb 1st allows your chapter to appear on the back of the DLC t-shirt.</p>
+
+    <div class="forms-grid">
+      <div class="forms-group fade-in">
+        <h4>Registration</h4>
+        <a href="/forms/25-certificate-of-club-elections.pdf" class="form-link" target="_blank">Certificate of Club Elections</a>
+        <a href="/forms/23-code-of-conduct.pdf" class="form-link" target="_blank">Code of Conduct Form</a>
+        <a href="/forms/18-delegate-certification.pdf" class="form-link" target="_blank">Delegate Certification Form</a>
+        <a href="/forms/24-conference-registration.pdf" class="form-link" target="_blank">Conference Registration Form</a>
+        <a href="/forms/19-hotel-registration.pdf" class="form-link" target="_blank">Hotel Registration Form</a>
+        <a href="/forms/22-medical-release.pdf" class="form-link" target="_blank">Medical Release Form</a>
+        <a href="/forms/26-ad-sales.pdf" class="form-link" target="_blank">Ad Sales Form</a>
+      </div>
+
+      <div class="forms-group fade-in">
+        <h4>Awards</h4>
+        <a href="/forms/31-member-of-the-year.pdf" class="form-link" target="_blank">Member of the Year Award</a>
+        <a href="/forms/27-public-relations.pdf" class="form-link" target="_blank">Public Relations Award</a>
+        <a href="/forms/29-single-service.pdf" class="form-link" target="_blank">Single Service Award</a>
+        <a href="/forms/21-major-emphasis.pdf" class="form-link" target="_blank">Major Emphasis Award</a>
+        <a href="/forms/30-annual-achievement-report.pdf" class="form-link" target="_blank">Annual Achievement Report</a>
+        <a href="/forms/20-key-of-honor.pdf" class="form-link" target="_blank">Key of Honor Nomination</a>
+        <a href="/forms/28-signature-project.pdf" class="form-link" target="_blank">Signature Project</a>
+        <a href="/forms/32-outstanding-advisor.pdf" class="form-link" target="_blank">Outstanding Faculty Advisor/Kiwanis Sponsor Award</a>
+      </div>
+
+      <div class="forms-group fade-in">
+        <h4>Contests</h4>
+        <a href="/forms/07-year-in-review.pdf" class="form-link" target="_blank">Year in Review Contest</a>
+        <a href="/forms/05-talent-contest.pdf" class="form-link" target="_blank">Talent Contest Entry</a>
+        <a href="/forms/04-show-your-k.pdf" class="form-link" target="_blank">Show Your K Contest</a>
+        <a href="/forms/06-video-contest.pdf" class="form-link" target="_blank">Video Contest Entry</a>
+        <a href="/forms/03-oratory-contest.pdf" class="form-link" target="_blank">Oratory Contest Entry</a>
+        <a href="/forms/01-nondigital-poster.pdf" class="form-link" target="_blank">Nondigital Poster Submission (PDF)</a>
+        <a href="/forms/02-digital-poster.pdf" class="form-link" target="_blank">Digital Poster Submission</a>
+        <a href="past-contest-examples.html" class="examples-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5,3 19,12 5,21 5,3"/></svg>
+          Past Contest Examples
+        </a>
+      </div>
+
+      <div class="forms-group fade-in">
+        <h4>District Candidate Packets</h4>
+        <a href="/forms/17-webmaster-candidate-packet.pdf" class="form-link" target="_blank">Webmaster's Cand. Packet</a>
+        <a href="/forms/16-treasurer-candidate-packet.pdf" class="form-link" target="_blank">Treasurer's Cand. Packet</a>
+        <a href="/forms/15-secretary-candidate-packet.pdf" class="form-link" target="_blank">Secretary's Cand. Packet</a>
+        <a href="/forms/12-editor-candidate-packet.pdf" class="form-link" target="_blank">Editor's Cand. Packet</a>
+        <a href="/forms/13-governor-candidate-packet.pdf" class="form-link" target="_blank">Governor's Cand. Packet</a>
+        <a href="/forms/14-lt-governor-candidate-packet.pdf" class="form-link" target="_blank">Lt. Governor's Cand. Packet</a>
+        <p style="font-size:0.8rem;color:var(--muted);margin-top:0.75rem;">All candidates must sign the Reimbursement and Calendar agreement found in their respective packets.</p>
+      </div>
+
+      <div class="forms-group fade-in">
+        <h4>Distinguished Club Member Forms</h4>
+        <a href="/forms/11-distinguished-vice-president.pdf" class="form-link" target="_blank">Distinguished Vice President</a>
+        <a href="/forms/10-distinguished-treasurer.pdf" class="form-link" target="_blank">Distinguished Treasurer</a>
+        <a href="/forms/09-distinguished-secretary.pdf" class="form-link" target="_blank">Distinguished Secretary</a>
+        <a href="/forms/08-distinguished-president.pdf" class="form-link" target="_blank">Distinguished President</a>
+      </div>
+
+      <div class="forms-group fade-in" style="background:var(--navy);color:var(--white);">
+        <h4 style="color:var(--gold-lt);border-color:rgba(200,150,42,0.4);">Quick Links</h4>
+        <a href="dlc.html" class="form-link" style="color:rgba(255,255,255,0.7);border-color:rgba(255,255,255,0.1);">DLC Overview &amp; Info</a>
+        <a href="dlc.html#calendar" class="form-link" style="color:rgba(255,255,255,0.7);border-color:rgba(255,255,255,0.1);">Event Calendar</a>
+        <a href="newsletters.html" class="form-link" style="color:rgba(255,255,255,0.7);border-color:rgba(255,255,255,0.1);">District Newsletters</a>
+        <a href="our-district.html#board" class="form-link" style="color:rgba(255,255,255,0.7);border-color:rgba(255,255,255,0.1);">District Board</a>
+        <a href="contact.html" class="form-link" style="color:rgba(255,255,255,0.7);border-color:rgba(255,255,255,0.1);">Contact Us</a>
+      </div>
+    </div>
   </div>
 </div>
 
