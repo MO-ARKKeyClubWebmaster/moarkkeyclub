@@ -31,6 +31,7 @@ const P = {
   formSubs:       'cmp/data/form-submissions',
   announcements:  'cmp/data/announcements',
   contacts:       'cmp/data/contacts',
+  dlcSubs:        'cmp/data/dlc-submissions',
   certificates:   'cmp/data/certificates',
   otp:            'cmp/data/otp',
   audit:          'cmp/logs/audit.json',
@@ -1287,6 +1288,48 @@ async function routeSubmitContact(env, request, body) {
   return ok({ contact: { id: contact.id } });
 }
 
+// A DLC form submission from a club officer. The form schema lives in the
+// frontend (dlc-forms.json); the worker just records what was submitted,
+// with the certification acknowledgments, and notifies the district.
+async function routeSubmitDlcForm(env, request, formId, body) {
+  const me = await getAuth(env, request);
+  if (!me) return err('Not authenticated', 401);
+  if (!(me.memberships || []).some(m => OFFICER_ROLES.includes(m.role))) return err('Only club officers can submit forms', 403);
+  const clubId = body.clubId || (me.memberships && me.memberships[0] && me.memberships[0].clubId);
+  if (!clubId) return err('No club on your account');
+  const club = await ghGetJson(env, `${P.clubs}/${clubId}.json`);
+  const cert = body.certification || {};
+  if (!cert.accurate || !cert.authority) return err('Both certification acknowledgments are required');
+  const sub = {
+    id: randomId('dlcsub'),
+    formId, formTitle: body.formTitle || formId, group: body.group || null,
+    clubId, clubName: club ? club.name : null, school: club ? club.school : null,
+    fields: body.fields || {},
+    certification: { accurate: true, authority: true, at: new Date().toISOString(), by: me.email, byName: me.name },
+    submittedBy: me.email, submittedByName: me.name, submittedAt: new Date().toISOString(),
+    status: 'submitted',
+  };
+  await ghPutJson(env, `${P.dlcSubs}/${sub.id}.json`, sub, `cmp: dlc ${sub.formId} ${club ? club.name : ''}`);
+  const html = `<p><strong>${escHtml(sub.formTitle)}</strong> submitted by ${escHtml(me.name)} (${escHtml(me.email)})`
+    + `${club ? ' for ' + escHtml(club.name) : ''}.</p><p>Open it in the DCC Club Management Portal.</p>`;
+  await sendEmail(env, CONTACT_NOTIFY, `DLC form submitted: ${sub.formTitle}`, html, `${sub.formTitle} submitted by ${me.name} (${me.email})`).catch(() => {});
+  await audit(env, { action: 'DLC_SUBMIT', id: sub.id, formId, clubId, by: me.email });
+  return ok({ submission: { id: sub.id } });
+}
+
+async function routeAdminDlcSubmissions(env, request) {
+  const admin = await getDccAdmin(env, request);
+  if (!admin) return err('Not authorized', 403);
+  const items = [];
+  for (const f of await ghListDir(env, P.dlcSubs)) {
+    if (!f.name.endsWith('.json')) continue;
+    const s = await ghGetJson(env, `${P.dlcSubs}/${f.name}`);
+    if (s) items.push(s);
+  }
+  items.sort((a, b) => (b.submittedAt || '').localeCompare(a.submittedAt || ''));
+  return ok({ submissions: items });
+}
+
 // ══ ROUTER ══════════════════════════════════════════════════════════════
 export default {
   async fetch(request, env, ctx) {
@@ -1357,6 +1400,8 @@ export default {
       if (path === '/announcements' && request.method === 'POST') return await routeCreateAnnouncement(env, request, body);
       if ((m = path.match(/^\/announcements\/([^\/]+)$/)) && request.method === 'DELETE') return await routeDeleteAnnouncement(env, request, m[1]);
       if (path === '/contact' && request.method === 'POST') return await routeSubmitContact(env, request, body);
+      if ((m = path.match(/^\/dlc-forms\/([^\/]+)\/submit$/)) && request.method === 'POST') return await routeSubmitDlcForm(env, request, decodeURIComponent(m[1]), body);
+      if (path === '/admin/dlc-submissions' && request.method === 'GET') return await routeAdminDlcSubmissions(env, request);
       if (path === '/admin/stats' && request.method === 'GET') return await routeAdminStats(env, request);
       if (path === '/admin/advisors' && request.method === 'GET') return await routeAdminAdvisors(env, request);
       if (path === '/admin/impersonate' && request.method === 'POST') return await routeAdminImpersonate(env, request, body);

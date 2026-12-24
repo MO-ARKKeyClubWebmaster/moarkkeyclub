@@ -141,18 +141,38 @@ window.delAnnounce = async (id) => {
   catch (e) { toast(e.message, 'err'); }
 };
 
-function renderDLC() {
-  main.innerHTML = `
-    <div class="section-head"><div class="section-title">DLC Registration Forms</div></div>
-    <div class="empty-card" style="margin-bottom:1.75rem;">
-      <h3>Registration forms open soon</h3>
-      <p>Submitted DLC registration forms from clubs will appear here.</p>
+async function renderDLC() {
+  main.innerHTML = loader('Loading submissions');
+  let subs = [];
+  try { subs = (await api('GET', '/admin/dlc-submissions')).submissions || []; }
+  catch (e) { main.innerHTML = errCard(e); return; }
+  if (!subs.length) { main.innerHTML = '<div class="empty-card"><h3>No submissions yet</h3><p>DLC forms submitted by clubs show up here, grouped by type.</p></div>'; return; }
+  const GROUPS = [['registration', 'Registration Forms'], ['candidate', 'Candidate Packets'], ['distinguished', 'Distinguished Club Officer'], ['competition', 'Competition Forms']];
+  const known = GROUPS.map(g => g[0]);
+  let html = '';
+  for (const [g, label] of GROUPS) {
+    const list = subs.filter(s => s.group === g);
+    if (!list.length) continue;
+    html += `<div class="section-head"><div class="section-title">${label}</div></div>` + list.map(subCard).join('');
+  }
+  const other = subs.filter(s => !known.includes(s.group));
+  if (other.length) html += `<div class="section-head"><div class="section-title">Other</div></div>` + other.map(subCard).join('');
+  main.innerHTML = html;
+}
+function subCard(s) {
+  const rows = Object.entries(s.fields || {}).map(([k, v]) =>
+    `<tr><td style="color:var(--muted);width:42%;vertical-align:top;">${esc(k)}</td><td>${esc(Array.isArray(v) ? v.join(', ') : v)}</td></tr>`).join('');
+  const cert = s.certification || {};
+  return `<div class="card" style="margin-bottom:1rem;"><div class="card-body">
+    <div style="display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;">
+      <div><div style="font-weight:700;color:var(--navy);">${esc(s.formTitle)}</div>
+        <div style="font-size:.82rem;color:var(--muted);margin-top:.15rem;">${esc(s.clubName || '(club)')} · ${esc(s.submittedByName || s.submittedBy)} · ${fmtDate(s.submittedAt)}</div></div>
+      <button class="btn btn-outline btn-sm" onclick="const d=this.closest('.card').querySelector('.sub-detail');d.style.display=d.style.display==='none'?'':'none';this.textContent=d.style.display==='none'?'View':'Hide';">View</button>
     </div>
-    <div class="section-head"><div class="section-title">DLC Competition Forms</div></div>
-    <div class="empty-card">
-      <h3>Competition forms open soon</h3>
-      <p>Submitted DLC contest and award entries from clubs will appear here.</p>
-    </div>`;
+    <div class="sub-detail" style="display:none;margin-top:.9rem;">
+      <table class="cmp-table" style="font-size:.86rem;"><tbody>${rows || '<tr><td>(no fields)</td></tr>'}</tbody></table>
+      <div style="font-size:.76rem;color:var(--muted);margin-top:.6rem;">Certified accurate, with authority to submit, by ${esc(cert.byName || cert.by || '')}${cert.at ? ' on ' + fmtDate(cert.at) : ''}.</div>
+    </div></div></div>`;
 }
 
 async function renderContacts() {

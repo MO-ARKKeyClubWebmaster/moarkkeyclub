@@ -886,3 +886,9 @@ textarea { min-height: 110px; line-height: 1.55; resize: vertical; }
 
 /* Sub-tabs rendered as links */
 .tabs a.tab { text-decoration:none; }
+
+/* DLC form link rows */
+.form-link { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.85rem .25rem; border-bottom:1px solid var(--border-lt); color:var(--navy); text-decoration:none; font-weight:600; font-size:.95rem; transition:color .15s; }
+.form-link:last-child { border-bottom:none; }
+.form-link:hover { color:var(--blue); }
+.form-link-arrow { color:var(--gold); font-weight:700; }

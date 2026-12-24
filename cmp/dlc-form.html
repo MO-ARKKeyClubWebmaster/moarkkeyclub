@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" type="image/png" href="Key%20Club%20Logo.png">
+<title>DLC Form | MO-ARK CMP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cmp.css">
+<style>
+  .dlc-subhead { font-weight:700; color:var(--navy); font-size:.92rem; margin:1.1rem 0 .3rem; }
+  .dlc-opts { display:flex; flex-direction:column; gap:.4rem; }
+  .dlc-opts-inline { flex-direction:row; gap:1.25rem; flex-wrap:wrap; }
+  .dlc-opt { display:flex; align-items:center; gap:.5rem; font-weight:400; text-transform:none; letter-spacing:0; color:var(--text); font-size:.9rem; cursor:pointer; margin:0; }
+  .dlc-opt input { width:auto; }
+  .dlc-save { font-size:.78rem; color:var(--muted); }
+  .dlc-cert { display:flex; gap:.6rem; align-items:flex-start; font-size:.9rem; color:var(--text); margin-bottom:.9rem; line-height:1.5; cursor:pointer; }
+  .dlc-cert input { width:auto; margin-top:.2rem; flex:none; }
+</style>
+</head>
+<body>
+<nav class="topnav"></nav>
+<div class="page fade-in">
+  <div class="page-header">
+    <div>
+      <a href="/competitions" style="font-size:.82rem;color:var(--blue);font-weight:600;text-decoration:none;">&larr; All DLC forms</a>
+      <h1 class="page-title" id="formTitle" style="margin-top:.4rem;">DLC Form</h1>
+      <p class="page-desc" id="formIntro"></p>
+    </div>
+  </div>
+  <div id="root"><div class="loader"><div class="spinner-lg"></div><div class="loader-label">Loading form</div></div></div>
+</div>
+<script src="api.js"></script>
+<script src="auth.js"></script>
+<script src="cmp.js"></script>
+<script>
+(async function () {
+  if (!AUTH.requireAuth()) return;
+  CMP.mountNav('competitions');
+  const root = document.getElementById('root');
+  const esc = CMP.escapeHtml;
+  const id = CMP.qs('id');
+  const me = await AUTH.refreshMe();
+  if (!me || !me.clubs.length) { root.innerHTML = '<div class="empty-card"><h3>No club</h3><p>Register your club first.</p></div>'; return; }
+  const club = me.clubs[0];
+  const canSubmit = CMP.isOfficer(club.myRole);
+
+  let forms;
+  try { forms = await (await fetch('/dlc-forms.json')).json(); }
+  catch (e) { root.innerHTML = '<div class="empty-card"><h3>Could not load forms</h3></div>'; return; }
+  const form = forms.find(f => f.id === id);
+  if (!form) { root.innerHTML = '<div class="empty-card"><h3>Form not found</h3><p><a href="/competitions">Back to DLC forms</a></p></div>'; return; }
+
+  document.getElementById('formTitle').textContent = form.title;
+  if (form.intro) document.getElementById('formIntro').textContent = form.intro;
+
+  const draftKey = `cmp_dlcdraft_${club.id}_${form.id}`;
+
+  function fieldHTML(f) {
+    if (f.type === 'subhead') return `<div class="dlc-subhead">${esc(f.label)}</div>`;
+    const fid = 'f_' + f.name;
+    const lab = `<label class="form-label" for="${fid}">${esc(f.label)}</label>`;
+    if (f.type === 'textarea') return `<div class="field">${lab}<textarea id="${fid}" data-name="${esc(f.name)}" rows="4"></textarea></div>`;
+    if (f.type === 'date')     return `<div class="field">${lab}<input id="${fid}" data-name="${esc(f.name)}" type="date"></div>`;
+    if (f.type === 'checkboxes') return `<div class="field">${lab}<div class="dlc-opts" data-name="${esc(f.name)}">${(f.options||[]).map(o=>`<label class="dlc-opt"><input type="checkbox" value="${esc(o)}"> ${esc(o)}</label>`).join('')}</div></div>`;
+    if (f.type === 'radio')      return `<div class="field">${lab}<div class="dlc-opts dlc-opts-inline" data-name="${esc(f.name)}">${(f.options||[]).map(o=>`<label class="dlc-opt"><input type="radio" name="${fid}" value="${esc(o)}"> ${esc(o)}</label>`).join('')}</div></div>`;
+    return `<div class="field">${lab}<input id="${fid}" data-name="${esc(f.name)}" type="text"></div>`;
+  }
+
+  const sectionsHTML = form.sections.map(s => `
+    ${s.heading ? `<div class="section-head"><div class="section-title">${esc(s.heading)}</div></div>` : ''}
+    <div class="card" style="margin-bottom:1.25rem;"><div class="card-body">${s.fields.map(fieldHTML).join('')}</div></div>`).join('');
+
+  root.innerHTML = `
+    <form id="dlcForm">${sectionsHTML}</form>
+    <div class="card"><div class="card-body" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
+      <span class="dlc-save" id="saveStatus">Your progress saves automatically on this device.</span>
+      ${canSubmit ? '<button class="btn btn-primary" id="submitBtn">Review &amp; submit &rarr;</button>'
+                  : '<span class="dlc-save">Only club officers can submit. Your draft is saved.</span>'}
+    </div></div>`;
+
+  const formEl = document.getElementById('dlcForm');
+  const status = document.getElementById('saveStatus');
+
+  function collect() {
+    const data = {};
+    formEl.querySelectorAll('[data-name]').forEach(el => {
+      const name = el.dataset.name;
+      if (el.classList.contains('dlc-opts')) {
+        const inputs = [...el.querySelectorAll('input')];
+        if (inputs[0] && inputs[0].type === 'radio') { const c = inputs.find(i => i.checked); data[name] = c ? c.value : ''; }
+        else data[name] = inputs.filter(i => i.checked).map(i => i.value);
+      } else data[name] = el.value;
+    });
+    return data;
+  }
+  function restore(data) {
+    for (const name in data) {
+      const wrap = formEl.querySelector(`[data-name="${CSS.escape(name)}"]`);
+      if (!wrap) continue;
+      const val = data[name];
+      if (wrap.classList.contains('dlc-opts')) {
+        const inputs = [...wrap.querySelectorAll('input')];
+        if (inputs[0] && inputs[0].type === 'radio') { const c = inputs.find(i => i.value === val); if (c) c.checked = true; }
+        else if (Array.isArray(val)) inputs.forEach(i => { if (val.includes(i.value)) i.checked = true; });
+      } else wrap.value = val;
+    }
+  }
+
+  try { const saved = localStorage.getItem(draftKey); if (saved) restore(JSON.parse(saved)); } catch (_) {}
+
+  let timer;
+  function scheduleSave() {
+    status.textContent = 'Saving…';
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      try { localStorage.setItem(draftKey, JSON.stringify(collect())); status.textContent = 'Draft saved ' + new Date().toLocaleTimeString(); }
+      catch (_) { status.textContent = 'Could not save draft on this device.'; }
+    }, 400);
+  }
+  formEl.addEventListener('input', scheduleSave);
+  formEl.addEventListener('change', scheduleSave);
+
+  if (canSubmit) document.getElementById('submitBtn').addEventListener('click', openCertify);
+
+  function openCertify() {
+    const { el, close } = CMP.modal(`
+      <h3 style="font-family:var(--ff-display);font-size:1.3rem;color:var(--navy);margin-bottom:.4rem;">Submit ${esc(form.title)}</h3>
+      <p style="color:var(--muted);font-size:.88rem;margin-bottom:1rem;">Please confirm before submitting:</p>
+      <label class="dlc-cert"><input type="checkbox" id="cert1"> I certify that all information on this form is accurate and complete, and I understand it cannot be changed after it is submitted.</label>
+      <label class="dlc-cert"><input type="checkbox" id="cert2"> I acknowledge that I have the authority to submit this form on behalf of my club, and that everything disclosed is accurate.</label>
+      <p style="color:var(--muted);font-size:.8rem;margin:.2rem 0 1rem;">If something must be corrected later, use “Contact the district” from the menu.</p>
+      <div style="display:flex;justify-content:flex-end;gap:.5rem;">
+        <button class="btn btn-ghost" id="cert-cancel">Cancel</button>
+        <button class="btn btn-primary" id="cert-go" disabled>Submit form</button>
+      </div>`);
+    const c1 = el.querySelector('#cert1'), c2 = el.querySelector('#cert2'), go = el.querySelector('#cert-go');
+    const upd = () => { go.disabled = !(c1.checked && c2.checked); };
+    c1.onchange = upd; c2.onchange = upd;
+    el.querySelector('#cert-cancel').onclick = close;
+    go.onclick = async () => {
+      CMP.loading(go, true);
+      try {
+        await API.submitDlcForm(form.id, { clubId: club.id, formTitle: form.title, group: form.group, fields: collect(), certification: { accurate: true, authority: true } });
+        try { localStorage.removeItem(draftKey); } catch (_) {}
+        close();
+        root.innerHTML = `<div class="empty-card" style="border-color:var(--approved-border);background:var(--approved-bg);">
+          <h3 style="color:var(--navy);">Submitted</h3>
+          <p>The district has your ${esc(form.title)}. Submissions can’t be edited. If something must change, use “Contact the district” from the menu.</p>
+          <a href="/competitions" class="btn btn-primary" style="margin-top:1rem;">Back to DLC forms</a></div>`;
+      } catch (e) { CMP.toast(e.message, 'err'); CMP.loading(go, false); }
+    };
+  }
+})();
+</script>
+</body>
+</html>

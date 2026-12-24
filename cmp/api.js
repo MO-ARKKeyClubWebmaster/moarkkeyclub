@@ -56,6 +56,7 @@ const API = (() => {
   const joinStart                  = (body)             => post('/join/start', body);
   const joinVerify                 = (body)             => post('/join/verify', body);
   const sendContact                = (body)             => post('/contact', body);
+  const submitDlcForm              = (id, body)         => post('/dlc-forms/' + encodeURIComponent(id) + '/submit', body);
 
   return {
     get, post, patch, del,
@@ -68,6 +69,6 @@ const API = (() => {
     listForms, submitForm,
     listAnnouncements,
     listCertificates, issueCertificate, verifyCertificate,
-    leaderboard, joinStart, joinVerify, sendContact,
+    leaderboard, joinStart, joinVerify, sendContact, submitDlcForm,
   };
 })();

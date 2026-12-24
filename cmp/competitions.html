@@ -16,29 +16,49 @@
   <div class="page-header">
     <div>
       <h1 class="page-title">District <em>Leadership Conference</em></h1>
-      <p class="page-desc">Submit your club's DLC paperwork here. Registration and competition forms open closer to the conference.</p>
+      <p class="page-desc">Fill out and submit your club's DLC paperwork here. Your progress saves as you go.</p>
     </div>
   </div>
-
-  <div class="section-head"><div class="section-title">DLC Registration Forms</div></div>
-  <div class="empty-card" style="margin-bottom:1.75rem;">
-    <h3>Registration forms open soon</h3>
-    <p>Your club's DLC registration forms will be filled out and submitted here.</p>
-  </div>
-
-  <div class="section-head"><div class="section-title">DLC Competition Forms</div></div>
-  <div class="empty-card">
-    <h3>Competition forms open soon</h3>
-    <p>Your club's DLC contest and award entries will be filled out and submitted here.</p>
-  </div>
+  <div id="root"><div class="loader"><div class="spinner-lg"></div><div class="loader-label">Loading forms</div></div></div>
 </div>
 <script src="api.js"></script>
 <script src="auth.js"></script>
 <script src="cmp.js"></script>
 <script>
-(function () {
+(async function () {
   if (!AUTH.requireAuth()) return;
   CMP.mountNav('competitions');
+  const root = document.getElementById('root');
+  const esc = CMP.escapeHtml;
+
+  let forms = [];
+  try { forms = await (await fetch('/dlc-forms.json')).json(); } catch (_) {}
+
+  const GROUP_META = [
+    ['registration',  'DLC Registration Forms',           'Submit these for your club and members attending DLC.'],
+    ['candidate',     'State Officer Candidate Packets',  'Optional, for members running for a district office.'],
+    ['distinguished', 'Distinguished Club Officer Forms', 'Recognition for outstanding club officers.'],
+  ];
+
+  function linkRow(f) {
+    return `<a class="form-link" href="/dlc-form?id=${encodeURIComponent(f.id)}"><span>${esc(f.title)}</span><span class="form-link-arrow">&rarr;</span></a>`;
+  }
+
+  let html = '';
+  for (const [group, title, desc] of GROUP_META) {
+    const groupForms = forms.filter(f => f.group === group);
+    html += `<div class="section-head"><div class="section-title">${title}</div></div>
+      <p class="page-desc" style="margin:-.5rem 0 1rem;">${desc}</p>
+      <div class="card" style="margin-bottom:1.75rem;"><div class="card-body" style="display:flex;flex-direction:column;gap:.1rem;">
+        ${groupForms.map(linkRow).join('')}
+        ${group === 'registration' ? '<div class="form-link" style="pointer-events:none;opacity:.55;"><span>Conference Registration Form</span><span style="font-size:.78rem;">coming soon</span></div>' : ''}
+      </div></div>`;
+  }
+
+  html += `<div class="section-head"><div class="section-title">DLC Competition Forms</div></div>
+    <div class="empty-card"><h3>Competition forms open soon</h3><p>Contest and award entries will be filled out and submitted here.</p></div>`;
+
+  root.innerHTML = html;
 })();
 </script>
 </body>
