@@ -1150,7 +1150,7 @@ async function cronRemindAdvisors(env) {
 // We verify that token here with the shared DCC AUTH_SECRET (set as
 // env.DCC_AUTH_SECRET) and only allow these roles.
 const CMP_ADMIN_ROLES = ['webmaster', 'governor', 'international-trustee', 'adult-treasurer', 'district-admin', 'adult-member'];
-const CONTACT_NOTIFY  = [ADMIN_EMAIL]; // add governor/DA addresses here when confirmed
+const CONTACT_NOTIFY  = ['clanderson8247@sbcglobal.net', 'moarkkeyclubgovernor@gmail.com', 'moarkkeyclubwebmaster@gmail.com']; // District Administrator, Governor, Webmaster
 
 function escHtml(s) { return String(s == null ? '' : s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])); }
 
