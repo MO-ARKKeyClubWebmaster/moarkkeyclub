@@ -387,6 +387,14 @@
       .hd-item.ok { background: var(--approved-bg); color: var(--approved-text); border-color: var(--approved-border); }
       .hd-item.late { background: var(--pending-editor-bg); color: var(--pending-editor-text); border-color: var(--pending-editor-border); }
       .hd-item.miss { background: var(--denied-bg); color: var(--denied-text); border-color: var(--denied-border); }
+      .dcm-track { position: relative; display: flex; gap: 4px; height: 20px; margin: .4rem 0 .35rem; }
+      .dcm-seg { flex: 1; border-radius: 5px; background: var(--bg-2); border: 1px solid var(--border); }
+      .dcm-seg.done { border: none; }
+      .dcm-seg.overdue { background: var(--denied-bg); border-color: var(--denied-border); }
+      .dcm-marker { position: absolute; top: -3px; bottom: -3px; width: 3px; background: var(--navy); border-radius: 2px; transform: translateX(-1.5px); box-shadow: 0 0 0 2px #fff; }
+      .dcm-slots { display: flex; gap: 4px; margin-bottom: .55rem; }
+      .dcm-slot { flex: 1; text-align: center; font-size: .72rem; font-weight: 700; color: var(--navy); display: flex; flex-direction: column; line-height: 1.25; }
+      .dcm-slot small { font-weight: 500; color: var(--muted); font-size: .66rem; }
       .hd-close { background: none; border: none; font-size: 1.4rem; color: var(--muted); cursor: pointer; float: right; padding: 0; line-height: 1; }
     </style>
 
@@ -397,7 +405,7 @@
         <option value="90">Last 90 days</option>
         <option value="30">Last 30 days</option>
       </select>
-      <span style="color:var(--muted);font-size:.82rem;">Each LTG gets a 0-10 score based on their <strong>paperwork cadence</strong> — Newsletters (3.5), MRFs (3.5), DCM reports (2), Committee reports (1). Not a quality judgment.</span>
+      <span style="color:var(--muted);font-size:.82rem;">Each LTG gets a 0-10 score based on their <strong>paperwork cadence</strong> — Newsletters (4), MRFs (4), DCM reports (2). On-time counts full; late loses credit by the day. Not a quality judgment.</span>
     </div>
 
     <div class="health-chart-card">
@@ -1461,6 +1469,23 @@ const HEALTH = (() => {
   const LATE_FLOOR            = 0.40;    // …but never below 40% — late-but-done always beats never done
   const RECENT_WINDOW_DAYS    = 14;      // "recent form" headline = trailing 14 days
   const DCM_TARGET_YEAR   = 4;
+  // ── DCM schedule — PUT IN STONE. 4 DCMs, all due by Feb 1, one held over summer.
+  // "Expected by now" = how many of these dates have passed; the bar marks it.
+  const DCM_SCHEDULE = [
+    { label: 'Summer', dueOn: new Date('2026-09-01T00:00:00Z'), summer: true },
+    { label: 'Fall',   dueOn: new Date('2026-11-01T00:00:00Z') },
+    { label: 'Winter', dueOn: new Date('2026-12-15T00:00:00Z') },
+    { label: 'Final',  dueOn: new Date('2027-02-01T00:00:00Z') },
+  ];
+  // Div 4 (Bethany) seated after summer → still owes 4, but the summer slot moves
+  // into the school year (no summer requirement for her).
+  const DCM_SCHEDULE_DIV4 = [
+    { label: 'DCM 1', dueOn: new Date('2026-11-01T00:00:00Z') },
+    { label: 'DCM 2', dueOn: new Date('2026-12-15T00:00:00Z') },
+    { label: 'DCM 3', dueOn: new Date('2027-01-15T00:00:00Z') },
+    { label: 'DCM 4', dueOn: new Date('2027-02-01T00:00:00Z') },
+  ];
+  function dcmScheduleFor(div) { return div === 4 ? DCM_SCHEDULE_DIV4 : DCM_SCHEDULE; }
   const COMMITTEE_PER_MONTH = 1;           // one committee update per month of active service
   // Months where newsletter is NOT scored (so score stays stagnant through them)
   const NO_NEWSLETTER_MONTHS = new Set([5, 6, 7]);  // Jun(5), Jul(6), Aug(7) - JS zero-indexed
@@ -1626,11 +1651,11 @@ const HEALTH = (() => {
     const nlCounted  = nlGraded.filter(g => g.score !== null);
     const mrfCounted = mrfGraded.filter(g => g.score !== null);
 
-    // DCM: prorate target over the active year span up to today.
-    // Prorate DCM_TARGET_YEAR across the active term (effectiveStart -> today vs full term span).
-    const yearSpan = (TERM_END - TERM_START) / (1000 * 60 * 60 * 24);  // May 2026 -> DLC 2027
-    const activeSpan = Math.max(0, (date - effectiveStart) / (1000 * 60 * 60 * 24));
-    const dcmExpected = Math.max(0, (activeSpan / yearSpan) * DCM_TARGET_YEAR);
+    // DCM: milestone schedule (one summer, all by Feb 1), prorated by seating date.
+    // Expected-by-now = schedule slots already due within this LTG's active window.
+    const dcmSlots = dcmScheduleFor(div).filter(x => x.dueOn >= effectiveStart);
+    const dcmTarget = dcmSlots.length;
+    const dcmExpected = dcmSlots.filter(x => sameOrBefore(x.dueOn, date)).length;
     const dcmDone = data.dcms.filter(d => d.division === div && dateOnly(d.date || d.createdAt) <= date && new Date(d.date || d.createdAt) >= effectiveStart).length;
 
     const nlScore  = nlCounted.length  ? avg(nlCounted.map(g => g.score))  : 1;
@@ -1646,7 +1671,7 @@ const HEALTH = (() => {
       components: {
         newsletter: { score: +nlScore.toFixed(2), graded: nlGraded, weight: WEIGHTS.newsletter },
         mrf:        { score: +mrfScore.toFixed(2), graded: mrfGraded, weight: WEIGHTS.mrf },
-        dcm:        { done: dcmDone, expected: +dcmExpected.toFixed(1), weight: WEIGHTS.dcm },
+        dcm:        { done: dcmDone, expected: dcmExpected, target: dcmTarget, slots: dcmSlots, weight: WEIGHTS.dcm },
       },
       effectiveStart,
     };
@@ -2023,9 +2048,18 @@ const HEALTH = (() => {
       </div>
 
       <div class="hd-component">
-        <div class="hd-comp-head"><div class="hd-comp-name">DCM reports</div><div class="hd-comp-count">${c.dcm.done} / ${c.dcm.expected}</div></div>
-        <div class="hd-comp-bar"><div style="width:${componentPct(c.dcm)}%;background:${colorForDiv(div)};"></div></div>
-        <div class="hd-items"><span class="hd-item">Target cadence: ${DCM_TARGET_YEAR} per year, prorated.</span></div>
+        <div class="hd-comp-head"><div class="hd-comp-name">DCM reports</div><div class="hd-comp-count">${c.dcm.done} / ${c.dcm.target}${c.dcm.done < c.dcm.expected ? ` <span style="color:var(--denied-text);font-size:.8rem;">(${c.dcm.expected - c.dcm.done} behind)</span>` : ''}</div></div>
+        <div class="dcm-track">
+          ${c.dcm.slots.map((slot, i) => {
+            const st = i < c.dcm.done ? 'done' : (i < c.dcm.expected ? 'overdue' : 'upcoming');
+            return `<div class="dcm-seg ${st}" style="${i < c.dcm.done ? 'background:' + colorForDiv(div) + ';' : ''}"></div>`;
+          }).join('')}
+          ${c.dcm.target ? `<div class="dcm-marker" style="left:${(c.dcm.expected / c.dcm.target) * 100}%;"></div>` : ''}
+        </div>
+        <div class="dcm-slots">
+          ${c.dcm.slots.map((slot) => `<span class="dcm-slot">${slot.summer ? 'Summer' : slot.dueOn.toLocaleDateString(undefined, { month: 'short' })}<small>by ${slot.dueOn.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</small></span>`).join('')}
+        </div>
+        <div class="hd-items"><span class="hd-item">Filled = held · thick line = where they should be today · all ${c.dcm.target} due by Feb 1${div === 4 ? ' (summer DCM waived — seated after summer)' : ''}.</span></div>
       </div>
 
     `;
