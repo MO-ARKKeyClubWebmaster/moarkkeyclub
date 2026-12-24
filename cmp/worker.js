@@ -30,6 +30,7 @@ const P = {
   forms:          'cmp/data/forms',
   formSubs:       'cmp/data/form-submissions',
   announcements:  'cmp/data/announcements',
+  contacts:       'cmp/data/contacts',
   certificates:   'cmp/data/certificates',
   otp:            'cmp/data/otp',
   audit:          'cmp/logs/audit.json',
@@ -1129,6 +1130,163 @@ async function cronRemindAdvisors(env) {
   }
 }
 
+// ══ CMP ADMIN BRIDGE (DCC-authenticated oversight app) ═══════════════════
+// The DCC "CMP" app calls these with the signed-in officer's DCC portal token.
+// We verify that token here with the shared DCC AUTH_SECRET (set as
+// env.DCC_AUTH_SECRET) and only allow these roles.
+const CMP_ADMIN_ROLES = ['webmaster', 'governor', 'international-trustee', 'adult-treasurer', 'district-admin', 'adult-member'];
+const CONTACT_NOTIFY  = [ADMIN_EMAIL]; // add governor/DA addresses here when confirmed
+
+function escHtml(s) { return String(s == null ? '' : s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])); }
+
+async function getDccAdmin(env, request) {
+  const h = request.headers.get('Authorization') || '';
+  const token = h.startsWith('Bearer ') ? h.slice(7) : '';
+  if (!token || token.indexOf('.') < 0) return null;
+  const secret = env.DCC_AUTH_SECRET;
+  if (!secret) return null;
+  const [bodyB64, sig] = token.split('.');
+  if (!bodyB64 || !sig) return null;
+  if ((await hmacSign(secret, bodyB64)) !== sig) return null;   // HMAC matches DCC vHmac byte-for-byte
+  let p; try { p = JSON.parse(td.decode(b64uToBytes(bodyB64))); } catch (_) { return null; }
+  if (!p || !p.role) return null;
+  if (p.exp && Date.now() > p.exp) return null;                 // DCC exp is ms epoch
+  if (!CMP_ADMIN_ROLES.includes(p.role)) return null;
+  return p;                                                     // { email, role, division, exp }
+}
+function dccIsWebmaster(admin) { return !!admin && admin.role === 'webmaster'; }
+
+async function routeAdminStats(env, request) {
+  const admin = await getDccAdmin(env, request);
+  if (!admin) return err('Not authorized', 403);
+  const [clubFiles, acctFiles, projFiles] = await Promise.all([
+    ghListDir(env, P.clubs), ghListDir(env, P.accounts), ghListDir(env, P.projects),
+  ]);
+  const schools = clubFiles.filter(f => f.name.endsWith('.json')).length;
+  const projectsCompleted = projFiles.filter(f => f.name.endsWith('.json')).length;
+  let students = 0;
+  for (const f of acctFiles) {
+    if (!f.name.endsWith('.json') || f.name === '_index.json') continue;
+    const a = await ghGetJson(env, `${P.accounts}/${f.name}`);
+    if (a && (a.memberships || []).some(m => m.role === 'student')) students++;
+  }
+  let hoursAwarded = 0;
+  for (const hf of await ghListAll(env, P.hours)) {
+    const e = await ghGetJson(env, hf.path);
+    if (e && e.status === 'verified') hoursAwarded += Number(e.hours) || 0;
+  }
+  return ok({ stats: { schools, students, projectsCompleted, hoursAwarded: Math.round(hoursAwarded * 10) / 10 } });
+}
+
+async function routeAdminAdvisors(env, request) {
+  const admin = await getDccAdmin(env, request);
+  if (!admin) return err('Not authorized', 403);
+  const clubCache = {};
+  const advisors = [];
+  for (const f of await ghListDir(env, P.accounts)) {
+    if (!f.name.endsWith('.json') || f.name === '_index.json') continue;
+    const a = await ghGetJson(env, `${P.accounts}/${f.name}`);
+    if (!a || !a.verified) continue;
+    const adv = (a.memberships || []).filter(m => m.role === 'advisor');
+    if (!adv.length) continue;
+    const clubs = [];
+    for (const m of adv) {
+      if (!(m.clubId in clubCache)) clubCache[m.clubId] = await ghGetJson(env, `${P.clubs}/${m.clubId}.json`);
+      const c = clubCache[m.clubId];
+      if (c) clubs.push({ id: c.id, name: c.name, school: c.school });
+    }
+    advisors.push({ accountId: a.id, name: a.name, email: a.email, clubs });
+  }
+  advisors.sort((x, y) => (x.name || '').localeCompare(y.name || ''));
+  return ok({ advisors });
+}
+
+async function routeAdminImpersonate(env, request, body) {
+  const admin = await getDccAdmin(env, request);
+  if (!admin) return err('Not authorized', 403);
+  const accountId = body && body.accountId;
+  if (!accountId) return err('accountId required');
+  const acct = await ghGetJson(env, `${P.accounts}/${accountId}.json`);
+  if (!acct || !acct.verified) return err('Advisor account not found', 404);
+  if (!(acct.memberships || []).some(m => m.role === 'advisor')) return err('Not an advisor account', 400);
+  // Mint a normal advisor session token (full access), valid 12h. 'imp' records the actor.
+  const token = await signJWT({ aid: acct.id, email: acct.email, imp: admin.email }, env.JWT_SECRET, 60 * 60 * 12);
+  await audit(env, { action: 'IMPERSONATE', target: acct.email, targetId: acct.id, by: admin.email, role: admin.role });
+  return ok({ token, account: { id: acct.id, name: acct.name, email: acct.email } });
+}
+
+async function routeCreateAnnouncement(env, request, body) {
+  const admin = await getDccAdmin(env, request);
+  if (!admin) return err('Not authorized', 403);
+  if (!dccIsWebmaster(admin)) return err('Only the webmaster can post announcements', 403);
+  const title = (body.title || '').trim();
+  const text  = (body.body || '').trim();
+  if (!title && !text) return err('Title or body required');
+  const ann = {
+    id: randomId('ann'), title, body: text,
+    link: body.link ? String(body.link).trim() : null,
+    publishedBy: admin.email, publishedAt: new Date().toISOString(),
+  };
+  await ghPutJson(env, `${P.announcements}/${ann.id}.json`, ann, `cmp: announcement ${ann.id}`);
+  await audit(env, { action: 'ANNOUNCE_CREATE', id: ann.id, by: admin.email });
+  return ok({ announcement: ann });
+}
+
+async function routeDeleteAnnouncement(env, request, id) {
+  const admin = await getDccAdmin(env, request);
+  if (!admin) return err('Not authorized', 403);
+  if (!dccIsWebmaster(admin)) return err('Only the webmaster can remove announcements', 403);
+  await ghDelete(env, `${P.announcements}/${id}.json`, `cmp: delete announcement ${id}`);
+  await audit(env, { action: 'ANNOUNCE_DELETE', id, by: admin.email });
+  return ok({ deleted: true });
+}
+
+async function routeAdminListAnnouncements(env, request) {
+  const admin = await getDccAdmin(env, request);
+  if (!admin) return err('Not authorized', 403);
+  const items = [];
+  for (const f of await ghListDir(env, P.announcements)) {
+    if (!f.name.endsWith('.json')) continue;
+    const a = await ghGetJson(env, `${P.announcements}/${f.name}`);
+    if (a) items.push(a);
+  }
+  items.sort((a, b) => (b.publishedAt || '').localeCompare(a.publishedAt || ''));
+  return ok({ announcements: items });
+}
+
+async function routeListContacts(env, request) {
+  const admin = await getDccAdmin(env, request);
+  if (!admin) return err('Not authorized', 403);
+  const items = [];
+  for (const f of await ghListDir(env, P.contacts)) {
+    if (!f.name.endsWith('.json')) continue;
+    const c = await ghGetJson(env, `${P.contacts}/${f.name}`);
+    if (c) items.push(c);
+  }
+  items.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+  return ok({ contacts: items });
+}
+
+async function routeSubmitContact(env, request, body) {
+  const me = await getAuth(env, request);
+  if (!me) return err('Not authenticated', 401);
+  const subject = (body.subject || '').trim() || '(no subject)';
+  const message = (body.message || '').trim();
+  if (!message) return err('Message required');
+  const contact = {
+    id: randomId('contact'), subject, message,
+    fromName: me.name, fromEmail: me.email, fromId: me.id,
+    clubId: (me.memberships && me.memberships[0] && me.memberships[0].clubId) || null,
+    createdAt: new Date().toISOString(), status: 'open',
+  };
+  await ghPutJson(env, `${P.contacts}/${contact.id}.json`, contact, `cmp: contact ${contact.id}`);
+  const html = `<p><strong>New CMP question from ${escHtml(me.name)} (${escHtml(me.email)})</strong></p>`
+    + `<p><strong>Subject:</strong> ${escHtml(subject)}</p><p>${escHtml(message).replace(/\n/g, '<br>')}</p>`;
+  await sendEmail(env, CONTACT_NOTIFY, `CMP question: ${subject}`, html, `${me.name} (${me.email})\n\n${subject}\n\n${message}`).catch(() => {});
+  await audit(env, { action: 'CONTACT_SUBMIT', id: contact.id, by: me.email });
+  return ok({ contact: { id: contact.id } });
+}
+
 // ══ ROUTER ══════════════════════════════════════════════════════════════
 export default {
   async fetch(request, env, ctx) {
@@ -1196,6 +1354,14 @@ export default {
       if (path === '/forms' && request.method === 'GET') return await routeListForms(env, request);
       if ((m = path.match(/^\/forms\/([^\/]+)\/submit$/)) && request.method === 'POST') return await routeSubmitForm(env, request, m[1], body);
       if (path === '/announcements' && request.method === 'GET') return await routeListAnnouncements(env, request);
+      if (path === '/announcements' && request.method === 'POST') return await routeCreateAnnouncement(env, request, body);
+      if ((m = path.match(/^\/announcements\/([^\/]+)$/)) && request.method === 'DELETE') return await routeDeleteAnnouncement(env, request, m[1]);
+      if (path === '/contact' && request.method === 'POST') return await routeSubmitContact(env, request, body);
+      if (path === '/admin/stats' && request.method === 'GET') return await routeAdminStats(env, request);
+      if (path === '/admin/advisors' && request.method === 'GET') return await routeAdminAdvisors(env, request);
+      if (path === '/admin/impersonate' && request.method === 'POST') return await routeAdminImpersonate(env, request, body);
+      if (path === '/admin/contacts' && request.method === 'GET') return await routeListContacts(env, request);
+      if (path === '/admin/announcements' && request.method === 'GET') return await routeAdminListAnnouncements(env, request);
       if (path === '/leaderboard' && request.method === 'GET') return await routeLeaderboard(env, request, url.searchParams);
       if ((m = path.match(/^\/verify\/([A-Z0-9-]+)$/)) && request.method === 'GET') {
         return await routeVerifyCertificate(env, m[1]);

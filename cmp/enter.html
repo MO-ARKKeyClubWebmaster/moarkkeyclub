@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" href="Key%20Club%20Logo.png">
+<title>Opening the portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cmp.css">
+</head>
+<body>
+<div class="page fade-in" style="display:grid;place-items:center;min-height:80vh;">
+  <div class="loader"><div class="spinner-lg"></div><div class="loader-label">Opening the portal</div></div>
+</div>
+<script src="api.js"></script>
+<script src="auth.js"></script>
+<script src="cmp.js"></script>
+<script>
+(async function () {
+  const frag = new URLSearchParams(location.hash.slice(1));
+  const token = frag.get('t');
+  // Strip the token from the address bar right away.
+  history.replaceState(null, '', '/enter');
+  if (!token) { location.href = '/login'; return; }
+  try {
+    sessionStorage.setItem('cmp_token', token);
+    const me = await AUTH.refreshMe();
+    if (!me) throw new Error('expired');
+    location.href = '/dashboard';
+  } catch (e) {
+    AUTH.clearSession();
+    document.body.innerHTML = '<div class="page" style="padding:3rem;text-align:center;color:#667085;">This access link has expired. Reopen it from the DCC Club Management Portal.</div>';
+  }
+})();
+</script>
+</body>
+</html>

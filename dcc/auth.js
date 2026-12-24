@@ -130,6 +130,11 @@ const AUTH = (() => {
   const VAULT_ROLES = ['webmaster', 'governor', 'district-admin'];
   function canAccessVault() { const u = getUser(); return !!u && VAULT_ROLES.includes(u.role); }
 
+  // ── CMP APP ACCESS ─────────────────────────────────────────────────────
+  // Webmaster, Governor, Intl Trustee, and all adult accounts may open the CMP app.
+  const CMP_APP_ROLES = ['webmaster', 'governor', 'international-trustee', 'adult-treasurer', 'district-admin', 'adult-member'];
+  function canAccessCMP() { const u = getUser(); return !!u && CMP_APP_ROLES.includes(u.role); }
+
   // ── CONSOLE ACCESS ───────────────────────────────────────────────────
   // Roles that can open the console at all.
   const CONSOLE_ROLES = ['webmaster', 'editor', 'governor', 'secretary', 'adult-treasurer', 'district-admin', 'treasurer', 'adult-member', 'international-trustee'];
@@ -167,7 +172,7 @@ const AUTH = (() => {
     login, getUser, getToken, authHeader, logout,
     isLTG, isEditor, isGovernor, isWebmaster, isTreasurer, isSecretary, isAdultTreasurer, isDistrictAdmin, isInternationalTrustee,
     canReview, canSeeAll, requireAuth,
-    canAccessVault,
+    canAccessVault, canAccessCMP,
     canAccessConsole, consoleSections, canSeeConsoleSection, verifyConsolePassword,
   };
 })();

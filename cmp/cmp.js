@@ -56,6 +56,7 @@ const CMP = (() => {
           </div>
           <a class="nav-menu-item" href="/dashboard">🏠 &nbsp;Dashboard</a>
           <a class="nav-menu-item" href="/club">🏫 &nbsp;Club settings</a>
+          <button class="nav-menu-item" id="navContact">✉️ &nbsp;Contact the district</button>
           <button class="nav-menu-item danger" id="navSignOut">⏻ &nbsp;Sign out</button>
         </div>
       </div>`;
@@ -63,6 +64,7 @@ const CMP = (() => {
     const menuBtn = nav.querySelector('#navMenuBtn');
     menuBtn.addEventListener('click', e => { e.stopPropagation(); menu.classList.toggle('open'); });
     nav.querySelector('#navSignOut').addEventListener('click', () => AUTH.logout());
+    nav.querySelector('#navContact').addEventListener('click', () => { menu.classList.remove('open'); openContactModal(); });
     document.addEventListener('click', e => {
       if (!menu.contains(e.target) && !menuBtn.contains(e.target)) menu.classList.remove('open');
     });
@@ -88,6 +90,27 @@ const CMP = (() => {
       <button class="cmp-strip-x" aria-label="Dismiss">×</button>`;
     nav.insertAdjacentElement('afterend', strip);
     strip.querySelector('.cmp-strip-x').addEventListener('click', () => { sessionStorage.setItem(key, 'dismissed'); strip.remove(); });
+  }
+
+  function openContactModal() {
+    const { el, close } = modal(`
+      <h3 style="font-family:var(--ff-display);font-size:1.3rem;color:var(--navy);margin-bottom:.3rem;">Contact the district</h3>
+      <p style="color:var(--muted);font-size:.88rem;margin-bottom:1rem;">Questions about DLC, forms, hours, or your club. The district board will get back to you.</p>
+      <div class="field"><label class="form-label">Subject</label><input id="ct-subj" placeholder="What is this about?"></div>
+      <div class="field"><label class="form-label">Message</label><textarea id="ct-msg" rows="5" placeholder="Type your question"></textarea></div>
+      <div style="display:flex;justify-content:flex-end;gap:.5rem;">
+        <button class="btn btn-ghost" id="ct-cancel">Cancel</button>
+        <button class="btn btn-primary" id="ct-send">Send</button>
+      </div>`);
+    el.querySelector('#ct-cancel').addEventListener('click', close);
+    el.querySelector('#ct-send').addEventListener('click', async (e) => {
+      const subject = el.querySelector('#ct-subj').value.trim();
+      const message = el.querySelector('#ct-msg').value.trim();
+      if (!message) return toast('Add a message', 'err');
+      loading(e.target, true);
+      try { await API.sendContact({ subject, message }); toast('Sent to the district', 'ok'); close(); }
+      catch (err) { toast(err.message, 'err'); loading(e.target, false); }
+    });
   }
 
   function toast(msg, kind = 'ok', ms = 3600) {
@@ -171,7 +194,7 @@ const CMP = (() => {
   }
   function setActiveClubId(id) { sessionStorage.setItem('cmp_club', id); }
 
-  return { mountNav, toast, loader, loading, escapeHtml, fmtDate, fmtDateTime, fmtHours, qs, emptyState, modal, isOfficer, isAdvisor, activeClubId, setActiveClubId };
+  return { mountNav, toast, loader, loading, escapeHtml, fmtDate, fmtDateTime, fmtHours, qs, emptyState, modal, isOfficer, isAdvisor, activeClubId, setActiveClubId, openContactModal };
 })();
 
 // Simple slide-in keyframe for the inline toast style

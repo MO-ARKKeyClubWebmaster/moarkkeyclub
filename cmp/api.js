@@ -55,6 +55,7 @@ const API = (() => {
   const leaderboard                = (since)            => get(`/leaderboard${since ? '?since=' + encodeURIComponent(since) : ''}`);
   const joinStart                  = (body)             => post('/join/start', body);
   const joinVerify                 = (body)             => post('/join/verify', body);
+  const sendContact                = (body)             => post('/contact', body);
 
   return {
     get, post, patch, del,
@@ -67,6 +68,6 @@ const API = (() => {
     listForms, submitForm,
     listAnnouncements,
     listCertificates, issueCertificate, verifyCertificate,
-    leaderboard, joinStart, joinVerify,
+    leaderboard, joinStart, joinVerify, sendContact,
   };
 })();

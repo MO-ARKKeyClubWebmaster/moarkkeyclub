@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" type="image/png" href="Key%20Club%20Logo.png">
+<title>Club Management Portal | MO-ARK Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="portal.css">
+<style>
+  .cmp-tabs { display:flex; gap:.25rem; border-bottom:1px solid var(--border); margin-bottom:1.5rem; flex-wrap:wrap; }
+  .cmp-tab { padding:.75rem 1.1rem; cursor:pointer; font:inherit; font-size:.88rem; font-weight:700; color:var(--muted); border:none; background:none; border-bottom:3px solid transparent; margin-bottom:-1px; transition:color .15s, border-color .15s; }
+  .cmp-tab.active { color:var(--navy); border-bottom-color:var(--gold); }
+  .cmp-tab:hover { color:var(--navy); }
+  .cmp-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:1rem; }
+  .cmp-stat { background:#fff; border:1px solid var(--border); border-radius:14px; padding:1.3rem 1.4rem; box-shadow:var(--shadow-card); }
+  .cmp-stat .v { font-family:var(--ff-display); font-size:2.2rem; color:var(--navy); line-height:1; }
+  .cmp-stat .l { font-size:.72rem; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); font-weight:700; margin-top:.55rem; }
+  .cmp-note { font-size:.84rem; color:var(--muted); line-height:1.5; }
+  .cmp-table { width:100%; border-collapse:collapse; }
+  .cmp-table th { text-align:left; padding:.8rem 1rem; font-size:.68rem; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); font-weight:700; background:var(--cream); border-bottom:1px solid var(--border); }
+  .cmp-table td { padding:.8rem 1rem; border-bottom:1px solid var(--border-lt); font-size:.9rem; vertical-align:middle; }
+  .empty-card { padding:3rem 1.5rem; text-align:center; color:var(--muted); background:#fff; border:1px dashed var(--border); border-radius:var(--radius); }
+  .empty-card h3 { font-family:var(--ff-display); font-size:1.25rem; color:var(--navy); margin-bottom:.5rem; }
+</style>
+</head>
+<body>
+<nav class="topnav"></nav>
+
+<div class="page fade-in">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Club Management <em>Portal</em></h1>
+      <p class="page-desc">District oversight for the club portal: live counts, announcements, DLC paperwork, questions from clubs, and signing in as any advisor.</p>
+    </div>
+  </div>
+
+  <div class="cmp-tabs" id="cmpTabs"></div>
+  <div id="main"></div>
+</div>
+
+<script src="auth.js"></script>
+<script src="api.js"></script>
+<script src="logger.js"></script>
+<script src="portal.js"></script>
+<script>
+const CMP_API  = 'https://moark-cmp-api.moarkkeyclubwebmaster.workers.dev';
+const CMP_SITE = 'https://cmp.moarkkeyclub.org';
+
+const user = AUTH.requireAuth();
+if (user && !AUTH.canAccessCMP()) { window.location.href = 'index.html'; }
+const isWebmaster = AUTH.isWebmaster();
+const main = document.getElementById('main');
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+function toast(msg, kind = 'ok') { if (typeof PORTAL !== 'undefined' && PORTAL.toast) return PORTAL.toast(msg, kind); alert(msg); }
+function val(id) { const e = document.getElementById(id); return e ? e.value.trim() : ''; }
+function fmtDate(iso) { if (!iso) return ''; try { return new Date(iso).toLocaleDateString(undefined, { year:'numeric', month:'short', day:'numeric' }); } catch(_) { return ''; } }
+function loader(label) { return `<div class="loader" style="padding:3rem;display:flex;flex-direction:column;align-items:center;gap:1rem;"><div class="spinner-lg"></div><div class="loader-label">${esc(label || 'Loading')}</div></div>`; }
+function errCard(e) { return `<div class="empty-card" style="border-color:var(--denied-border);background:var(--denied-bg);color:var(--denied-text);"><h3 style="color:var(--denied-text);">Could not load</h3><p>${esc(e && e.message || 'Error')}</p></div>`; }
+
+async function api(method, path, body) {
+  const h = { 'Content-Type':'application/json', 'Authorization':'Bearer ' + AUTH.getToken() };
+  const opts = { method, headers:h };
+  if (body !== undefined) opts.body = JSON.stringify(body);
+  const res = await fetch(CMP_API + path, opts);
+  let data = null; try { data = await res.json(); } catch(_) {}
+  if (!res.ok) { const e = new Error((data && data.error) || res.statusText || ('HTTP ' + res.status)); e.status = res.status; throw e; }
+  return data;
+}
+
+const TABS = [['dashboard','Dashboard'],['announcements','Announcements'],['dlc','DLC'],['contact','Contact Us'],['advisors','Open as Advisor']];
+let activeTab = 'dashboard';
+function renderTabs() {
+  document.getElementById('cmpTabs').innerHTML = TABS.map(([k,l]) =>
+    `<button class="cmp-tab ${k===activeTab?'active':''}" onclick="selectTab('${k}')">${l}</button>`).join('');
+}
+window.selectTab = (k) => { activeTab = k; renderTabs(); renderActive(); };
+function renderActive() {
+  if (activeTab === 'dashboard')      return renderDashboard();
+  if (activeTab === 'announcements')  return renderAnnouncements();
+  if (activeTab === 'dlc')            return renderDLC();
+  if (activeTab === 'contact')        return renderContacts();
+  if (activeTab === 'advisors')       return renderAdvisors();
+}
+
+async function renderDashboard() {
+  main.innerHTML = loader('Loading stats');
+  try {
+    const { stats } = await api('GET', '/admin/stats');
+    const card = (l, v) => `<div class="cmp-stat"><div class="v">${v}</div><div class="l">${l}</div></div>`;
+    main.innerHTML = `<div class="cmp-stats">
+      ${card('Schools registered', stats.schools)}
+      ${card('Students', stats.students)}
+      ${card('Service hours awarded', stats.hoursAwarded)}
+      ${card('Projects completed', stats.projectsCompleted)}
+    </div>
+    <p class="cmp-note" style="margin-top:1.25rem;">Live counts across every club registered in the portal.</p>`;
+  } catch (e) { main.innerHTML = errCard(e); }
+}
+
+async function renderAnnouncements() {
+  main.innerHTML = loader('Loading announcements');
+  let list = [];
+  try { list = (await api('GET', '/admin/announcements')).announcements || []; }
+  catch (e) { main.innerHTML = errCard(e); return; }
+  const poster = isWebmaster ? `
+    <div class="card" style="margin-bottom:1.5rem;"><div class="card-body">
+      <div class="section-title" style="margin-bottom:.8rem;">Post an announcement</div>
+      <div class="field"><label class="form-label">Title</label><input id="an-title" placeholder="Short headline"></div>
+      <div class="field"><label class="form-label">Message</label><textarea id="an-body" rows="4" placeholder="What do clubs need to know?"></textarea></div>
+      <div class="field"><label class="form-label">Link (optional)</label><input id="an-link" placeholder="https://..."></div>
+      <div style="display:flex;justify-content:flex-end;"><button class="btn btn-primary" id="an-post">Post to all clubs</button></div>
+    </div></div>`
+    : `<div class="cmp-note" style="margin-bottom:1.25rem;">Only the webmaster can post announcements. Posted announcements are shown below.</div>`;
+  const items = list.length ? list.map(a => `
+    <div class="card" style="margin-bottom:1rem;"><div class="card-body">
+      <div style="display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;">
+        <div style="font-family:var(--ff-display);font-size:1.2rem;color:var(--navy);">${esc(a.title || '(untitled)')}</div>
+        ${isWebmaster ? `<button class="btn btn-deny btn-sm" onclick="delAnnounce('${a.id}')">Remove</button>` : ''}
+      </div>
+      <div style="font-size:.8rem;color:var(--muted);margin-top:.2rem;">${fmtDate(a.publishedAt)}${a.publishedBy ? ' · ' + esc(a.publishedBy) : ''}</div>
+      <div style="margin-top:.8rem;white-space:pre-wrap;color:var(--text);">${esc(a.body || '')}</div>
+      ${a.link ? `<div style="margin-top:.7rem;"><a href="${esc(a.link)}" target="_blank" class="btn btn-outline btn-sm">Open link</a></div>` : ''}
+    </div></div>`).join('')
+    : '<div class="empty-card"><h3>No announcements yet</h3><p>Posted announcements show here and as a strip across the club portal.</p></div>';
+  main.innerHTML = poster + '<div class="section-head"><div class="section-title">Posted</div></div>' + items;
+  if (isWebmaster) document.getElementById('an-post').onclick = postAnnounce;
+}
+async function postAnnounce() {
+  const title = val('an-title'), body = val('an-body'), link = val('an-link');
+  if (!title && !body) return toast('Add a title or message', 'err');
+  try { await api('POST', '/announcements', { title, body, link }); toast('Posted', 'ok'); renderAnnouncements(); }
+  catch (e) { toast(e.message, 'err'); }
+}
+window.delAnnounce = async (id) => {
+  if (!confirm('Remove this announcement?')) return;
+  try { await api('DELETE', '/announcements/' + id); toast('Removed', 'ok'); renderAnnouncements(); }
+  catch (e) { toast(e.message, 'err'); }
+};
+
+function renderDLC() {
+  main.innerHTML = `
+    <div class="section-head"><div class="section-title">DLC Registration Forms</div></div>
+    <div class="empty-card" style="margin-bottom:1.75rem;">
+      <h3>Registration forms open soon</h3>
+      <p>Submitted DLC registration forms from clubs will appear here.</p>
+    </div>
+    <div class="section-head"><div class="section-title">DLC Competition Forms</div></div>
+    <div class="empty-card">
+      <h3>Competition forms open soon</h3>
+      <p>Submitted DLC contest and award entries from clubs will appear here.</p>
+    </div>`;
+}
+
+async function renderContacts() {
+  main.innerHTML = loader('Loading questions');
+  let list = [];
+  try { list = (await api('GET', '/admin/contacts')).contacts || []; }
+  catch (e) { main.innerHTML = errCard(e); return; }
+  if (!list.length) { main.innerHTML = '<div class="empty-card"><h3>No questions yet</h3><p>Questions sent from the club portal show up here.</p></div>'; return; }
+  main.innerHTML = list.map(c => `
+    <div class="card" style="margin-bottom:1rem;"><div class="card-body">
+      <div style="display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;">
+        <div><div style="font-weight:700;color:var(--navy);">${esc(c.subject)}</div>
+          <div style="font-size:.82rem;color:var(--muted);margin-top:.15rem;">${esc(c.fromName)} · ${esc(c.fromEmail)} · ${fmtDate(c.createdAt)}</div></div>
+        <a class="btn btn-outline btn-sm" href="mailto:${esc(c.fromEmail)}?subject=Re: ${encodeURIComponent(c.subject || '')}">Reply</a>
+      </div>
+      <div style="margin-top:.7rem;white-space:pre-wrap;color:var(--text);">${esc(c.message)}</div>
+    </div></div>`).join('');
+}
+
+async function renderAdvisors() {
+  main.innerHTML = loader('Loading advisors');
+  let list = [];
+  try { list = (await api('GET', '/admin/advisors')).advisors || []; }
+  catch (e) { main.innerHTML = errCard(e); return; }
+  if (!list.length) { main.innerHTML = '<div class="empty-card"><h3>No advisors yet</h3><p>Once advisors register their clubs, they appear here.</p></div>'; return; }
+  main.innerHTML = `
+    <div class="cmp-note" style="margin-bottom:1rem;">Opening as an advisor signs you into the club portal as them in a new tab, with full access to everything they can do, settings included. Every open is logged.</div>
+    <div class="card"><div class="card-body" style="padding:0;"><table class="cmp-table">
+      <thead><tr><th>Advisor</th><th>Email</th><th>Club(s)</th><th></th></tr></thead>
+      <tbody>${list.map(a => `
+        <tr>
+          <td><strong>${esc(a.name)}</strong></td>
+          <td style="color:var(--muted);">${esc(a.email)}</td>
+          <td>${a.clubs.map(c => esc(c.name)).join(', ') || '<span style="color:var(--muted);">(none)</span>'}</td>
+          <td style="text-align:right;white-space:nowrap;"><button class="btn btn-primary btn-sm" onclick="openAs('${a.accountId}', '${esc(a.name).replace(/'/g, '&#39;')}')">Open as advisor</button></td>
+        </tr>`).join('')}
+      </tbody>
+    </table></div></div>`;
+}
+window.openAs = async (accountId, name) => {
+  if (!confirm('Open the club portal signed in as ' + name + '?\n\nYou will have full advisor access. This is logged.')) return;
+  try {
+    const { token } = await api('POST', '/admin/impersonate', { accountId });
+    window.open(CMP_SITE + '/enter#t=' + encodeURIComponent(token), '_blank');
+  } catch (e) { toast(e.message, 'err'); }
+};
+
+renderTabs();
+renderActive();
+</script>
+</body>
+</html>
