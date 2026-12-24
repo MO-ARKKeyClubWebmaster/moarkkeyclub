@@ -139,7 +139,7 @@ const AUTH = (() => {
     webmaster:         ['compliance', 'health', 'log', 'boardmeetings'],
     governor:          ['compliance', 'health', 'log', 'boardmeetings'],
     editor:            ['compliance', 'health'],
-    secretary:         ['health'],
+    secretary:         ['compliance', 'health', 'log', 'boardmeetings'],
     treasurer:         ['health', 'boardmeetings'],
     'adult-treasurer': ['compliance', 'health', 'log', 'boardmeetings'],
     'district-admin':  ['compliance', 'health', 'log', 'boardmeetings'],

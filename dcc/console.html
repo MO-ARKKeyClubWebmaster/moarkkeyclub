@@ -439,6 +439,9 @@ const user = AUTH.requireAuth();
 const SECTIONS = AUTH.consoleSections();   // e.g. ['compliance','log','boardmeetings'] or ['boardmeetings']
 const CAN = s => SECTIONS.includes(s);
 const CAN_BOARD = ['webmaster','governor'].includes(user.role);
+// Secretary may VIEW Board Members but not edit it (read-only).
+const CAN_BOARD_VIEW = CAN_BOARD || user.role === 'secretary';
+const BOARD_READONLY = CAN_BOARD_VIEW && !CAN_BOARD;
 
 // All three tabs are visible to everyone; clearance is enforced per tab on open.
 
@@ -474,7 +477,7 @@ function showNoClearance(tab){
 }
 
 // ── TAB SWITCHER ──────────────────────────────────────────────────────────
-function canTab(tab){ return tab === 'boardmembers' ? CAN_BOARD : CAN(tab); }
+function canTab(tab){ return tab === 'boardmembers' ? CAN_BOARD_VIEW : CAN(tab); }
 function switchTab(tab) {
   ['compliance','health','log','boardmeetings','boardmembers'].forEach(function(t){
     var tb=document.getElementById('tab-'+t); if(tb) tb.classList.toggle('active', t===tab);
@@ -585,7 +588,11 @@ function renderRoster(){
   var grp = rosterPending['__group'] || rosterData.groupImage || '';
   var mrt = rosterPending['__marty'] || rosterData.martyImage || '';
   var html='<div class="bmx-wrap">';
-  html+='<div class="bmx-savebar"><button class="bmx-btn" id="bmxSave">Save all changes</button><span id="bmxStatus" style="color:var(--muted);font-size:.85rem;"></span></div>';
+  if(BOARD_READONLY){
+    html+='<div class="bmx-savebar" style="color:var(--muted);font-size:.85rem;">View only — you can see the board roster but not edit it.</div>';
+  } else {
+    html+='<div class="bmx-savebar"><button class="bmx-btn" id="bmxSave">Save all changes</button><span id="bmxStatus" style="color:var(--muted);font-size:.85rem;"></span></div>';
+  }
   html+='<div class="bmx-imgrow">'+bmxImgCard('__group','District Group Photo',grp)+bmxImgCard('__marty','Marty the Meerkat',mrt)+'</div>';
   ['exec','ltg','adult'].forEach(function(g){
     var list=rosterData.members.filter(function(m){return m.group===g;});
@@ -596,19 +603,22 @@ function renderRoster(){
         +'<div class="bmx-avatar" id="av-'+bmxEsc(m.id)+'">'+bmxAvatar(m)+'</div>'
         +'<div class="bmx-role">'+bmxEsc(m.publicRole||m.title||'')+(m.vacant?' (vacant)':'')+'</div>'
         +'<div class="bmx-fields">'
-        +'<input type="text" class="bmx-name" data-id="'+bmxEsc(m.id)+'" value="'+bmxEsc(m.name)+'" placeholder="Name">'
-        +'<input type="text" class="bmx-email" data-id="'+bmxEsc(m.id)+'" value="'+bmxEsc(m.email||'')+'" placeholder="Key Club email">'
+        + (BOARD_READONLY
+            ? '<div style="font-weight:600;color:var(--navy);">'+bmxEsc(m.name||'—')+'</div><div style="color:var(--muted);font-size:.85rem;">'+bmxEsc(m.email||'')+'</div>'
+            : '<input type="text" class="bmx-name" data-id="'+bmxEsc(m.id)+'" value="'+bmxEsc(m.name)+'" placeholder="Name"><input type="text" class="bmx-email" data-id="'+bmxEsc(m.id)+'" value="'+bmxEsc(m.email||'')+'" placeholder="Key Club email">')
         +'</div>'
-        +'<label class="bmx-upload">Change photo<input type="file" accept="image/*" class="bmx-file" data-key="'+bmxEsc(m.id)+'" style="display:none"></label>'
+        + (BOARD_READONLY ? '' : '<label class="bmx-upload">Change photo<input type="file" accept="image/*" class="bmx-file" data-key="'+bmxEsc(m.id)+'" style="display:none"></label>')
         +'</div>';
     });
   });
   html+='</div>';
   host.innerHTML=html;
-  host.querySelectorAll('.bmx-name').forEach(function(i){ i.addEventListener('input',function(){ var m=rosterData.members.find(function(x){return x.id===this.dataset.id;}.bind(this)); if(m) m.name=this.value; }); });
-  host.querySelectorAll('.bmx-email').forEach(function(i){ i.addEventListener('input',function(){ var m=rosterData.members.find(function(x){return x.id===this.dataset.id;}.bind(this)); if(m) m.email=this.value; }); });
-  host.querySelectorAll('.bmx-file').forEach(function(i){ i.addEventListener('change',function(){ bmxPick(this.dataset.key,this); }); });
-  var sv=document.getElementById('bmxSave'); if(sv) sv.addEventListener('click',saveRoster);
+  if(!BOARD_READONLY){
+    host.querySelectorAll('.bmx-name').forEach(function(i){ i.addEventListener('input',function(){ var m=rosterData.members.find(function(x){return x.id===this.dataset.id;}.bind(this)); if(m) m.name=this.value; }); });
+    host.querySelectorAll('.bmx-email').forEach(function(i){ i.addEventListener('input',function(){ var m=rosterData.members.find(function(x){return x.id===this.dataset.id;}.bind(this)); if(m) m.email=this.value; }); });
+    host.querySelectorAll('.bmx-file').forEach(function(i){ i.addEventListener('change',function(){ bmxPick(this.dataset.key,this); }); });
+    var sv=document.getElementById('bmxSave'); if(sv) sv.addEventListener('click',saveRoster);
+  }
 }
 function bmxPick(key,input){
   var f=input.files&&input.files[0]; if(!f) return;
@@ -623,6 +633,7 @@ function bmxPick(key,input){
   rd.readAsDataURL(f);
 }
 async function saveRoster(){
+  if(BOARD_READONLY) return;              // secretary is view-only
   var st=document.getElementById('bmxStatus'); st.textContent='Saving…';
   try{
     var keys=Object.keys(rosterPending);
