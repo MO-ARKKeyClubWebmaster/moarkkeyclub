@@ -76,7 +76,7 @@
   const verified = hours.entries.filter(e => e.status === 'verified');
   const totalHrs = verified.reduce((s, e) => s + (Number(e.hours) || 0), 0);
   const myRank = lb.leaderboard.findIndex(r => r.clubId === club.id);
-  const myRankStr = myRank >= 0 ? `#${myRank + 1}` : '—';
+  const myRankStr = myRank >= 0 ? `#${myRank + 1}` : '-';
   const recentAnn = (announcements.announcements || []).slice(0, 3);
   const upcoming = (projects.projects || []).filter(p => p.date >= new Date().toISOString().slice(0, 10)).slice(0, 3);
 
@@ -126,21 +126,6 @@
     </div>
 
     <div class="card" style="margin-top:1rem;">
-      <div class="card-header"><div class="card-title">Latest from the district</div><a href="/announcements" style="font-size:.78rem;color:var(--blue);font-weight:600;">All announcements →</a></div>
-      <div class="card-body">
-      ${recentAnn.length === 0
-        ? `<p style="color:var(--muted);">No announcements yet.</p>`
-        : recentAnn.map(a => `
-          <div style="padding:1rem 0;border-bottom:1px solid var(--border-lt);">
-            <div style="font-weight:600;color:var(--navy);">${CMP.escapeHtml(a.title || '(no title)')}</div>
-            <div style="font-size:.78rem;color:var(--muted);margin-top:.2rem;">${CMP.fmtDate(a.publishedAt)}</div>
-            <div style="font-size:.9rem;margin-top:.4rem;color:var(--text);">${CMP.escapeHtml((a.body || '').slice(0, 240))}${(a.body || '').length > 240 ? '…' : ''}</div>
-          </div>`).join('')
-      }
-      </div>
-    </div>
-
-    <div class="card" style="margin-top:1rem;">
       <div class="card-header"><div class="card-title">DLC leaderboard</div><span style="font-size:.78rem;color:var(--muted);">verified projects &amp; hours</span></div>
       <div class="card-body">
         <table style="width:100%;border-collapse:collapse;">
@@ -150,7 +135,7 @@
               <tr${r.clubId === club.id ? ' style="background:var(--cream);"' : ''}>
                 <td style="padding:.6rem .5rem;border-bottom:1px solid var(--border-lt);"><strong>${i + 1}</strong></td>
                 <td style="padding:.6rem .5rem;border-bottom:1px solid var(--border-lt);">${CMP.escapeHtml(r.clubName)}</td>
-                <td style="padding:.6rem .5rem;border-bottom:1px solid var(--border-lt);font-size:.85rem;color:var(--muted);">${CMP.escapeHtml(r.school || '—')}</td>
+                <td style="padding:.6rem .5rem;border-bottom:1px solid var(--border-lt);font-size:.85rem;color:var(--muted);">${CMP.escapeHtml(r.school || '-')}</td>
                 <td style="padding:.6rem .5rem;border-bottom:1px solid var(--border-lt);">${r.verifiedProjects}</td>
                 <td style="padding:.6rem .5rem;border-bottom:1px solid var(--border-lt);">${CMP.fmtHours(r.verifiedHours)}</td>
               </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;padding:1.5rem;color:var(--muted);">No clubs ranked yet.</td></tr>'}

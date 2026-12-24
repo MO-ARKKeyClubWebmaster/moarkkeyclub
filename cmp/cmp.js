@@ -20,15 +20,12 @@ const CMP = (() => {
       return;
     }
     const links = [
-      ['dashboard',     'Dashboard',       '/dashboard'],
-      ['club',          'Club',            '/club'],
-      ['projects',      'Projects',        '/projects'],
-      ['hours',         'Hours',           '/hours'],
-      ['nominations',   'KCM Nominations', '/nominations'],
-      ['competitions',  'DCON',            '/competitions'],
-      ['forms',         'Forms',           '/forms'],
-      ['certificates',  'Certificates',    '/certificates'],
-      ['announcements', 'Announcements',   '/announcements'],
+      ['dashboard',     'Dashboard',            '/dashboard'],
+      ['club',          'Club',                 '/club'],
+      ['projects',      'Projects',             '/projects'],
+      ['hours',         'Hours & Certificates', '/hours'],
+      ['nominations',   'KCM Nominations',      '/nominations'],
+      ['competitions',  'DLC',                  '/competitions'],
     ];
     const linkHTML = links.map(([key, label, href]) =>
       `<a href="${href}" class="topnav-link ${key === active ? 'active' : ''}">${label}</a>`
@@ -69,6 +66,28 @@ const CMP = (() => {
     document.addEventListener('click', e => {
       if (!menu.contains(e.target) && !menuBtn.contains(e.target)) menu.classList.remove('open');
     });
+    mountStrip();
+  }
+
+  async function mountStrip() {
+    const nav = document.querySelector('.topnav');
+    if (!nav || !AUTH.getUser()) return;
+    let list = [];
+    try { list = (await API.listAnnouncements()).announcements || []; } catch (_) { return; }
+    if (!list.length) return;
+    const a = list[0];
+    const key = 'cmp_ann_' + (a.id || a.publishedAt || a.title || '');
+    if (sessionStorage.getItem(key) === 'dismissed') return;
+    const body = a.body ? String(a.body).replace(/\s+/g, ' ').trim() : '';
+    const strip = document.createElement('div');
+    strip.className = 'cmp-strip';
+    strip.innerHTML = `
+      <span class="cmp-strip-badge">Announcement</span>
+      <span class="cmp-strip-text"><strong>${escapeHtml(a.title || '')}</strong>${body ? '<span class="cmp-strip-sep"></span>' + escapeHtml(body.slice(0, 150)) + (body.length > 150 ? '…' : '') : ''}</span>
+      ${a.link ? `<a class="cmp-strip-link" href="${escapeHtml(a.link)}" target="_blank" rel="noopener">Details</a>` : ''}
+      <button class="cmp-strip-x" aria-label="Dismiss">×</button>`;
+    nav.insertAdjacentElement('afterend', strip);
+    strip.querySelector('.cmp-strip-x').addEventListener('click', () => { sessionStorage.setItem(key, 'dismissed'); strip.remove(); });
   }
 
   function toast(msg, kind = 'ok', ms = 3600) {

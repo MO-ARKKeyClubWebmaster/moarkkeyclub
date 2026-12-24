@@ -53,7 +53,7 @@ async function doVerify() {
         <div class="name">${CMP.escapeHtml(cert.memberName)}</div>
         <div class="body">
           ${cert.kind === 'service-hours'
-            ? `completed <strong>${cert.totalHours ?? '—'} verified hours</strong> of community service${cert.period ? ' during <strong>' + CMP.escapeHtml(cert.period) + '</strong>' : ''} through <strong>${CMP.escapeHtml(cert.clubName)}</strong>`
+            ? `completed <strong>${cert.totalHours ?? '-'} verified hours</strong> of community service${cert.period ? ' during <strong>' + CMP.escapeHtml(cert.period) + '</strong>' : ''} through <strong>${CMP.escapeHtml(cert.clubName)}</strong>`
             : cert.kind === 'officer'
               ? `served as an officer of <strong>${CMP.escapeHtml(cert.clubName)}</strong>${cert.period ? ' during <strong>' + CMP.escapeHtml(cert.period) + '</strong>' : ''}`
               : `participated in <strong>${CMP.escapeHtml(cert.clubName)}</strong>`}

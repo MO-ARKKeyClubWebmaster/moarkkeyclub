@@ -714,7 +714,7 @@ body::before {
 @media (max-width: 900px){ .notif-menu { position: fixed; top: 64px; right: 8px; left: 8px; width: auto; } }
 
 
-/* ── Standalone app chrome (Console, Notifications — launched from the DCC home) ── */
+/* ── Standalone app chrome (Console, Notifications, launched from the DCC home) ── */
 .app-bar{display:flex;align-items:center;gap:.9rem;padding:.8rem clamp(1rem,4vw,2rem);background:var(--navy);color:#fff;position:sticky;top:0;z-index:60;box-shadow:0 2px 12px rgba(0,0,0,.12);}
 .app-bar .app-back{display:inline-flex;align-items:center;gap:.35rem;color:#fff;font-weight:600;font-size:.88rem;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);padding:.45rem .85rem;border-radius:9px;transition:background .15s;text-decoration:none;}
 .app-bar .app-back:hover{background:rgba(255,255,255,.20);}
@@ -722,7 +722,7 @@ body::before {
 .app-bar .app-title{font-family:var(--ff-display);font-size:1.2rem;font-weight:700;}
 
 /* ═══════════════════════════════════════════════════════════════════════
-   CMP additions — keep CMP-specific class names working alongside the
+   CMP additions, keep CMP-specific class names working alongside the
    ported portal.css design system.
    ═══════════════════════════════════════════════════════════════════════ */
 
@@ -841,23 +841,23 @@ input[type="text"], input[type="email"], input[type="password"], input[type="dat
 input[type="number"], input[type="url"], input[type="search"], select, textarea,
 .form-input, .form-select, .form-textarea {
   width: 100%;
-  padding: .72rem .95rem;
-  border: 1px solid var(--border-lt);
-  border-radius: 10px;
+  padding: .7rem .9rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
   font-size: .9rem;
   font-family: var(--ff-body);
   color: var(--text);
   background: #fff;
   outline: none;
-  box-shadow: inset 0 1px 2px rgba(16,35,63,0.03);
-  transition: border-color .18s, box-shadow .18s, background .18s;
+  box-shadow: none;
+  transition: border-color .15s, box-shadow .15s;
   -webkit-appearance: none;
   appearance: none;
 }
 select { background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat; padding-right: 2.2rem; }
 input[type="date"] { padding-right: .8rem; }
-input:hover:not(:focus):not(:disabled), select:hover:not(:focus):not(:disabled), textarea:hover:not(:focus):not(:disabled) { border-color: var(--border); background: #fcfcfd; }
-input:focus, select:focus, textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(30,80,160,0.12), inset 0 1px 2px rgba(16,35,63,0.02); background: #fff; }
+input:hover:not(:focus):not(:disabled), select:hover:not(:focus):not(:disabled), textarea:hover:not(:focus):not(:disabled) { border-color: #d3d9e4; }
+input:focus, select:focus, textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(30,80,160,0.10); background: #fff; }
 input:disabled, select:disabled, textarea:disabled { background: var(--bg); color: var(--muted); cursor: not-allowed; }
 input::placeholder, textarea::placeholder { color: var(--faint); }
 textarea { min-height: 110px; line-height: 1.55; resize: vertical; }
@@ -872,3 +872,17 @@ textarea { min-height: 110px; line-height: 1.55; resize: vertical; }
   box-shadow: inset 0 1px 2px rgba(16,35,63,0.03);
 }
 .auth-card input:focus, .auth-card select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(30,80,160,0.12); }
+
+/* ═════════ ANNOUNCEMENT STRIP (below top nav) ═════════ */
+.cmp-strip { display:flex; align-items:center; gap:.75rem; background:linear-gradient(90deg, var(--cream), #fff); border-bottom:1px solid var(--border); padding:.6rem clamp(1rem,4vw,2.5rem); font-size:.86rem; color:var(--text); }
+.cmp-strip-badge { flex:none; background:var(--gold); color:#fff; font-size:.62rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; padding:.2rem .55rem; border-radius:999px; }
+.cmp-strip-text { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cmp-strip-text strong { color:var(--navy); }
+.cmp-strip-sep { display:inline-block; width:4px; height:4px; border-radius:50%; background:var(--faint); margin:0 .5rem; vertical-align:middle; }
+.cmp-strip-link { flex:none; color:var(--blue); font-weight:700; font-size:.78rem; text-decoration:none; }
+.cmp-strip-link:hover { text-decoration:underline; }
+.cmp-strip-x { flex:none; background:none; border:none; color:var(--muted); font-size:1.1rem; line-height:1; cursor:pointer; padding:0 .25rem; }
+.cmp-strip-x:hover { color:var(--navy); }
+
+/* Sub-tabs rendered as links */
+.tabs a.tab { text-decoration:none; }

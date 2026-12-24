@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="icon" type="image/png" href="Key%20Club%20Logo.png">
-<title>Hours | MO-ARK CMP</title>
+<title>Hours & Certificates | MO-ARK CMP</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -18,6 +18,10 @@
       <h1 class="page-title">Service <em>hours</em></h1>
       <p class="page-desc">Pending entries wait for an officer to verify. Verified entries count toward the DLC leaderboard and member certificates.</p>
     </div>
+  </div>
+  <div class="tabs" style="margin-bottom:1.25rem;">
+    <a class="tab active" href="/hours">Hours</a>
+    <a class="tab" href="/certificates">Certificates</a>
   </div>
   <div id="root"></div>
 </div>
@@ -51,7 +55,7 @@
       <div class="stat-grid">
         <div class="stat-card"><div class="stat-label">Pending</div><div class="stat-value">${pending.length}</div><div class="stat-sub">to review</div></div>
         <div class="stat-card"><div class="stat-label">Verified</div><div class="stat-value">${verified.length}</div><div class="stat-sub">${CMP.fmtHours(totalHrs)} hours total</div></div>
-        <div class="stat-card"><div class="stat-label">Rejected</div><div class="stat-value">${rejected.length}</div><div class="stat-sub">—</div></div>
+        <div class="stat-card"><div class="stat-label">Rejected</div><div class="stat-value">${rejected.length}</div><div class="stat-sub">-</div></div>
       </div>
 
       <div class="section-head"><div class="section-title">Log hours</div></div>
@@ -85,7 +89,7 @@
                     <td class="small">${CMP.fmtDate(e.date)}</td>
                     <td><strong>${CMP.escapeHtml(e.memberName)}</strong></td>
                     <td>${CMP.fmtHours(e.hours)}</td>
-                    <td class="small">${CMP.escapeHtml(e.description || '—')}</td>
+                    <td class="small">${CMP.escapeHtml(e.description || '-')}</td>
                     <td class="small muted">${CMP.fmtDate(e.submittedAt)}</td>
                     ${canVerify ? `<td><div class="btn-row">
                       <button class="btn btn-approve btn-sm" onclick="verifyH('${e.id}','verify')">Verify</button>
@@ -108,7 +112,7 @@
                     <td class="small">${CMP.fmtDate(e.date)}</td>
                     <td><strong>${CMP.escapeHtml(e.memberName)}</strong></td>
                     <td>${CMP.fmtHours(e.hours)}</td>
-                    <td class="small">${CMP.escapeHtml(e.description || '—')}</td>
+                    <td class="small">${CMP.escapeHtml(e.description || '-')}</td>
                     <td class="small muted">${CMP.fmtDate(e.verifiedAt)}</td>
                   </tr>`).join('')}
               </tbody>
@@ -126,7 +130,7 @@
                   <td class="small">${CMP.fmtDate(e.date)}</td>
                   <td>${CMP.escapeHtml(e.memberName)}</td>
                   <td>${CMP.fmtHours(e.hours)}</td>
-                  <td class="small">${CMP.escapeHtml(e.rejectedReason || '—')}</td>
+                  <td class="small">${CMP.escapeHtml(e.rejectedReason || '-')}</td>
                 </tr>`).join('')}
             </tbody>
           </table>

@@ -65,7 +65,7 @@
             <tr>
               <td class="small">${CMP.fmtDate(e.date)}</td>
               <td>${CMP.fmtHours(e.hours)}</td>
-              <td class="small">${CMP.escapeHtml(e.description || '—')}</td>
+              <td class="small">${CMP.escapeHtml(e.description || '-')}</td>
               <td><span class="pill pill-${e.status}">${e.status}</span></td>
             </tr>`).join('')}
           </tbody>
@@ -81,7 +81,7 @@
               <tr>
                 <td><code>${CMP.escapeHtml(c.id)}</code></td>
                 <td>${CMP.escapeHtml(c.kind)}</td>
-                <td>${c.totalHours != null ? CMP.fmtHours(c.totalHours) : '—'}</td>
+                <td>${c.totalHours != null ? CMP.fmtHours(c.totalHours) : '-'}</td>
                 <td>${CMP.escapeHtml(c.period || '')}</td>
                 <td class="small muted">${CMP.fmtDate(c.issuedAt)}</td>
               </tr>`).join('')}
@@ -113,7 +113,7 @@
     const description = document.getElementById('l-desc').value.trim();
     if (!date || !hours) return CMP.toast('Date and hours required', 'err');
     CMP.loading(btn, true);
-    try { await API.logHours(clubId, { date, hours, description }); CMP.toast('Logged — pending verification', 'ok'); setTimeout(() => location.reload(), 600); }
+    try { await API.logHours(clubId, { date, hours, description }); CMP.toast('Logged, pending verification', 'ok'); setTimeout(() => location.reload(), 600); }
     catch (err) { CMP.toast(err.message, 'err'); CMP.loading(btn, false); }
   };
 })();

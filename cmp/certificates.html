@@ -18,8 +18,12 @@
   <div class="page-header">
     <div>
       <h1 class="page-title">Service <em>certificates</em></h1>
-      <p class="page-desc">Issue a verified certificate with a public lookup ID. College applications love these.</p>
+      <p class="page-desc">Issue a verified certificate with a public lookup ID that members can share on applications.</p>
     </div>
+  </div>
+  <div class="tabs" style="margin-bottom:1.25rem;">
+    <a class="tab" href="/hours">Hours</a>
+    <a class="tab active" href="/certificates">Certificates</a>
   </div>
   <div id="root"></div>
   <div id="qr-staging" style="display:none;"></div>
@@ -30,7 +34,7 @@
 <script>
 (async function () {
   if (!AUTH.requireAuth()) return;
-  CMP.mountNav('certificates');
+  CMP.mountNav('hours');
   const root = document.getElementById('root');
   const me = await AUTH.refreshMe();
   if (!me || !me.clubs.length) { root.innerHTML = '<p>No club.</p>'; return; }
@@ -87,7 +91,7 @@
                     <td><code>${CMP.escapeHtml(c.id)}</code></td>
                     <td><strong>${CMP.escapeHtml(c.memberName)}</strong></td>
                     <td>${CMP.escapeHtml(c.kind)}</td>
-                    <td>${c.totalHours != null ? CMP.fmtHours(c.totalHours) : '—'}</td>
+                    <td>${c.totalHours != null ? CMP.fmtHours(c.totalHours) : '-'}</td>
                     <td class="small muted">${CMP.fmtDate(c.issuedAt)}</td>
                     <td><button class="btn btn-ghost btn-sm" onclick='downloadCert(${JSON.stringify(c).replace(/'/g,"&#39;")})'>Download PDF</button></td>
                   </tr>`).join('')}
@@ -143,7 +147,7 @@
     doc.text(cert.memberName, W / 2, 265, { align: 'center' });
     doc.setFont('times', 'normal'); doc.setFontSize(14); doc.setTextColor(60, 60, 60);
     const body = cert.kind === 'service-hours'
-      ? `has completed ${cert.totalHours != null ? cert.totalHours : '—'} verified hours of community service${cert.period ? ' during ' + cert.period : ''}`
+      ? `has completed ${cert.totalHours != null ? cert.totalHours : '-'} verified hours of community service${cert.period ? ' during ' + cert.period : ''}`
       : cert.kind === 'officer'
         ? `served as an officer of ${cert.clubName || 'their club'}${cert.period ? ' during ' + cert.period : ''}`
         : `participated in ${cert.clubName || 'Key Club'}${cert.period ? ' during ' + cert.period : ''}`;
