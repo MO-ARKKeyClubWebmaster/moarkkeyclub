@@ -67,5 +67,10 @@
     "ts": "2026-12-24T20:24:24.853Z",
     "action": "LOGIN_OK",
     "email": "moarkkeyclubwebmaster+advisor@gmail.com"
+  },
+  {
+    "ts": "2026-12-24T22:40:09.326Z",
+    "action": "LOGIN_FAIL",
+    "email": "moarkkeyclubwebmaster+advisor@gmail.com"
   }
 ]
