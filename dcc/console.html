@@ -1450,8 +1450,12 @@ const HEALTH = (() => {
   //   MRF:        monthly year-round (continues during summer so officers still get credit)
   const NEWSLETTER_MONTHS = ['May','September','October','November','December','January','February','March'];
   const MRF_MONTHS        = ['May','June','July','August','September','October','November','December','January','February'];
-  const DEADLINE_DAY_NEWS = 10;
-  const DEADLINE_DAY_MRF  = 15;
+  const DEADLINE_DAY_NEWS = 10;          // newsletters due the 10th (MRFs due the LAST day of the month — see deadlinesPassed)
+  // ── Lateness model — PUT IN STONE. Changing any of these rescales every score, past and present. ──
+  const RETURN_EXTENSION_DAYS = 2;       // each editor return pushes THAT deadline +2 days of grace
+  const LATE_PENALTY_PER_DAY  = 0.02;    // a late item loses 2% of its credit per day late…
+  const LATE_FLOOR            = 0.40;    // …but never below 40% — late-but-done always beats never done
+  const RECENT_WINDOW_DAYS    = 14;      // "recent form" headline = trailing 14 days
   const DCM_TARGET_YEAR   = 4;
   const COMMITTEE_PER_MONTH = 1;           // one committee update per month of active service
   // Months where newsletter is NOT scored (so score stays stagnant through them)
@@ -1536,34 +1540,67 @@ const HEALTH = (() => {
   function deadlinesPassed(kind, byDate) {
     let out = [];
     const months = kind === 'newsletter' ? NEWSLETTER_MONTHS : MRF_MONTHS;
-    const dayOf  = kind === 'newsletter' ? DEADLINE_DAY_NEWS : DEADLINE_DAY_MRF;
     for (const m of months) {
       const mNum = new Date(m + ' 1, 2026').getMonth();
       // Term spans March 2026 → March 2027. Months Mar-Dec = calendar 2026, Jan-Feb = 2027.
       const year = (mNum >= 2) ? 2026 : 2027;
-      const d = new Date(Date.UTC(year, mNum, dayOf));
+      // Newsletter: the 10th.  MRF: LAST day of the month (day 0 of next month — handles Feb).
+      const d = kind === 'newsletter'
+        ? new Date(Date.UTC(year, mNum, DEADLINE_DAY_NEWS))
+        : new Date(Date.UTC(year, mNum + 1, 0));
       if (d < TERM_START) continue;
       if (sameOrBefore(d, byDate)) out.push({ month: m, dueOn: d });
     }
     return out;
   }
 
-  // Count submissions for a division + kind up to date
-  function countSubs(items, div, byDate, filterFn) {
-    let n = 0;
-    const seenMonths = new Set();
-    for (const it of items) {
-      if (it.division !== div) continue;
-      if (filterFn && !filterFn(it)) continue;
-      const sub = dateOnly(it.submittedAt || it.createdAt);
-      if (sub > byDate) continue;
-      // Dedup by month+year so multiple files for the same deadline count once
-      const key = (it.month || '') + '|' + (it.year || '');
-      if (seenMonths.has(key)) continue;
-      seenMonths.add(key);
-      n++;
+  const _MS_DAY = 86400000;
+  function avg(a) { return a.length ? a.reduce((x, y) => x + y, 0) / a.length : null; }
+  // Linear lateness penalty with a floor. 1 day late ≈ 0.98, two weeks ≈ 0.72, ~30+ days ≈ floor.
+  function lateScore(daysLate) { return Math.max(LATE_FLOOR, 1 - LATE_PENALTY_PER_DAY * Math.max(0, daysLate)); }
+
+  // Grade ONE deadline for a division as of byDate.
+  //   returns { score: 0..1 | null, state, daysLate?, returns? }   (null = not counted yet)
+  // Rules (put in stone):
+  //   • Newsletter is DONE when status==='approved'. If the FIRST submission was on/before the
+  //     due date, it's protected as on-time (1.0) even while in review or after returns.
+  //     Each editor return (thread msg sent to 'ltg') adds RETURN_EXTENSION_DAYS of grace; once a
+  //     LATE-started item blows past that extended deadline, lateness is graded off the approval date.
+  //   • MRF has no approval flow → done on submit; graded on the submission date vs the due date.
+  function scoreDeadline(kind, div, dl, byDate) {
+    const pool = (kind === 'newsletter' ? data.newsletters : data.mrfs)
+      .filter(s => s.division === div && s.month === dl.month && !s.deleted
+               && dateOnly(s.submittedAt || s.createdAt) <= byDate)
+      .sort((a, b) => new Date(a.submittedAt) - new Date(b.submittedAt));
+    const first = pool[0];
+
+    if (kind === 'mrf') {
+      if (!first) return { score: 0, state: 'missing' };
+      const sub = dateOnly(first.submittedAt);
+      if (sameOrBefore(sub, dl.dueOn)) return { score: 1, state: 'ontime' };
+      return { score: lateScore(Math.round((sub - dl.dueOn) / _MS_DAY)), state: 'late',
+               daysLate: Math.round((sub - dl.dueOn) / _MS_DAY) };
     }
-    return n;
+
+    // newsletter
+    let returns = 0;
+    for (const sObj of pool) for (const t of (sObj.thread || [])) if (t.to === 'ltg') returns++;
+    const effDue = addDays(dl.dueOn, RETURN_EXTENSION_DAYS * returns);
+    const approved = pool.filter(sObj => sObj.status === 'approved')
+      .sort((a, b) => new Date(a.updatedAt) - new Date(b.updatedAt))[0];
+
+    if (approved) {
+      if (first && sameOrBefore(dateOnly(first.submittedAt), dl.dueOn)) return { score: 1, state: 'ontime', returns };
+      const appAt = dateOnly(approved.updatedAt);
+      if (sameOrBefore(appAt, effDue)) return { score: 1, state: 'ontime-ext', returns };
+      return { score: lateScore(Math.round((appAt - effDue) / _MS_DAY)), state: 'late',
+               daysLate: Math.round((appAt - effDue) / _MS_DAY), returns };
+    }
+    // not yet approved
+    if (first && sameOrBefore(dateOnly(first.submittedAt), dl.dueOn)) return { score: 1, state: 'ontime-pending', returns };
+    if (byDate < effDue) return { score: null, state: 'pending', returns };    // late start but still within grace → not counted yet
+    if (first) return { score: LATE_FLOOR, state: 'overdue', returns };        // submitted late, past grace, still not approved
+    return { score: 0, state: 'missing', returns };
   }
 
   // Score one division as of the given date. Returns null if vacant.
@@ -1580,8 +1617,10 @@ const HEALTH = (() => {
     // Newsletters & MRFs: deadlines that have passed since effectiveStart
     const nlDeadlines  = deadlinesPassed('newsletter', date).filter(x => x.dueOn >= effectiveStart);
     const mrfDeadlines = deadlinesPassed('mrf', date).filter(x => x.dueOn >= effectiveStart);
-    const nlDone  = countSubs(data.newsletters, div, date, s => nlDeadlines.find(x => x.month === s.month));
-    const mrfDone = countSubs(data.mrfs,        div, date, s => mrfDeadlines.find(x => x.month === s.month));
+    const nlGraded  = nlDeadlines.map(dl => ({ dl, ...scoreDeadline('newsletter', div, dl, date) }));
+    const mrfGraded = mrfDeadlines.map(dl => ({ dl, ...scoreDeadline('mrf', div, dl, date) }));
+    const nlCounted  = nlGraded.filter(g => g.score !== null);
+    const mrfCounted = mrfGraded.filter(g => g.score !== null);
 
     // DCM: prorate target over the active year span up to today.
     // Prorate DCM_TARGET_YEAR across the active term (effectiveStart -> today vs full term span).
@@ -1590,8 +1629,8 @@ const HEALTH = (() => {
     const dcmExpected = Math.max(0, (activeSpan / yearSpan) * DCM_TARGET_YEAR);
     const dcmDone = data.dcms.filter(d => d.division === div && dateOnly(d.date || d.createdAt) <= date && new Date(d.date || d.createdAt) >= effectiveStart).length;
 
-    const nlScore  = nlDeadlines.length  ? Math.min(1, nlDone  / nlDeadlines.length)  : 1;
-    const mrfScore = mrfDeadlines.length ? Math.min(1, mrfDone / mrfDeadlines.length) : 1;
+    const nlScore  = nlCounted.length  ? avg(nlCounted.map(g => g.score))  : 1;
+    const mrfScore = mrfCounted.length ? avg(mrfCounted.map(g => g.score)) : 1;
     const dcmScore = dcmExpected > 0 ? Math.min(1, dcmDone / dcmExpected) : 1;
 
     const total = nlScore  * WEIGHTS.newsletter
@@ -1601,12 +1640,46 @@ const HEALTH = (() => {
     return {
       total: +total.toFixed(2),
       components: {
-        newsletter: { done: nlDone,  expected: nlDeadlines.length,  weight: WEIGHTS.newsletter, items: nlDeadlines },
-        mrf:        { done: mrfDone, expected: mrfDeadlines.length, weight: WEIGHTS.mrf,        items: mrfDeadlines },
+        newsletter: { score: +nlScore.toFixed(2), graded: nlGraded, weight: WEIGHTS.newsletter },
+        mrf:        { score: +mrfScore.toFixed(2), graded: mrfGraded, weight: WEIGHTS.mrf },
         dcm:        { done: dcmDone, expected: +dcmExpected.toFixed(1), weight: WEIGHTS.dcm },
       },
       effectiveStart,
     };
+  }
+
+  // Two headline numbers per division, independent of the chart's window dropdown:
+  //   recent  = mean daily score over the last RECENT_WINDOW_DAYS (current form)
+  //   allTime = mean daily score across the whole active term (May → today), sampled for speed
+  let headlineCache = {};
+  function headlineScores(div) {
+    if (headlineCache[div]) return headlineCache[div];
+    const end = dateOnly(TODAY);
+    let rSum = 0, rN = 0;
+    for (let i = 0; i < RECENT_WINDOW_DAYS; i++) {
+      const day = addDays(end, -i);
+      if (day < TERM_START) break;
+      const sc = scoreOn(div, day);
+      if (sc) { rSum += sc.total; rN++; }
+    }
+    let aSum = 0, aN = 0;
+    for (let day = new Date(TERM_START); day <= end; day = addDays(day, 3)) {
+      const sc = scoreOn(div, day);
+      if (sc) { aSum += sc.total; aN++; }
+    }
+    const h = { recent: rN ? +(rSum / rN).toFixed(1) : null, allTime: aN ? +(aSum / aN).toFixed(1) : null };
+    headlineCache[div] = h;
+    return h;
+  }
+  function overallHeadline() {
+    const rs = [], as = [];
+    for (let d = 1; d <= 10; d++) {
+      if (isVacantOn(d, TODAY)) continue;
+      const h = headlineScores(d);
+      if (h.recent != null) rs.push(h.recent);
+      if (h.allTime != null) as.push(h.allTime);
+    }
+    return { recent: rs.length ? +avg(rs).toFixed(1) : null, allTime: as.length ? +avg(as).toFixed(1) : null };
   }
 
   // Build per-day series from windowStart() to TODAY.
@@ -1665,6 +1738,7 @@ const HEALTH = (() => {
     // position:fixed covers the real viewport (fixes the broken blur/offset).
     const ov = document.getElementById('hDetailOverlay');
     if (ov && ov.parentElement !== document.body) document.body.appendChild(ov);
+    headlineCache = {};
     cache.series = buildSeries();
     renderChart();
     renderLegend();
@@ -1837,16 +1911,15 @@ const HEALTH = (() => {
     const grid = document.getElementById('hCardsGrid');
     const cards = [];
     // Overall first
-    const nowOverall = cache.series.overall[cache.series.overall.length - 1];
-    const trO = overallTrend(14);
+    const ovH = overallHeadline();
     cards.push(`
       <div class="health-card health-card-overall" onclick="HEALTH.openDetail('overall')">
         <div class="hc-head">
           <div class="hc-avatar" style="background:linear-gradient(135deg,var(--gold),var(--gold-lt));color:var(--navy);">D</div>
           <div><div class="hc-name">District overall</div><div class="hc-sub">Average of all seated LTGs</div></div>
         </div>
-        <div class="hc-score">${nowOverall != null ? nowOverall.toFixed(1) : '—'}<span class="hc-score-of"> / 10</span></div>
-        <div class="hc-meta"><span>Last 14 days</span><span class="hc-trend ${trO.dir}">${trO.dir === 'up' ? '▲' : trO.dir === 'down' ? '▼' : '◆'} ${Math.abs(trO.delta).toFixed(2)}</span></div>
+        <div class="hc-score">${ovH.recent != null ? ovH.recent.toFixed(1) : '—'}<span class="hc-score-of"> / 10</span></div>
+        <div class="hc-meta"><span>Last 14 days</span><span class="hc-alltime" style="font-weight:700;color:var(--muted);">All-time ${ovH.allTime != null ? ovH.allTime.toFixed(1) : '—'}</span></div>
       </div>
     `);
     // Per-division
@@ -1864,17 +1937,16 @@ const HEALTH = (() => {
         `);
         continue;
       }
-      const now = cache.series.perDiv[d][cache.series.perDiv[d].length - 1];
-      const tr = trendOver(d, 14);
-      const cls = colorClass(now);
+      const h = headlineScores(d);
+      const cls = colorClass(h.recent);
       cards.push(`
         <div class="health-card ${cls}" onclick="HEALTH.openDetail(${d})">
           <div class="hc-head">
             <div class="hc-avatar" style="background:${colorForDiv(d)};">${d}</div>
             <div><div class="hc-name">Division ${d}</div><div class="hc-sub">LTG</div></div>
           </div>
-          <div class="hc-score">${now != null ? now.toFixed(1) : '—'}<span class="hc-score-of"> / 10</span></div>
-          <div class="hc-meta"><span>Last 14 days</span><span class="hc-trend ${tr.dir}">${tr.dir === 'up' ? '▲' : tr.dir === 'down' ? '▼' : '◆'} ${Math.abs(tr.delta).toFixed(2)}</span></div>
+          <div class="hc-score">${h.recent != null ? h.recent.toFixed(1) : '—'}<span class="hc-score-of"> / 10</span></div>
+          <div class="hc-meta"><span>Last 14 days</span><span class="hc-alltime" style="font-weight:700;color:var(--muted);">All-time ${h.allTime != null ? h.allTime.toFixed(1) : '—'}</span></div>
         </div>
       `);
     }
@@ -1891,7 +1963,7 @@ const HEALTH = (() => {
       const items = [];
       for (let d = 1; d <= 10; d++) {
         if (isVacantOn(d, TODAY)) { items.push(`<div class="hd-component"><div class="hd-comp-head"><div class="hd-comp-name" style="color:var(--muted);">Division ${d}</div><div class="hd-comp-count" style="color:var(--muted);">vacant</div></div></div>`); continue; }
-        const now = cache.series.perDiv[d][cache.series.perDiv[d].length - 1];
+        const now = headlineScores(d).recent;
         const col = colorForDiv(d);
         items.push(`<div class="hd-component"><div class="hd-comp-head"><div class="hd-comp-name">Division ${d}</div><div class="hd-comp-count">${now != null ? now.toFixed(2) : '—'} / 10</div></div><div class="hd-comp-bar"><div style="width:${(now||0)*10}%;background:${col};"></div></div></div>`);
       }
@@ -1913,32 +1985,37 @@ const HEALTH = (() => {
     const sc = scoreOn(div, TODAY);
     if (!sc) { overlay.classList.remove('open'); return; }
     const c = sc.components;
-    function rowItems(items, kind) {
-      // For NL/MRF show per-month items: on-time / late / missing
-      const subs = (kind === 'newsletter' ? data.newsletters : data.mrfs).filter(s => s.division === div);
-      return items.map(x => {
-        const match = subs.find(s => s.month === x.month);
-        if (!match) return `<span class="hd-item miss">${x.month}: missing</span>`;
-        const sub = new Date(match.submittedAt);
-        const onTime = sub <= x.dueOn;
-        return `<span class="hd-item ${onTime ? 'ok' : 'late'}">${x.month}: ${onTime ? 'on time' : 'late'}</span>`;
+    const hh = headlineScores(div);
+    function rowItems(graded) {
+      return graded.map(g => {
+        const mon = g.dl.month;
+        const rtn = g.returns ? ` · ${g.returns} return${g.returns > 1 ? 's' : ''}` : '';
+        if (g.state === 'ontime' || g.state === 'ontime-ext' || g.state === 'ontime-pending')
+          return `<span class="hd-item ok">${mon}: on time${rtn}</span>`;
+        if (g.state === 'late')
+          return `<span class="hd-item late">${mon}: ${g.daysLate}d late${rtn}</span>`;
+        if (g.state === 'pending')
+          return `<span class="hd-item">${mon}: in review${rtn}</span>`;
+        if (g.state === 'overdue')
+          return `<span class="hd-item miss">${mon}: overdue${rtn}</span>`;
+        return `<span class="hd-item miss">${mon}: missing</span>`;
       }).join('');
     }
     el.innerHTML = `
       <button class="hd-close" onclick="HEALTH.closeDetail()">✕</button>
       <h2>Division ${div}</h2>
-      <div class="hd-sub">Score as of ${TODAY.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}: <strong>${sc.total.toFixed(2)} / 10</strong></div>
+      <div class="hd-sub">Last 14 days: <strong>${hh.recent != null ? hh.recent.toFixed(1) : '—'} / 10</strong> &nbsp;·&nbsp; All-time: <strong>${hh.allTime != null ? hh.allTime.toFixed(1) : '—'} / 10</strong></div>
 
       <div class="hd-component">
-        <div class="hd-comp-head"><div class="hd-comp-name">Newsletters</div><div class="hd-comp-count">${c.newsletter.done} / ${c.newsletter.expected}</div></div>
-        <div class="hd-comp-bar"><div style="width:${componentPct(c.newsletter)}%;background:${colorForDiv(div)};"></div></div>
-        <div class="hd-items">${c.newsletter.expected ? rowItems(c.newsletter.items, 'newsletter') : '<span class="hd-item">None due yet</span>'}</div>
+        <div class="hd-comp-head"><div class="hd-comp-name">Newsletters</div><div class="hd-comp-count">${Math.round(c.newsletter.score * 100)}%</div></div>
+        <div class="hd-comp-bar"><div style="width:${c.newsletter.score * 100}%;background:${colorForDiv(div)};"></div></div>
+        <div class="hd-items">${c.newsletter.graded.length ? rowItems(c.newsletter.graded) : '<span class="hd-item">None due yet</span>'}</div>
       </div>
 
       <div class="hd-component">
-        <div class="hd-comp-head"><div class="hd-comp-name">Monthly Report Forms</div><div class="hd-comp-count">${c.mrf.done} / ${c.mrf.expected}</div></div>
-        <div class="hd-comp-bar"><div style="width:${componentPct(c.mrf)}%;background:${colorForDiv(div)};"></div></div>
-        <div class="hd-items">${c.mrf.expected ? rowItems(c.mrf.items, 'mrf') : '<span class="hd-item">None due yet</span>'}</div>
+        <div class="hd-comp-head"><div class="hd-comp-name">Monthly Report Forms</div><div class="hd-comp-count">${Math.round(c.mrf.score * 100)}%</div></div>
+        <div class="hd-comp-bar"><div style="width:${c.mrf.score * 100}%;background:${colorForDiv(div)};"></div></div>
+        <div class="hd-items">${c.mrf.graded.length ? rowItems(c.mrf.graded) : '<span class="hd-item">None due yet</span>'}</div>
       </div>
 
       <div class="hd-component">
