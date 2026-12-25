@@ -10,27 +10,32 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="cmp.css">
 <style>
+  .dlc-head { display:flex; gap:1.5rem; align-items:flex-start; margin:.4rem 0 1.4rem; flex-wrap:wrap; }
+  .dlc-head-main { flex:1 1 340px; min-width:0; }
+  .dlc-head-action { flex:0 0 310px; }
+  @media (max-width:760px){ .dlc-head-action { flex-basis:100%; } }
+  .dlc-badge { display:inline-block; font-size:.64rem; font-weight:800; letter-spacing:.09em; text-transform:uppercase; padding:.32rem .72rem; border-radius:999px; margin-bottom:.65rem; }
+  .dlc-badge-advisor { background:var(--navy); color:#fff; }
+  .dlc-badge-member { background:var(--gold); color:#fff; }
+  .dlc-badge-candidate { background:#8a6d3b; color:#fff; }
+  .dlc-badge-distinguished { background:var(--blue); color:#fff; }
+  .dlc-abox { background:#fff; border:1px solid var(--border); border-radius:14px; padding:1.1rem 1.2rem; box-shadow:var(--shadow-card); position:sticky; top:1rem; }
+  .dlc-abox-title { font-weight:700; color:var(--navy); font-size:.95rem; margin-bottom:.7rem; }
+  .dlc-abox p { font-size:.85rem; color:var(--text); line-height:1.5; margin:0 0 .7rem; }
+  .dlc-abox input[type=file] { margin:.15rem 0 .2rem; font-size:.82rem; }
+  .btn-block { display:block; width:100%; text-align:center; }
+  .dlc-email { font-size:.78rem; color:var(--muted); margin:.85rem 0 0; line-height:1.5; border-top:1px solid var(--border-lt); padding-top:.75rem; }
+  .dlc-email a { color:var(--blue); word-break:break-all; }
   .dlc-embed { width:100%; height:78vh; min-height:560px; border:1px solid var(--border); border-radius:12px; background:#fff; }
-  .dlc-notice { margin-top:1.25rem; background:#fff; border:1px solid var(--border); border-radius:14px; padding:1.3rem 1.4rem; box-shadow:var(--shadow-card); }
-  .dlc-notice.paper { border-left:4px solid var(--gold); }
-  .dlc-notice p { color:var(--text); font-size:.94rem; line-height:1.6; margin:0 0 .4rem; }
-  .dlc-notice .muted { color:var(--muted); font-size:.86rem; }
   .dlc-cert { display:flex; gap:.6rem; align-items:flex-start; font-size:.9rem; color:var(--text); margin-bottom:.9rem; line-height:1.5; cursor:pointer; }
   .dlc-cert input { width:auto; margin-top:.2rem; flex:none; }
-  .dlc-actions { display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin-top:1rem; }
 </style>
 </head>
 <body>
 <nav class="topnav"></nav>
 <div class="page fade-in">
-  <div class="page-header">
-    <div>
-      <a href="/competitions" style="font-size:.82rem;color:var(--blue);font-weight:600;text-decoration:none;">&larr; All DLC forms</a>
-      <h1 class="page-title" id="formTitle" style="margin-top:.4rem;">DLC Form</h1>
-      <p class="page-desc" id="formIntro"></p>
-    </div>
-  </div>
-  <div id="root"><div class="loader"><div class="spinner-lg"></div><div class="loader-label">Loading form</div></div></div>
+  <a href="/competitions" style="font-size:.82rem;color:var(--blue);font-weight:600;text-decoration:none;">&larr; All DLC forms</a>
+  <div id="root"><div class="loader" style="margin-top:2rem;"><div class="spinner-lg"></div><div class="loader-label">Loading form</div></div></div>
 </div>
 <script src="api.js"></script>
 <script src="auth.js"></script>
@@ -42,6 +47,7 @@
   const root = document.getElementById('root');
   const esc = CMP.escapeHtml;
   const id = CMP.qs('id');
+  const CHERYL = 'clanderson8247@sbcglobal.net';
   const me = await AUTH.refreshMe();
   if (!me || !me.clubs.length) { root.innerHTML = '<div class="empty-card"><h3>No club</h3><p>Register your club first.</p></div>'; return; }
   const club = me.clubs[0];
@@ -53,40 +59,50 @@
   const form = forms.find(f => f.id === id);
   if (!form) { root.innerHTML = '<div class="empty-card"><h3>Form not found</h3><p><a href="/competitions">Back to DLC forms</a></p></div>'; return; }
 
-  document.getElementById('formTitle').textContent = form.title;
-  if (form.intro) document.getElementById('formIntro').textContent = form.intro;
-
   const pdfUrl = '/forms/' + form.pdf;
   const isCandidate = form.group === 'candidate';
 
-  let actionHtml;
+  // who-fills badge
+  let badgeClass, badgeText;
+  if (form.group === 'registration') { const member = form.who === 'member'; badgeClass = member ? 'member' : 'advisor'; badgeText = member ? 'Member registration' : 'Advisor registration'; }
+  else if (isCandidate) { badgeClass = 'candidate'; badgeText = 'Candidate packet · paper'; }
+  else { badgeClass = 'distinguished'; badgeText = 'Club officer form'; }
+
+  const emailLine = `<p class="dlc-email">You can also email the completed form directly to Cheryl Anderson (District Administrator): <a href="mailto:${CHERYL}">${CHERYL}</a></p>`;
+
+  let aboxHtml;
   if (isCandidate) {
-    actionHtml = `<div class="dlc-notice paper">
-      <p><strong>This packet is turned in on paper.</strong></p>
-      <p>Download and print it, complete and <strong>sign</strong> it, and bring the signed paper copy with you to DLC. Because signatures are required, it isn't submitted online.</p>
-      <div class="dlc-actions"><span class="muted">Opens in a new tab to print.</span>
-        <a class="btn btn-primary" href="${pdfUrl}" target="_blank" rel="noopener">Download / print the packet</a></div></div>`;
+    aboxHtml = `<div class="dlc-abox">
+      <div class="dlc-abox-title">Turned in on paper</div>
+      <p>Print it, complete and <strong>sign</strong> it, and bring the paper copy to DLC. Signatures are required, so it isn't submitted online.</p>
+      <a class="btn btn-primary btn-block" href="${pdfUrl}" target="_blank" rel="noopener">Download / print</a>
+      ${emailLine}</div>`;
   } else if (canSubmit) {
-    actionHtml = `<div class="dlc-notice">
-      <p><strong>How to submit this form</strong></p>
-      <p>Fill out the form above (type into it in your browser or download it), then upload your completed PDF to send it to the district.</p>
-      <div class="field" style="margin-top:1rem;"><label class="form-label">Your completed PDF</label>
-        <input type="file" id="pdfUpload" accept="application/pdf"></div>
-      <div class="dlc-actions">
-        <a class="btn btn-ghost btn-sm" href="${pdfUrl}" target="_blank" rel="noopener">Download blank form</a>
-        <button class="btn btn-primary" id="submitBtn">Review &amp; submit &rarr;</button></div></div>`;
+    aboxHtml = `<div class="dlc-abox">
+      <div class="dlc-abox-title">Download, fill, submit</div>
+      <a class="btn btn-ghost btn-sm btn-block" href="${pdfUrl}" target="_blank" rel="noopener">Download blank form</a>
+      <label class="form-label" style="margin-top:.9rem;">Upload completed PDF</label>
+      <input type="file" id="pdfUpload" accept="application/pdf">
+      <button class="btn btn-primary btn-block" id="submitBtn" style="margin-top:.6rem;">Review &amp; submit &rarr;</button>
+      ${emailLine}</div>`;
   } else {
-    actionHtml = `<div class="dlc-notice"><p>Only club officers can submit forms. You can still <a href="${pdfUrl}" target="_blank" rel="noopener">download the form</a>.</p></div>`;
+    aboxHtml = `<div class="dlc-abox"><div class="dlc-abox-title">Officers only</div><p>Only club officers can submit forms.</p><a class="btn btn-ghost btn-sm btn-block" href="${pdfUrl}" target="_blank" rel="noopener">Download the form</a>${emailLine}</div>`;
   }
 
-  root.innerHTML = `<iframe class="dlc-embed" src="${pdfUrl}#toolbar=1" title="${esc(form.title)}"></iframe>${actionHtml}`;
+  root.innerHTML = `
+    <div class="dlc-head">
+      <div class="dlc-head-main">
+        <span class="dlc-badge dlc-badge-${badgeClass}">${esc(badgeText)}</span>
+        <h1 class="page-title">${esc(form.title)}</h1>
+        ${form.intro ? `<p class="page-desc">${esc(form.intro)}</p>` : ''}
+      </div>
+      <div class="dlc-head-action">${aboxHtml}</div>
+    </div>
+    <iframe class="dlc-embed" src="${pdfUrl}#toolbar=1" title="${esc(form.title)}"></iframe>`;
 
   function fileToB64(file) {
     return new Promise((resolve, reject) => {
-      const r = new FileReader();
-      r.onload = () => resolve(String(r.result).split(',')[1]);
-      r.onerror = reject;
-      r.readAsDataURL(file);
+      const r = new FileReader(); r.onload = () => resolve(String(r.result).split(',')[1]); r.onerror = reject; r.readAsDataURL(file);
     });
   }
 
@@ -106,7 +122,6 @@
       <p style="color:var(--muted);font-size:.88rem;margin-bottom:1rem;">Submitting: <strong>${esc(file.name)}</strong>. Please confirm:</p>
       <label class="dlc-cert"><input type="checkbox" id="cert1"> I certify that all information on this form is accurate and complete, and I understand it cannot be changed after it is submitted.</label>
       <label class="dlc-cert"><input type="checkbox" id="cert2"> I acknowledge that I have the authority to submit this form on behalf of my club, and that everything disclosed is accurate.</label>
-      <p style="color:var(--muted);font-size:.8rem;margin:.2rem 0 1rem;">If something must be corrected later, use “Contact the district” from the menu.</p>
       <div style="display:flex;justify-content:flex-end;gap:.5rem;">
         <button class="btn btn-ghost" id="cert-cancel">Cancel</button>
         <button class="btn btn-primary" id="cert-go" disabled>Submit form</button>
@@ -121,7 +136,7 @@
         const pdfBase64 = await fileToB64(file);
         await API.submitDlcForm(form.id, { clubId: club.id, formTitle: form.title, group: form.group, fileName: file.name, certification: { accurate: true, authority: true }, pdfBase64 });
         close();
-        root.innerHTML = `<div class="empty-card" style="border-color:var(--approved-border);background:var(--approved-bg);">
+        root.innerHTML = `<div class="empty-card" style="border-color:var(--approved-border);background:var(--approved-bg);margin-top:2rem;">
           <h3 style="color:var(--navy);">Submitted</h3>
           <p>The district has your ${esc(form.title)}. Submissions can’t be edited. If something must change, use “Contact the district” from the menu.</p>
           <a href="/competitions" class="btn btn-primary" style="margin-top:1rem;">Back to DLC forms</a></div>`;

@@ -40,11 +40,18 @@
     ['distinguished', 'Distinguished Club Officer Forms', 'Recognition for outstanding club officers.'],
   ];
 
+  function badge(f) {
+    let cls, txt;
+    if (f.group === 'registration') { const m = f.who === 'member'; cls = m ? 'member' : 'advisor'; txt = m ? 'Member' : 'Advisor'; }
+    else if (f.group === 'candidate') { cls = 'candidate'; txt = 'Paper'; }
+    else { cls = 'distinguished'; txt = 'Officer'; }
+    return `<span class="dlc-badge dlc-badge-${cls}">${txt}</span>`;
+  }
   function linkRow(f) {
-    return `<a class="form-link" href="/dlc-form?id=${encodeURIComponent(f.id)}"><span>${esc(f.title)}</span><span class="form-link-arrow">&rarr;</span></a>`;
+    return `<a class="form-link" href="/dlc-form?id=${encodeURIComponent(f.id)}"><span style="display:flex;align-items:center;gap:.6rem;">${badge(f)}${esc(f.title)}</span><span class="form-link-arrow">&rarr;</span></a>`;
   }
 
-  let html = '';
+  let html = `<div style="background:var(--cream);border:1px solid var(--border);border-radius:12px;padding:.9rem 1.1rem;margin-bottom:1.6rem;font-size:.86rem;color:var(--text);line-height:1.5;">Fill out and submit any form here, or email the completed form directly to Cheryl Anderson (District Administrator) at <a href="mailto:clanderson8247@sbcglobal.net" style="color:var(--blue);">clanderson8247@sbcglobal.net</a>.</div>`;
   for (const [group, title, desc] of GROUP_META) {
     const groupForms = forms.filter(f => f.group === group);
     html += `<div class="section-head"><div class="section-title">${title}</div></div>
