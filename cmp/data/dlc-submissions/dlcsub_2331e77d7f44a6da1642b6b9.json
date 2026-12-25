@@ -1,0 +1,29 @@
+{
+  "id": "dlcsub_2331e77d7f44a6da1642b6b9",
+  "formId": "24_Conference_Registration_Form",
+  "formTitle": "Conference Registration Form",
+  "group": "registration",
+  "clubId": "club_54f4e91ac9c6dde2a9d04bd6",
+  "clubName": "Test Advisor Club",
+  "school": "Rockwood Summit High School",
+  "fields": {},
+  "certification": {
+    "accurate": true,
+    "authority": true,
+    "at": "2026-12-25T02:10:24.285Z",
+    "by": "moarkkeyclubwebmaster+advisor@gmail.com",
+    "byName": "TEST ADVISOR"
+  },
+  "submittedBy": "moarkkeyclubwebmaster+advisor@gmail.com",
+  "submittedByName": "TEST ADVISOR",
+  "submittedAt": "2026-12-25T02:10:24.285Z",
+  "status": "submitted",
+  "hasPdf": true,
+  "files": [
+    {
+      "name": "TESTING_WEBMASTER.pdf",
+      "key": "dlcsub_2331e77d7f44a6da1642b6b9-0"
+    }
+  ],
+  "fileCount": 1
+}
