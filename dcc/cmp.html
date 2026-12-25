@@ -165,12 +165,17 @@ function subCard(s) {
   const rows = Object.entries(fields).map(([k, v]) =>
     `<tr><td style="color:var(--muted);width:42%;vertical-align:top;">${esc(k)}</td><td>${esc(Array.isArray(v) ? v.join(', ') : v)}</td></tr>`).join('');
   const cert = s.certification || {};
+  const files = (Array.isArray(s.files) && s.files.length) ? s.files : (s.hasPdf ? [{ name: (s.formTitle || 'form') + '.pdf', key: s.id }] : []);
+  const tn = (n) => { n = String(n || 'file.pdf'); return n.length > 24 ? n.slice(0, 22) + '…' : n; };
+  const filesBtns = files.length
+    ? `<div style="display:flex;flex-direction:column;gap:.35rem;align-items:flex-end;max-width:240px;">${files.map(f => `<button class="btn btn-primary btn-sm" title="${esc(String(f.name))}" style="white-space:nowrap;" onclick="dlSubPdf('${esc(String(f.key))}','${esc(String(f.name)).replace(/'/g, '&#39;')}',this)">${files.length > 1 ? '↓ ' + esc(tn(f.name)) : 'Download PDF'}</button>`).join('')}</div>`
+    : '<span style="font-size:.78rem;color:var(--muted);align-self:center;">no file</span>';
   return `<div class="card" style="margin-bottom:1rem;"><div class="card-body">
     <div style="display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;">
       <div><div style="font-weight:700;color:var(--navy);">${esc(s.formTitle)}</div>
-        <div style="font-size:.82rem;color:var(--muted);margin-top:.15rem;">${esc(s.clubName || '(club)')} · ${esc(s.submittedByName || s.submittedBy)} · ${fmtDate(s.submittedAt)}</div></div>
-      <div style="display:flex;gap:.4rem;flex:none;">
-        ${s.hasPdf ? `<button class="btn btn-primary btn-sm" onclick="dlSubPdf('${s.id}', this)">Download PDF</button>` : '<span style="font-size:.78rem;color:var(--muted);align-self:center;">no file</span>'}
+        <div style="font-size:.82rem;color:var(--muted);margin-top:.15rem;">${esc(s.clubName || '(club)')} · ${esc(s.submittedByName || s.submittedBy)} · ${fmtDate(s.submittedAt)}${files.length > 1 ? ' · ' + files.length + ' files' : ''}</div></div>
+      <div style="display:flex;gap:.4rem;flex:none;align-items:flex-start;">
+        ${filesBtns}
         ${hasFields ? `<button class="btn btn-outline btn-sm" onclick="const d=this.closest('.card').querySelector('.sub-detail');d.style.display=d.style.display==='none'?'':'none';this.textContent=d.style.display==='none'?'Data':'Hide';">Data</button>` : ''}
       </div>
     </div>
@@ -216,13 +221,13 @@ async function renderAdvisors() {
       </tbody>
     </table></div></div>`;
 }
-window.dlSubPdf = async (subId, btn) => {
+window.dlSubPdf = async (key, name, btn) => {
   const old = btn.textContent; btn.textContent = '…'; btn.disabled = true;
   try {
-    const res = await fetch(CMP_API + '/dlc-sub-pdf/' + subId, { headers: { Authorization: 'Bearer ' + AUTH.getToken() } });
+    const res = await fetch(CMP_API + '/dlc-sub-pdf/' + encodeURIComponent(key), { headers: { Authorization: 'Bearer ' + AUTH.getToken() } });
     if (!res.ok) throw new Error('not found');
     const blob = await res.blob(); const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = subId + '.pdf'; document.body.appendChild(a); a.click(); a.remove();
+    const a = document.createElement('a'); a.href = url; a.download = (name || key) + (/\.pdf$/i.test(name || '') ? '' : '.pdf'); document.body.appendChild(a); a.click(); a.remove();
     URL.revokeObjectURL(url);
   } catch (e) { toast('Could not download PDF', 'err'); }
   btn.textContent = old; btn.disabled = false;

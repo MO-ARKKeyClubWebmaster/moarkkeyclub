@@ -1321,12 +1321,25 @@ async function routeSubmitDlcForm(env, request, formId, body) {
     fields: body.fields || {},
     certification: { accurate: true, authority: true, at: new Date().toISOString(), by: me.email, byName: me.name },
     submittedBy: me.email, submittedByName: me.name, submittedAt: new Date().toISOString(),
-    status: 'submitted', hasPdf: false,
+    status: 'submitted', hasPdf: false, files: [],
   };
-  if (body.pdfBase64) { try { await ghPutB64(env, `${P.dlcSubPdfs}/${sub.id}.pdf`, body.pdfBase64, `cmp: dlc pdf ${sub.id}`); sub.hasPdf = true; } catch (_) {} }
+  // Accept the multi-file shape (body.files[]) and the legacy single (body.pdfBase64).
+  let incoming = Array.isArray(body.files) ? body.files : (body.pdfBase64 ? [{ name: body.fileName, pdfBase64: body.pdfBase64 }] : []);
+  incoming = incoming.filter(f => f && f.pdfBase64).slice(0, 40);
+  let fi = 0;
+  for (const f of incoming) {
+    const key = `${sub.id}-${fi}`;
+    try {
+      await ghPutB64(env, `${P.dlcSubPdfs}/${key}.pdf`, f.pdfBase64, `cmp: dlc pdf ${key}`);
+      sub.files.push({ name: String(f.name || `file-${fi + 1}.pdf`).slice(0, 160), key });
+      fi++;
+    } catch (_) {}
+  }
+  sub.hasPdf = sub.files.length > 0;
+  sub.fileCount = sub.files.length;
   await ghPutJson(env, `${P.dlcSubs}/${sub.id}.json`, sub, `cmp: dlc ${sub.formId} ${club ? club.name : ''}`);
   const html = `<p><strong>${escHtml(sub.formTitle)}</strong> submitted by ${escHtml(me.name)} (${escHtml(me.email)})`
-    + `${club ? ' for ' + escHtml(club.name) : ''}.</p><p>Open it in the DCC Club Management Portal.</p>`;
+    + `${club ? ' for ' + escHtml(club.name) : ''} — ${sub.fileCount} file${sub.fileCount === 1 ? '' : 's'} attached.</p><p>Open it in the DCC Club Management Portal.</p>`;
   await sendEmail(env, CONTACT_NOTIFY, `DLC form submitted: ${sub.formTitle}`, html, `${sub.formTitle} submitted by ${me.name} (${me.email})`).catch(() => {});
   await audit(env, { action: 'DLC_SUBMIT', id: sub.id, formId, clubId, by: me.email });
   return ok({ submission: { id: sub.id } });

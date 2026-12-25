@@ -12,19 +12,37 @@
 <style>
   .dlc-head { display:flex; gap:1.5rem; align-items:flex-start; margin:.4rem 0 1.4rem; flex-wrap:wrap; }
   .dlc-head-main { flex:1 1 340px; min-width:0; }
-  .dlc-head-action { flex:0 0 310px; }
+  .dlc-head-action { flex:0 0 320px; }
   @media (max-width:760px){ .dlc-head-action { flex-basis:100%; } }
   .dlc-badge { display:inline-block; font-size:.64rem; font-weight:800; letter-spacing:.09em; text-transform:uppercase; padding:.32rem .72rem; border-radius:999px; margin-bottom:.65rem; }
   .dlc-badge-advisor { background:var(--navy); color:#fff; }
   .dlc-badge-member { background:var(--gold); color:#fff; }
   .dlc-badge-candidate { background:#8a6d3b; color:#fff; }
   .dlc-badge-distinguished { background:var(--blue); color:#fff; }
-  .dlc-abox { background:#fff; border:1px solid var(--border); border-radius:14px; padding:1.1rem 1.2rem; box-shadow:var(--shadow-card); position:sticky; top:1rem; }
-  .dlc-abox-title { font-weight:700; color:var(--navy); font-size:.95rem; margin-bottom:.7rem; }
-  .dlc-abox p { font-size:.85rem; color:var(--text); line-height:1.5; margin:0 0 .7rem; }
-  .dlc-abox input[type=file] { margin:.15rem 0 .2rem; font-size:.82rem; }
+
+  .dlc-abox { background:#fff; border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow-card); position:sticky; top:1rem; overflow:hidden; }
+  .dlc-abox-head { background:linear-gradient(135deg,var(--navy),#1b2f52); color:#fff; padding:.85rem 1.1rem; }
+  .dlc-abox-head .t { font-weight:700; font-size:.98rem; }
+  .dlc-abox-head .s { font-size:.72rem; opacity:.82; margin-top:.12rem; }
+  .dlc-abox-body { padding:1.05rem 1.1rem 1.15rem; }
+  .dlc-step { font-size:.68rem; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); margin:0 0 .5rem; }
+  .dlc-step:not(:first-child) { margin-top:1.1rem; }
+  .dlc-step b { color:var(--blue); margin-right:.3rem; }
+
+  .dlc-drop { display:flex; flex-direction:column; align-items:center; gap:.25rem; text-align:center; padding:1.05rem .8rem; border:1.5px dashed var(--border); border-radius:12px; cursor:pointer; color:var(--text); transition:border-color .15s, background .15s; background:var(--cream); }
+  .dlc-drop:hover, .dlc-drop.drag { border-color:var(--blue); background:#fff; }
+  .dlc-drop-ico { font-size:1.35rem; line-height:1; color:var(--blue); }
+  .dlc-drop strong { font-weight:700; }
+  .dlc-drop-sub { font-size:.73rem; color:var(--muted); }
+  .dlc-files { display:flex; flex-direction:column; gap:.4rem; margin:.7rem 0 0; }
+  .dlc-file { display:flex; align-items:center; gap:.5rem; background:#fff; border:1px solid var(--border-lt); border-radius:9px; padding:.4rem .4rem .4rem .6rem; font-size:.8rem; }
+  .dlc-file-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text); }
+  .dlc-file-sz { color:var(--muted); font-size:.72rem; flex:none; }
+  .dlc-file-x { flex:none; border:none; background:none; color:var(--muted); cursor:pointer; font-size:1.1rem; line-height:1; padding:0 .25rem; border-radius:6px; }
+  .dlc-file-x:hover { color:#c0392b; background:#fbeaea; }
+  .dlc-count { font-size:.76rem; color:var(--muted); margin:.5rem 0 0; }
   .btn-block { display:block; width:100%; text-align:center; }
-  .dlc-email { font-size:.78rem; color:var(--muted); margin:.85rem 0 0; line-height:1.5; border-top:1px solid var(--border-lt); padding-top:.75rem; }
+  .dlc-email { font-size:.78rem; color:var(--muted); margin:1rem 0 0; line-height:1.5; border-top:1px solid var(--border-lt); padding-top:.8rem; }
   .dlc-email a { color:var(--blue); word-break:break-all; }
   .dlc-embed { width:100%; height:78vh; min-height:560px; border:1px solid var(--border); border-radius:12px; background:#fff; }
   .dlc-cert { display:flex; gap:.6rem; align-items:flex-start; font-size:.9rem; color:var(--text); margin-bottom:.9rem; line-height:1.5; cursor:pointer; }
@@ -48,6 +66,8 @@
   const esc = CMP.escapeHtml;
   const id = CMP.qs('id');
   const CHERYL = 'clanderson8247@sbcglobal.net';
+  const PER_FILE = 10 * 1024 * 1024;     // 10 MB each
+  const TOTAL_CAP = 32 * 1024 * 1024;    // 32 MB per submission
   const me = await AUTH.refreshMe();
   if (!me || !me.clubs.length) { root.innerHTML = '<div class="empty-card"><h3>No club</h3><p>Register your club first.</p></div>'; return; }
   const club = me.clubs[0];
@@ -62,31 +82,45 @@
   const pdfUrl = '/forms/' + form.pdf;
   const isCandidate = form.group === 'candidate';
 
-  // who-fills badge
   let badgeClass, badgeText;
   if (form.group === 'registration') { const member = form.who === 'member'; badgeClass = member ? 'member' : 'advisor'; badgeText = member ? 'Member registration' : 'Advisor registration'; }
   else if (isCandidate) { badgeClass = 'candidate'; badgeText = 'Candidate packet · paper'; }
   else { badgeClass = 'distinguished'; badgeText = 'Club officer form'; }
+  const isMemberForm = form.group === 'registration' && form.who === 'member';
 
-  const emailLine = `<p class="dlc-email">You can also email the completed form directly to Cheryl Anderson (District Administrator): <a href="mailto:${CHERYL}">${CHERYL}</a></p>`;
+  const emailLine = `<p class="dlc-email">You can also email the completed form${isMemberForm ? 's' : ''} directly to Cheryl Anderson (District Administrator): <a href="mailto:${CHERYL}">${CHERYL}</a></p>`;
 
   let aboxHtml;
   if (isCandidate) {
     aboxHtml = `<div class="dlc-abox">
-      <div class="dlc-abox-title">Turned in on paper</div>
-      <p>Print it, complete and <strong>sign</strong> it, and bring the paper copy to DLC. Signatures are required, so it isn't submitted online.</p>
-      <a class="btn btn-primary btn-block" href="${pdfUrl}" target="_blank" rel="noopener">Download / print</a>
-      ${emailLine}</div>`;
+      <div class="dlc-abox-head"><div class="t">Turned in on paper</div><div class="s">Signatures required</div></div>
+      <div class="dlc-abox-body">
+        <p style="font-size:.85rem;color:var(--text);line-height:1.5;margin:0 0 .85rem;">Print it, complete and <strong>sign</strong> it, and bring the paper copy to DLC. It isn't submitted online.</p>
+        <a class="btn btn-primary btn-block" href="${pdfUrl}" target="_blank" rel="noopener">Download / print</a>
+        ${emailLine}
+      </div></div>`;
   } else if (canSubmit) {
     aboxHtml = `<div class="dlc-abox">
-      <div class="dlc-abox-title">Download, fill, submit</div>
-      <a class="btn btn-ghost btn-sm btn-block" href="${pdfUrl}" target="_blank" rel="noopener">Download blank form</a>
-      <label class="form-label" style="margin-top:.9rem;">Upload completed PDF</label>
-      <input type="file" id="pdfUpload" accept="application/pdf">
-      <button class="btn btn-primary btn-block" id="submitBtn" style="margin-top:.6rem;">Review &amp; submit &rarr;</button>
-      ${emailLine}</div>`;
+      <div class="dlc-abox-head"><div class="t">Download, fill, submit</div><div class="s">${isMemberForm ? 'One per member — add as many as you need' : 'Complete the PDF, then upload it'}</div></div>
+      <div class="dlc-abox-body">
+        <div class="dlc-step"><b>1</b>Download the blank form</div>
+        <a class="btn btn-ghost btn-sm btn-block" href="${pdfUrl}" target="_blank" rel="noopener">Download blank form</a>
+        <div class="dlc-step"><b>2</b>Upload the completed PDF${isMemberForm ? 's' : ''}</div>
+        <label class="dlc-drop" id="dropZone">
+          <input type="file" id="pdfUpload" accept="application/pdf" multiple hidden>
+          <div class="dlc-drop-ico">&#8679;</div>
+          <div><strong>Choose PDF${isMemberForm ? 's' : ''}</strong> or drag ${isMemberForm ? 'them' : 'it'} here</div>
+          <div class="dlc-drop-sub">${isMemberForm ? 'Add one file per member' : 'PDF only, up to 10 MB'}</div>
+        </label>
+        <div id="fileList" class="dlc-files"></div>
+        <button class="btn btn-primary btn-block" id="submitBtn" style="margin-top:.85rem;" disabled>Review &amp; submit &rarr;</button>
+        ${emailLine}
+      </div></div>`;
   } else {
-    aboxHtml = `<div class="dlc-abox"><div class="dlc-abox-title">Officers only</div><p>Only club officers can submit forms.</p><a class="btn btn-ghost btn-sm btn-block" href="${pdfUrl}" target="_blank" rel="noopener">Download the form</a>${emailLine}</div>`;
+    aboxHtml = `<div class="dlc-abox">
+      <div class="dlc-abox-head"><div class="t">Officers only</div></div>
+      <div class="dlc-abox-body"><p style="font-size:.85rem;color:var(--text);margin:0 0 .85rem;">Only club officers can submit forms.</p>
+      <a class="btn btn-ghost btn-sm btn-block" href="${pdfUrl}" target="_blank" rel="noopener">Download the form</a>${emailLine}</div></div>`;
   }
 
   root.innerHTML = `
@@ -100,31 +134,65 @@
     </div>
     <iframe class="dlc-embed" src="${pdfUrl}#toolbar=1" title="${esc(form.title)}"></iframe>`;
 
+  if (isCandidate || !canSubmit) return;
+
+  // ── Multi-file picker ───────────────────────────────────────────────
+  let picked = [];
+  const input = document.getElementById('pdfUpload');
+  const drop = document.getElementById('dropZone');
+  const listEl = document.getElementById('fileList');
+  const submitBtn = document.getElementById('submitBtn');
+
+  const fmtSize = b => b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(0) + ' KB' : (b / 1048576).toFixed(1) + ' MB';
+
+  function render() {
+    if (!picked.length) { listEl.innerHTML = ''; submitBtn.disabled = true; submitBtn.innerHTML = 'Review &amp; submit &rarr;'; return; }
+    listEl.innerHTML = picked.map((f, i) =>
+      `<div class="dlc-file"><span class="dlc-file-name" title="${esc(f.name)}">${esc(f.name)}</span><span class="dlc-file-sz">${fmtSize(f.size)}</span><button type="button" class="dlc-file-x" data-i="${i}" title="Remove">&times;</button></div>`
+    ).join('') + `<div class="dlc-count">${picked.length} file${picked.length > 1 ? 's' : ''} ready &middot; ${fmtSize(picked.reduce((s, f) => s + f.size, 0))}</div>`;
+    listEl.querySelectorAll('.dlc-file-x').forEach(x => x.onclick = () => { picked.splice(+x.dataset.i, 1); render(); });
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = `Review &amp; submit ${picked.length} &rarr;`;
+  }
+
+  function addFiles(files) {
+    for (const f of files) {
+      if (f.type !== 'application/pdf' && !/\.pdf$/i.test(f.name)) { CMP.toast(esc(f.name) + " isn't a PDF — skipped", 'err'); continue; }
+      if (f.size > PER_FILE) { CMP.toast(esc(f.name) + ' is too large (max 10 MB)', 'err'); continue; }
+      if (picked.some(p => p.name === f.name && p.size === f.size)) continue;
+      picked.push(f);
+    }
+    render();
+  }
+
+  input.addEventListener('change', () => { addFiles(input.files); input.value = ''; });
+  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('drag'); }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); if (ev === 'dragleave' && drop.contains(e.relatedTarget)) return; drop.classList.remove('drag'); }));
+  drop.addEventListener('drop', e => { if (e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files); });
+
   function fileToB64(file) {
     return new Promise((resolve, reject) => {
       const r = new FileReader(); r.onload = () => resolve(String(r.result).split(',')[1]); r.onerror = reject; r.readAsDataURL(file);
     });
   }
 
-  if (!isCandidate && canSubmit) {
-    document.getElementById('submitBtn').addEventListener('click', () => {
-      const file = document.getElementById('pdfUpload').files[0];
-      if (!file) return CMP.toast('Upload your completed PDF first', 'err');
-      if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) return CMP.toast('Please upload a PDF', 'err');
-      if (file.size > 12 * 1024 * 1024) return CMP.toast('That PDF is too large (max 12 MB)', 'err');
-      openCertify(file);
-    });
-  }
+  submitBtn.addEventListener('click', () => {
+    if (!picked.length) return CMP.toast('Add at least one completed PDF', 'err');
+    const total = picked.reduce((s, f) => s + f.size, 0);
+    if (total > TOTAL_CAP) return CMP.toast('That’s over 32 MB total — split into two submissions or email Cheryl directly.', 'err');
+    openCertify(picked.slice());
+  });
 
-  function openCertify(file) {
+  function openCertify(files) {
+    const n = files.length;
     const { el, close } = CMP.modal(`
       <h3 style="font-family:var(--ff-display);font-size:1.3rem;color:var(--navy);margin-bottom:.4rem;">Submit ${esc(form.title)}</h3>
-      <p style="color:var(--muted);font-size:.88rem;margin-bottom:1rem;">Submitting: <strong>${esc(file.name)}</strong>. Please confirm:</p>
-      <label class="dlc-cert"><input type="checkbox" id="cert1"> I certify that all information on this form is accurate and complete, and I understand it cannot be changed after it is submitted.</label>
-      <label class="dlc-cert"><input type="checkbox" id="cert2"> I acknowledge that I have the authority to submit this form on behalf of my club, and that everything disclosed is accurate.</label>
+      <p style="color:var(--muted);font-size:.88rem;margin-bottom:1rem;">Submitting <strong>${n} file${n > 1 ? 's' : ''}</strong>. Please confirm:</p>
+      <label class="dlc-cert"><input type="checkbox" id="cert1"> I certify that all information on ${n > 1 ? 'these forms is' : 'this form is'} accurate and complete, and I understand ${n > 1 ? 'they cannot' : 'it cannot'} be changed after submitting.</label>
+      <label class="dlc-cert"><input type="checkbox" id="cert2"> I acknowledge that I have the authority to submit ${n > 1 ? 'these forms' : 'this form'} on behalf of my club, and that everything disclosed is accurate.</label>
       <div style="display:flex;justify-content:flex-end;gap:.5rem;">
         <button class="btn btn-ghost" id="cert-cancel">Cancel</button>
-        <button class="btn btn-primary" id="cert-go" disabled>Submit form</button>
+        <button class="btn btn-primary" id="cert-go" disabled>Submit ${n > 1 ? n + ' forms' : 'form'}</button>
       </div>`);
     const c1 = el.querySelector('#cert1'), c2 = el.querySelector('#cert2'), go = el.querySelector('#cert-go');
     const upd = () => { go.disabled = !(c1.checked && c2.checked); };
@@ -133,12 +201,13 @@
     go.onclick = async () => {
       CMP.loading(go, true);
       try {
-        const pdfBase64 = await fileToB64(file);
-        await API.submitDlcForm(form.id, { clubId: club.id, formTitle: form.title, group: form.group, fileName: file.name, certification: { accurate: true, authority: true }, pdfBase64 });
+        const payload = [];
+        for (const f of files) payload.push({ name: f.name, pdfBase64: await fileToB64(f) });
+        await API.submitDlcForm(form.id, { clubId: club.id, formTitle: form.title, group: form.group, files: payload, certification: { accurate: true, authority: true } });
         close();
         root.innerHTML = `<div class="empty-card" style="border-color:var(--approved-border);background:var(--approved-bg);margin-top:2rem;">
           <h3 style="color:var(--navy);">Submitted</h3>
-          <p>The district has your ${esc(form.title)}. Submissions can’t be edited. If something must change, use “Contact the district” from the menu.</p>
+          <p>The district has your ${n > 1 ? n + ' ' + esc(form.title) + ' files' : esc(form.title)}. Submissions can’t be edited. If something must change, use “Contact the district” from the menu.</p>
           <a href="/competitions" class="btn btn-primary" style="margin-top:1rem;">Back to DLC forms</a></div>`;
       } catch (e) { CMP.toast(e.message, 'err'); CMP.loading(go, false); }
     };
