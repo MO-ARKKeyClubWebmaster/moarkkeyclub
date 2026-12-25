@@ -1,0 +1,47 @@
+{
+  "takenAt": "2026-12-25T03:00:17.161Z",
+  "judges": [
+    {
+      "id": "jg_c08f64c1e1babe86508a8e26",
+      "username": "firstLast2",
+      "password": "14156",
+      "confirmationId": "84145",
+      "name": "ANO FNEW",
+      "eventId": "evt_1fbfe70d12bf469bad3749de",
+      "eventName": "TESTEVENT2",
+      "timing": "9:30 AM - 11 AM",
+      "createdBy": "moarkkeyclubwebmaster@gmail.com",
+      "createdAt": "2026-12-23T04:10:21.171Z"
+    },
+    {
+      "id": "jg_cfb15f3e08cab8e0c2b6064e",
+      "username": "firstLast",
+      "password": "51412",
+      "confirmationId": "84194",
+      "name": "Bob Jacobson",
+      "eventId": "evt_788233e67ccc49f35edb9e1a",
+      "eventName": "TESTEVENT1",
+      "timing": "9:30 AM - 11 AM",
+      "createdBy": "moarkkeyclubwebmaster@gmail.com",
+      "createdAt": "2026-12-23T04:09:24.638Z"
+    }
+  ],
+  "events": [
+    {
+      "id": "evt_1fbfe70d12bf469bad3749de",
+      "name": "TESTEVENT2",
+      "date": null,
+      "description": "",
+      "createdBy": "moarkkeyclubwebmaster@gmail.com",
+      "createdAt": "2026-12-23T04:09:37.733Z"
+    },
+    {
+      "id": "evt_788233e67ccc49f35edb9e1a",
+      "name": "TESTEVENT1",
+      "date": "2026-12-22",
+      "description": "Testing - WEBMASTER",
+      "createdBy": "moarkkeyclubwebmaster@gmail.com",
+      "createdAt": "2026-12-23T04:08:38.915Z"
+    }
+  ]
+}
