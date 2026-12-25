@@ -10,41 +10,46 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="cmp.css">
 <style>
-  .dlc-head { display:flex; gap:1.5rem; align-items:flex-start; margin:.4rem 0 1.4rem; flex-wrap:wrap; }
-  .dlc-head-main { flex:1 1 340px; min-width:0; }
-  .dlc-head-action { flex:0 0 320px; }
-  @media (max-width:760px){ .dlc-head-action { flex-basis:100%; } }
+  .dlc-top { margin:.4rem 0 1.15rem; }
   .dlc-badge { display:inline-block; font-size:.64rem; font-weight:800; letter-spacing:.09em; text-transform:uppercase; padding:.32rem .72rem; border-radius:999px; margin-bottom:.65rem; }
   .dlc-badge-advisor { background:var(--navy); color:#fff; }
   .dlc-badge-member { background:var(--gold); color:#fff; }
   .dlc-badge-candidate { background:#8a6d3b; color:#fff; }
   .dlc-badge-distinguished { background:var(--blue); color:#fff; }
+  .dlc-intro { max-width:74ch; }
 
-  .dlc-abox { background:#fff; border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow-card); position:sticky; top:1rem; overflow:hidden; }
-  .dlc-abox-head { background:linear-gradient(135deg,var(--navy),#1b2f52); color:#fff; padding:.85rem 1.1rem; }
-  .dlc-abox-head .t { font-weight:700; font-size:.98rem; }
-  .dlc-abox-head .s { font-size:.72rem; opacity:.82; margin-top:.12rem; }
-  .dlc-abox-body { padding:1.05rem 1.1rem 1.15rem; }
-  .dlc-step { font-size:.68rem; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); margin:0 0 .5rem; }
-  .dlc-step:not(:first-child) { margin-top:1.1rem; }
+  /* Full-width horizontal action bar */
+  .dlc-abar { background:#fff; border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow-card); overflow:hidden; margin:0 0 1.3rem; }
+  .dlc-abar-head { background:linear-gradient(135deg,var(--navy),#1b2f52); color:#fff; padding:.72rem 1.2rem; display:flex; justify-content:space-between; align-items:baseline; gap:1rem; flex-wrap:wrap; }
+  .dlc-abar-head .t { font-weight:700; font-size:1rem; }
+  .dlc-abar-head .s { font-size:.78rem; opacity:.82; }
+  .dlc-abar-body { padding:1.15rem 1.2rem; display:flex; gap:1.4rem; align-items:stretch; flex-wrap:wrap; }
+  .dlc-cell { display:flex; flex-direction:column; min-width:0; }
+  .dlc-cell-dl { flex:0 0 210px; }
+  .dlc-cell-up { flex:1 1 340px; }
+  .dlc-cell-go { flex:0 0 230px; justify-content:center; }
+  .dlc-cell-msg { flex:1 1 300px; justify-content:center; }
+  @media (max-width:720px){ .dlc-cell-dl,.dlc-cell-up,.dlc-cell-go,.dlc-cell-msg { flex-basis:100%; } }
+  .dlc-step { font-size:.68rem; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); margin:0 0 .5rem; min-height:1em; }
   .dlc-step b { color:var(--blue); margin-right:.3rem; }
+  .btn-block { display:block; width:100%; text-align:center; }
 
-  .dlc-drop { display:flex; flex-direction:column; align-items:center; gap:.25rem; text-align:center; padding:1.05rem .8rem; border:1.5px dashed var(--border); border-radius:12px; cursor:pointer; color:var(--text); transition:border-color .15s, background .15s; background:var(--cream); }
-  .dlc-drop:hover, .dlc-drop.drag { border-color:var(--blue); background:#fff; }
-  .dlc-drop-ico { font-size:1.35rem; line-height:1; color:var(--blue); }
+  .dlc-drop { display:flex; flex-direction:row; align-items:center; gap:.75rem; text-align:left; padding:.7rem .95rem; border:1.5px dashed var(--border); border-radius:12px; cursor:pointer; color:var(--text); transition:border-color .15s, background .15s; background:var(--cream); }
+  .dlc-drop:hover, .dlc-drop.drag { border-color:var(--blue); background:var(--cream-2,#fbfaf6); }
+  .dlc-drop-ico { font-size:1.45rem; line-height:1; color:var(--blue); flex:none; }
   .dlc-drop strong { font-weight:700; }
-  .dlc-drop-sub { font-size:.73rem; color:var(--muted); }
-  .dlc-files { display:flex; flex-direction:column; gap:.4rem; margin:.7rem 0 0; }
+  .dlc-drop-sub { font-size:.73rem; color:var(--muted); margin-top:.1rem; }
+  .dlc-files { display:flex; flex-direction:column; gap:.4rem; margin:.65rem 0 0; }
   .dlc-file { display:flex; align-items:center; gap:.5rem; background:#fff; border:1px solid var(--border-lt); border-radius:9px; padding:.4rem .4rem .4rem .6rem; font-size:.8rem; }
   .dlc-file-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text); }
   .dlc-file-sz { color:var(--muted); font-size:.72rem; flex:none; }
   .dlc-file-x { flex:none; border:none; background:none; color:var(--muted); cursor:pointer; font-size:1.1rem; line-height:1; padding:0 .25rem; border-radius:6px; }
   .dlc-file-x:hover { color:#c0392b; background:#fbeaea; }
   .dlc-count { font-size:.76rem; color:var(--muted); margin:.5rem 0 0; }
-  .btn-block { display:block; width:100%; text-align:center; }
-  .dlc-email { font-size:.78rem; color:var(--muted); margin:1rem 0 0; line-height:1.5; border-top:1px solid var(--border-lt); padding-top:.8rem; }
-  .dlc-email a { color:var(--blue); word-break:break-all; }
-  .dlc-embed { width:100%; height:78vh; min-height:560px; border:1px solid var(--border); border-radius:12px; background:#fff; }
+  .dlc-abar-foot { border-top:1px solid var(--border-lt); padding:.7rem 1.2rem; font-size:.78rem; color:var(--muted); line-height:1.5; }
+  .dlc-abar-foot a { color:var(--blue); word-break:break-word; }
+
+  .dlc-embed { width:100%; height:80vh; min-height:600px; border:1px solid var(--border); border-radius:12px; background:#fff; }
   .dlc-cert { display:flex; gap:.6rem; align-items:flex-start; font-size:.9rem; color:var(--text); margin-bottom:.9rem; line-height:1.5; cursor:pointer; }
   .dlc-cert input { width:auto; margin-top:.2rem; flex:none; }
 </style>
@@ -88,50 +93,54 @@
   else { badgeClass = 'distinguished'; badgeText = 'Club officer form'; }
   const isMemberForm = form.group === 'registration' && form.who === 'member';
 
-  const emailLine = `<p class="dlc-email">You can also email the completed form${isMemberForm ? 's' : ''} directly to Cheryl Anderson (District Administrator): <a href="mailto:${CHERYL}">${CHERYL}</a></p>`;
+  const emailFoot = `<div class="dlc-abar-foot">You can also email the completed form${isMemberForm ? 's' : ''} directly to Cheryl Anderson (District Administrator): <a href="mailto:${CHERYL}">${CHERYL}</a></div>`;
 
   let aboxHtml;
   if (isCandidate) {
-    aboxHtml = `<div class="dlc-abox">
-      <div class="dlc-abox-head"><div class="t">Turned in on paper</div><div class="s">Signatures required</div></div>
-      <div class="dlc-abox-body">
-        <p style="font-size:.85rem;color:var(--text);line-height:1.5;margin:0 0 .85rem;">Print it, complete and <strong>sign</strong> it, and bring the paper copy to DLC. It isn't submitted online.</p>
-        <a class="btn btn-primary btn-block" href="${pdfUrl}" target="_blank" rel="noopener">Download / print</a>
-        ${emailLine}
-      </div></div>`;
+    aboxHtml = `<div class="dlc-abar">
+      <div class="dlc-abar-head"><span class="t">Turned in on paper</span><span class="s">Signatures required — bring it to DLC</span></div>
+      <div class="dlc-abar-body">
+        <div class="dlc-cell dlc-cell-msg"><p style="font-size:.9rem;color:var(--text);line-height:1.5;margin:0;">Print it, complete and <strong>sign</strong> it, and bring the paper copy to DLC. It isn't submitted online.</p></div>
+        <div class="dlc-cell dlc-cell-go"><a class="btn btn-primary btn-block" href="${pdfUrl}" target="_blank" rel="noopener">Download / print</a></div>
+      </div>${emailFoot}</div>`;
   } else if (canSubmit) {
-    aboxHtml = `<div class="dlc-abox">
-      <div class="dlc-abox-head"><div class="t">Download, fill, submit</div><div class="s">${isMemberForm ? 'One per member — add as many as you need' : 'Complete the PDF, then upload it'}</div></div>
-      <div class="dlc-abox-body">
-        <div class="dlc-step"><b>1</b>Download the blank form</div>
-        <a class="btn btn-ghost btn-sm btn-block" href="${pdfUrl}" target="_blank" rel="noopener">Download blank form</a>
-        <div class="dlc-step"><b>2</b>Upload the completed PDF${isMemberForm ? 's' : ''}</div>
-        <label class="dlc-drop" id="dropZone">
-          <input type="file" id="pdfUpload" accept="application/pdf" multiple hidden>
-          <div class="dlc-drop-ico">&#8679;</div>
-          <div><strong>Choose PDF${isMemberForm ? 's' : ''}</strong> or drag ${isMemberForm ? 'them' : 'it'} here</div>
-          <div class="dlc-drop-sub">${isMemberForm ? 'Add one file per member' : 'PDF only, up to 10 MB'}</div>
-        </label>
-        <div id="fileList" class="dlc-files"></div>
-        <button class="btn btn-primary btn-block" id="submitBtn" style="margin-top:.85rem;" disabled>Review &amp; submit &rarr;</button>
-        ${emailLine}
-      </div></div>`;
+    aboxHtml = `<div class="dlc-abar">
+      <div class="dlc-abar-head"><span class="t">Download, fill, submit</span><span class="s">${isMemberForm ? 'One per member — add as many as you need' : 'Complete the PDF, then upload it'}</span></div>
+      <div class="dlc-abar-body">
+        <div class="dlc-cell dlc-cell-dl">
+          <div class="dlc-step"><b>1</b>Download</div>
+          <a class="btn btn-ghost btn-block" href="${pdfUrl}" target="_blank" rel="noopener">Blank form</a>
+        </div>
+        <div class="dlc-cell dlc-cell-up">
+          <div class="dlc-step"><b>2</b>Upload completed PDF${isMemberForm ? 's' : ''}</div>
+          <label class="dlc-drop" id="dropZone">
+            <input type="file" id="pdfUpload" accept="application/pdf" multiple hidden>
+            <div class="dlc-drop-ico">&#8679;</div>
+            <div><div><strong>Choose PDF${isMemberForm ? 's' : ''}</strong> or drag ${isMemberForm ? 'them' : 'it'} here</div><div class="dlc-drop-sub">${isMemberForm ? 'Add one file per member · PDF, up to 10 MB each' : 'PDF only, up to 10 MB'}</div></div>
+          </label>
+          <div id="fileList" class="dlc-files"></div>
+        </div>
+        <div class="dlc-cell dlc-cell-go">
+          <div class="dlc-step"><b>3</b>Submit</div>
+          <button class="btn btn-primary btn-block" id="submitBtn" disabled>Review &amp; submit &rarr;</button>
+        </div>
+      </div>${emailFoot}</div>`;
   } else {
-    aboxHtml = `<div class="dlc-abox">
-      <div class="dlc-abox-head"><div class="t">Officers only</div></div>
-      <div class="dlc-abox-body"><p style="font-size:.85rem;color:var(--text);margin:0 0 .85rem;">Only club officers can submit forms.</p>
-      <a class="btn btn-ghost btn-sm btn-block" href="${pdfUrl}" target="_blank" rel="noopener">Download the form</a>${emailLine}</div></div>`;
+    aboxHtml = `<div class="dlc-abar">
+      <div class="dlc-abar-head"><span class="t">Officers only</span></div>
+      <div class="dlc-abar-body">
+        <div class="dlc-cell dlc-cell-msg"><p style="font-size:.9rem;color:var(--text);margin:0;">Only club officers can submit forms. You can still download it below.</p></div>
+        <div class="dlc-cell dlc-cell-go"><a class="btn btn-ghost btn-block" href="${pdfUrl}" target="_blank" rel="noopener">Download the form</a></div>
+      </div>${emailFoot}</div>`;
   }
 
   root.innerHTML = `
-    <div class="dlc-head">
-      <div class="dlc-head-main">
-        <span class="dlc-badge dlc-badge-${badgeClass}">${esc(badgeText)}</span>
-        <h1 class="page-title">${esc(form.title)}</h1>
-        ${form.intro ? `<p class="page-desc">${esc(form.intro)}</p>` : ''}
-      </div>
-      <div class="dlc-head-action">${aboxHtml}</div>
+    <div class="dlc-top">
+      <span class="dlc-badge dlc-badge-${badgeClass}">${esc(badgeText)}</span>
+      <h1 class="page-title" style="margin-bottom:.4rem;">${esc(form.title)}</h1>
+      ${form.intro ? `<p class="page-desc dlc-intro">${esc(form.intro)}</p>` : ''}
     </div>
+    ${aboxHtml}
     <iframe class="dlc-embed" src="${pdfUrl}#toolbar=1" title="${esc(form.title)}"></iframe>`;
 
   if (isCandidate || !canSubmit) return;
