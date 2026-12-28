@@ -165,5 +165,23 @@
     "year": "2026-2027",
     "notes": "Central Time",
     "status": "scheduled"
+  },
+  {
+    "id": "dcm-1798479473171-gwzo",
+    "createdAt": "2026-12-28T17:37:53.171Z",
+    "updatedAt": "2026-12-28T17:37:53.171Z",
+    "reportStatus": "pending",
+    "division": 3,
+    "ltgEmail": "moarkkeyclubltg3@gmail.com",
+    "ltgName": "Mary Ann Gingerich",
+    "dcmNumber": 2,
+    "date": "2026-01-07",
+    "time": "16:30",
+    "format": "online",
+    "address": null,
+    "link": "https://us05web.zoom.us/j/88311278211?pwd=hE6fQa3QrP0Er6rr7BYrf3UNdfLLoF.1",
+    "year": "2026-2027",
+    "notes": null,
+    "status": "scheduled"
   }
 ]
