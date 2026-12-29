@@ -9,9 +9,17 @@
   "fileName": "Division_5_January_2027_Newsletter.pdf",
   "fileSize": 337636,
   "pdfUrl": "/pdf/moark-1798439611930-nnpkm",
-  "status": "pending-webmaster",
+  "status": "denied",
   "submittedAt": "2026-12-28T06:33:31.930Z",
-  "updatedAt": "2026-12-29T19:21:00.980Z",
+  "updatedAt": "2026-12-29T20:53:39.697Z",
   "deleted": false,
-  "thread": []
+  "thread": [
+    {
+      "from": "webmaster",
+      "fromName": "Rahul Awasthi",
+      "to": "editor",
+      "message": "Include the forms information as per the \"DLC 2027: info to include in your January newsletter\" email I sent you.\nThis reads as heavily AI generated. Please rewrite it so it sounds like you wrote it. If it looks AI, clubs will skim it and move on.\nHotel reservation info is wrong. Correct info: call University Plaza directly at (417) 864-7333 to book, $109 per night Key Club rate, must book before Feb 1 or the block is released. None of that is in the newsletter right now.\n\"Paper PDF forms are to be turned in at DLC\" is wrong. Most forms go to Cheryl Anderson (clanderson8247@sbcglobal.net) by Feb 1. Only Form 19 (Hotel Registration) is due at check in. Fix this line, it has it backwards.\nShirt listing deadline is wrong. Shirt listing is tied to early registration (Jan 15), not Feb 1.\nNo submission destination given anywhere. You tell clubs to \"submit by Feb 1\" but never say to whom. Add Cheryl Anderson and her email every time submission is mentioned.\nNothing in this newsletter is Division 5 specific. No club spotlights, no Division 5 service projects, no photos, no shoutouts, no school names mentioned. The dues snapshot on page 3 is district wide (105 clubs), not Division 5. Every page could be dropped into any division's newsletter unchanged. A division newsletter is supposed to be about your division. Please add actual Division 5 content.\n\"If you haven't heard from me, reach out anyway\" reads as you admitting you have not been reaching out to your clubs. Either reach out and drop that line, or rephrase it.\nThe tone across the newsletter comes off as passive aggressive. \"I absolutely need to hear from each of my clubs\" plus \"I need an update from EVERY club\" plus \"Please respond when I request information\", stacked together, reads as chasing clubs rather than serving them. Soften this.",
+      "timestamp": "2026-12-29T20:53:39.697Z"
+    }
+  ]
 }
