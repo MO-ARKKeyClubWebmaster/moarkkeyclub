@@ -41,6 +41,8 @@ const MRF_PATH       = 'dcc/data/mrfs.json';
 const COMMITTEE_PATH = 'dcc/data/committee-reports.json';
 const DCM_PDF_PATH   = 'dcc/dcm-reports';
 const COMMITTEE_PDF_PATH = 'dcc/committee-pdfs';
+const IG_POSTS_PATH  = 'dcc/data/ig-posts.json';
+const IG_ART_PATH    = 'dcc/ig-art';
 // ── PER-FILE STORAGE (safety: a manual GitHub upload can no longer wipe
 //    every record with one stale aggregate file. Each board meeting and
 //    reimbursement gets its own <id>.json inside the folders below —
@@ -691,6 +693,8 @@ export default {
         return await servePDF(`${COMMITTEE_PDF_PATH}/${path.split('/')[2]}.pdf`, env);
       if (path.startsWith('/reimb-pdf/') && method === 'GET')
         return await servePDF(`${REIMB_PDF_PATH}/${path.split('/')[2]}.pdf`, env);
+      if (path.startsWith('/ig-art/') && method === 'GET')
+        return await serveIGArt(path.split('/')[2], env);
 
       if (path === '/log' && method === 'POST') {
         const body = await request.json();
@@ -935,6 +939,105 @@ export default {
         return rec ? json(rec) : json({ error: 'Not found' }, 404);
       }
 
+      // ══════════ IG POST REQUESTS ══════════════════════════════════════════
+      // LTGs submit IG post requests; the webmaster approves/denies.
+      // Artwork image is written to dcc/ig-art/<id>.<ext>; the record stores
+      // artworkUrl = `/ig-art/<id>` which the Worker serves on demand.
+      if (path === '/ig-posts' && method === 'GET') {
+        const { content } = await ghReadJSON(IG_POSTS_PATH, env);
+        return json(content || []);
+      }
+      if (path === '/ig-posts' && method === 'POST') {
+        const body = await request.json();
+        if (!body.artworkData || !String(body.artworkData).startsWith('data:image/'))
+          return json({ error: 'Artwork image is required.' }, 400);
+        const { content, sha } = await ghReadJSON(IG_POSTS_PATH, env);
+        const records = content || [];
+        const id  = `ig-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        const now = new Date().toISOString();
+        // Pick a sane extension from the data URL's MIME, falling back to png.
+        const mimeMatch = String(body.artworkData).match(/^data:([^;,]+)[;,]/);
+        const mime = (mimeMatch && mimeMatch[1]) || 'image/png';
+        const ext  = ({ 'image/png': 'png', 'image/jpeg': 'jpg', 'image/jpg': 'jpg',
+                        'image/gif': 'gif', 'image/webp': 'webp' })[mime] || 'png';
+        await ghWritePDF(`${IG_ART_PATH}/${id}.${ext}`, body.artworkData, null,
+          `IG post artwork: Div ${body.division} ${body.topic || ''}`, env);
+        const record = {
+          id,
+          division:    body.division,
+          ltgEmail:    body.ltgEmail,
+          ltgName:     body.ltgName,
+          postBy:      body.postBy,
+          topic:       body.topic,
+          eventDate:   body.eventDate,
+          description: body.description,
+          artworkUrl:  `/ig-art/${id}`,
+          artworkName: body.artworkName,
+          artworkMime: mime,
+          status:      'pending',
+          submittedAt: now,
+          updatedAt:   now,
+        };
+        records.push(record);
+        await ghWriteJSON(IG_POSTS_PATH, records, sha,
+          `IG post request: Div ${body.division} — ${body.topic}`, env);
+        await writeLog({
+          actor: body.ltgEmail, actorName: body.ltgName, actorRole: 'ltg', actorDiv: body.division,
+          action: 'IG_POST_SUBMITTED',
+          detail: `IG post request — ${body.topic} (event ${body.eventDate}, post by ${body.postBy})`, ip,
+        }, env);
+        wait(sendEmail(OFFICER_EMAILS.webmaster,
+          `New IG post request — Division ${body.division}`,
+          emailNewIGPost(record), env));
+        return json(record, 201);
+      }
+      if (path.startsWith('/ig-posts/') && method === 'GET') {
+        const { content } = await ghReadJSON(IG_POSTS_PATH, env);
+        const rec = (content || []).find(p => p.id === path.split('/')[2]);
+        return rec ? json(rec) : json({ error: 'Not found' }, 404);
+      }
+      if (path.startsWith('/ig-posts/') && method === 'PATCH') {
+        const body = await request.json();
+        const { content, sha } = await ghReadJSON(IG_POSTS_PATH, env);
+        const records = content || [];
+        const id = path.split('/')[2];
+        const idx = records.findIndex(p => p.id === id);
+        if (idx === -1) return json({ error: 'Not found' }, 404);
+        if (!['approved','denied'].includes(body.decision))
+          return json({ error: 'Invalid decision.' }, 400);
+        const now = new Date().toISOString();
+        records[idx] = {
+          ...records[idx],
+          status:       body.decision,
+          decisionAt:   now,
+          decisionNote: body.note || '',
+          updatedAt:    now,
+        };
+        await ghWriteJSON(IG_POSTS_PATH, records, sha,
+          `IG post ${body.decision}: ${id}`, env);
+        await writeLog({
+          actor: OFFICER_EMAILS.webmaster, actorName: 'Webmaster', actorRole: 'webmaster',
+          actorDiv: null,
+          action: body.decision === 'approved' ? 'IG_POST_APPROVED' : 'IG_POST_DENIED',
+          detail: `IG post ${body.decision} — ${records[idx].topic}` + (body.note ? ` (${body.note})` : ''),
+          ip,
+        }, env);
+        // Notify the LTG who submitted it.
+        const ltg = LTG_EMAILS[records[idx].division] || records[idx].ltgEmail;
+        if (ltg) {
+          if (body.decision === 'approved') {
+            wait(sendEmail(ltg,
+              `Your IG post request has been approved`,
+              emailIGPostApproved(records[idx]), env));
+          } else {
+            wait(sendEmail(ltg,
+              `Your IG post request has been denied`,
+              emailIGPostDenied(records[idx]), env));
+          }
+        }
+        return json(records[idx]);
+      }
+
       // ══════════ AUTH (server-verified; passwords never reach the browser) ══
       if (path === '/auth/login' && method === 'POST') return await handleLogin(request, env);
 
@@ -1032,6 +1135,44 @@ function emailDeadline(kind, month, days, dateStr) {
     `<p>Your <b>${esc(what)}</b> is due <b>${esc(dateStr)}</b>.</p>
      <p>If you've already submitted, thank you — you can ignore this.</p>`,
     { text: kind === 'nl' ? 'Submit newsletter' : 'Submit MRF', url });
+}
+
+/* ── IG POST REQUEST EMAILS ───────────────────────────────────────────── */
+function fmtEventDate(iso) {
+  if (!iso) return '';
+  try {
+    // Treat YYYY-MM-DD as a local calendar date (don't let UTC shift it a day).
+    const [y, m, d] = String(iso).split('T')[0].split('-').map(Number);
+    return new Date(y, (m || 1) - 1, d || 1).toLocaleDateString('en-US',
+      { month: 'long', day: 'numeric', year: 'numeric' });
+  } catch (_) { return iso; }
+}
+function emailNewIGPost(r) {
+  return emailShell(`New IG post request — Division ${esc(r.division)}`,
+    `<p><b>${esc(r.ltgName)}</b> (Division ${esc(r.division)}) submitted an IG post request.</p>
+     <table role="presentation" cellpadding="0" cellspacing="0" style="margin:14px 0;font-size:14px;">
+       <tr><td style="padding:3px 10px 3px 0;color:#666;">Topic</td><td style="padding:3px 0;"><b>${esc(r.topic)}</b></td></tr>
+       <tr><td style="padding:3px 10px 3px 0;color:#666;">Event date</td><td style="padding:3px 0;">${esc(fmtEventDate(r.eventDate))}</td></tr>
+       <tr><td style="padding:3px 10px 3px 0;color:#666;">Post by</td><td style="padding:3px 0;">${esc(fmtEventDate(r.postBy))}</td></tr>
+     </table>
+     <p style="margin:12px 0;padding:10px 12px;background:#F6F7FB;border-radius:6px;font-size:14px;">${esc(r.description)}</p>
+     <p>Open the review page to approve or deny.</p>`,
+    { text: 'Review IG post requests', url: `${PORTAL_URL}/ig-requests.html` });
+}
+function emailIGPostApproved(r) {
+  return emailShell(`Your IG post request has been approved 🎉`,
+    `<p>Your IG post request — <b>${esc(r.topic)}</b> — has been approved.</p>
+     <p>It'll be scheduled for posting by <b>${esc(fmtEventDate(r.postBy))}</b>.</p>`,
+    { text: 'Open the portal', url: `${PORTAL_URL}/dashboard.html` });
+}
+function emailIGPostDenied(r) {
+  const note = r.decisionNote
+    ? `<p style="margin:12px 0;padding:10px 12px;background:#FDECEC;border-left:3px solid #B3261E;border-radius:6px;font-size:14px;">${esc(r.decisionNote)}</p>`
+    : '';
+  return emailShell(`Your IG post request has been denied`,
+    `<p>Your IG post request — <b>${esc(r.topic)}</b> — was denied.</p>${note}
+     <p>Submit a revised request from the portal if you'd like.</p>`,
+    { text: 'Open the portal', url: `${PORTAL_URL}/dashboard.html` });
 }
 
 // Fired after a submission's status changes.
@@ -1755,6 +1896,33 @@ async function servePDF(filePath, env) {
       'Cache-Control': 'private, max-age=3600', 'Content-Length': bytes.length.toString(),
     } });
   } catch (e) { return new Response(`Error: ${e.message}`, { status: 500, headers: CORS }); }
+}
+
+/* IG post artwork serving. The file extension lives in dcc/ig-art/<id>.<ext>;
+ * try the ones we use in POST (png, jpg, gif, webp) in order and return the
+ * first one GitHub has, with its matching Content-Type. */
+async function serveIGArt(id, env) {
+  const EXTS = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp' };
+  for (const ext of Object.keys(EXTS)) {
+    const filePath = `${IG_ART_PATH}/${id}.${ext}`;
+    try {
+      const url = `https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/${filePath}?ref=${GITHUB_BRANCH}`;
+      const res = await fetch(url, { headers: {
+        'Authorization': `Bearer ${env.GITHUB_TOKEN}`, 'Accept': 'application/vnd.github.raw',
+        'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'moark-portal-worker',
+      } });
+      if (res.status === 404) continue;
+      if (!res.ok) continue;
+      const bytes = new Uint8Array(await res.arrayBuffer());
+      if (bytes.length === 0) continue;
+      return new Response(bytes, { status: 200, headers: {
+        ...CORS, 'Content-Type': EXTS[ext],
+        'Content-Disposition': `inline; filename="${id}.${ext}"`,
+        'Cache-Control': 'private, max-age=3600', 'Content-Length': bytes.length.toString(),
+      } });
+    } catch (_) { /* try next extension */ }
+  }
+  return new Response('Artwork not found', { status: 404, headers: CORS });
 }
 
 /* ════════════════════════ SUBMISSIONS ═════════════════════════════════ */

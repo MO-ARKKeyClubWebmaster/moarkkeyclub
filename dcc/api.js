@@ -85,6 +85,33 @@ const API = (() => {
     return all.filter(r => r.submitterEmail === email);
   }
 
+  // ── IG POST REQUEST ENDPOINTS ────────────────────────────────────────
+  // LTGs submit IG post requests; webmaster approves/denies. Artwork is
+  // uploaded as a data URL and stored per-request as dcc/ig-art/<id>.<ext>.
+  async function getIGPosts()           { return req('GET',   '/ig-posts'); }
+  async function getIGPostById(id)      { return req('GET',   `/ig-posts/${id}`); }
+  async function createIGPost(data)     {
+    if (!data || typeof data !== 'object') throw new Error('Invalid request data.');
+    if (!data.ltgEmail || !data.ltgName) throw new Error('Missing submitter info.');
+    if (!data.topic || !data.description) throw new Error('Topic and description are required.');
+    if (!data.postBy) throw new Error('Post-by date is required.');
+    if (!data.eventDate) throw new Error('Event date is required.');
+    if (!data.artworkData || !data.artworkData.startsWith('data:image/')) throw new Error('Artwork image is required.');
+    if (!data.artworkName) throw new Error('Missing artwork file name.');
+    return req('POST',  '/ig-posts', data);
+  }
+  async function decideIGPost(id, decision, note) {
+    if (!['approved','denied'].includes(decision)) throw new Error('Invalid decision.');
+    return req('PATCH', `/ig-posts/${id}`, { decision, note: note || '' });
+  }
+
+  async function getIGPostsByDivision(division) {
+    const all = await getIGPosts();
+    return all.filter(p => p.division === division);
+  }
+  function pendingIGPosts(all)  { return all.filter(p => p.status === 'pending'); }
+  function decidedIGPosts(all)  { return all.filter(p => p.status !== 'pending'); }
+
   // ── BOARD MEETING ENDPOINTS ──────────────────────────────────────────
   async function getBoardMeetings()          { return req('GET',    '/board-meetings'); }
   async function getBoardMeeting(id)         { return req('GET',    `/board-meetings/${id}`); }
@@ -213,6 +240,7 @@ const API = (() => {
     getDCMs, getDCMById, createDCM, updateDCM, getDCMsByDivision,
     getMRFs, getMRFById, createMRF, getMRFsByDivision,
     getCommitteeReports, getCommitteeReportById, createCommitteeReport, getCommitteeReportsByUser,
+    getIGPosts, getIGPostById, createIGPost, decideIGPost, getIGPostsByDivision, pendingIGPosts, decidedIGPosts,
     getBoardMeetings, getBoardMeeting, createBoardMeeting, updateBoardMeeting, deleteBoardMeeting,
     getReimbursements, getReimbursement, sendReimbursements, updateReimbursement,
     getReimbursementsForMeeting, getReimbursementsForOfficer, getMyReimbursements,

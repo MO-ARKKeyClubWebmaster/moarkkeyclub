@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" type="image/png" href="Key%20Club%20Logo.png">
+<title>IG Post Requests | MO-ARK Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="portal.css">
+<style>
+  /* Horizontal row list — same compact feel as reimbursement / submissions tables. */
+  .ig-rows { display:flex; flex-direction:column; gap:0.6rem; }
+  .ig-row {
+    display:grid; grid-template-columns:48px 1fr auto auto; gap:1rem; align-items:center;
+    background:#fff; border:1px solid var(--border);
+    border-radius:var(--radius); padding:0.9rem 1.1rem;
+    cursor:pointer; transition:transform .15s, box-shadow .15s, border-color .15s;
+  }
+  .ig-row:hover { transform:translateY(-1px); box-shadow:0 6px 14px rgba(11,27,51,0.08); border-color:#C3D6F1; }
+  .ig-row .ig-thumb {
+    width:48px; height:48px; border-radius:10px; object-fit:cover;
+    background:#F6F7FB; border:1px solid var(--border);
+  }
+  .ig-row .ig-head { font-family:var(--ff-display); font-size:1.05rem; color:var(--navy); line-height:1.1; }
+  .ig-row .ig-sub  { font-size:0.78rem; color:var(--muted); margin-top:0.25rem; }
+  .ig-row .ig-when { font-size:0.78rem; color:var(--muted); white-space:nowrap; }
+  .ig-row .ig-arrow { color:var(--muted); font-size:1.1rem; }
+
+  .ig-tabs { display:flex; gap:0.5rem; margin-bottom:1.25rem; }
+  .ig-tab {
+    padding:0.55rem 1.1rem; border-radius:999px; background:#fff;
+    border:1px solid var(--border); font-weight:700; color:var(--muted);
+    cursor:pointer; font-size:0.86rem;
+  }
+  .ig-tab.active { background:#7A3EBE; color:#fff; border-color:#7A3EBE; }
+  .ig-tab .ig-tab-count { font-size:0.78rem; opacity:0.85; margin-left:0.3rem; }
+
+  /* Status pill colors (reusing badge look) */
+  .ig-pill { display:inline-block; padding:0.18rem 0.55rem; border-radius:999px; font-size:0.72rem; font-weight:700; letter-spacing:0.02em; text-transform:uppercase; }
+  .ig-pill-pending  { background:#F2E9FA; color:#7A3EBE; }
+  .ig-pill-approved { background:#E8F6EC; color:#1C7A3E; }
+  .ig-pill-denied   { background:#FDECEC; color:#B3261E; }
+
+  /* Modal detail layout */
+  .ig-detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; }
+  @media (max-width: 760px) { .ig-detail-grid { grid-template-columns:1fr; } }
+  .ig-field-label { font-size:0.72rem; text-transform:uppercase; letter-spacing:0.06em; font-weight:700; color:var(--muted); margin-bottom:0.25rem; }
+  .ig-field-value { font-size:0.95rem; color:var(--navy); }
+  .ig-desc-box    { background:#F6F7FB; border-radius:10px; padding:0.9rem 1rem; font-size:0.9rem; line-height:1.55; white-space:pre-wrap; }
+  .ig-art-wrap img { width:100%; border-radius:10px; border:1px solid var(--border); display:block; }
+</style>
+</head>
+<body>
+<nav class="topnav"></nav>
+
+<div class="page fade-in">
+  <div class="hero">
+    <div class="hero-body">
+      <div class="hero-eyebrow">MO-ARK Officer Portal</div>
+      <h1 class="hero-greeting">IG Post <em>Requests</em></h1>
+      <div class="hero-meta">
+        <strong>Division LTGs submit → Webmaster approves.</strong> Each request carries a topic, event date, post-by date, description, and a required artwork image.
+      </div>
+    </div>
+    <div class="hero-actions">
+      <a href="dashboard.html" class="btn btn-outline">← Dashboard</a>
+    </div>
+  </div>
+
+  <div class="ig-tabs">
+    <button type="button" class="ig-tab active" id="tabPending" onclick="showTab('pending')">Pending <span class="ig-tab-count" id="pendingCount"></span></button>
+    <button type="button" class="ig-tab" id="tabPast" onclick="showTab('past')">Past requests <span class="ig-tab-count" id="pastCount"></span></button>
+  </div>
+
+  <div id="listArea">
+    <div class="loader"><div class="spinner-lg"></div><div class="loader-label">Loading…</div></div>
+  </div>
+</div>
+
+<!-- Full request detail modal -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal" style="max-width:720px;">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">IG post request</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
+
+<script src="auth.js"></script>
+<script src="api.js"></script>
+<script src="logger.js"></script>
+<script src="portal.js"></script>
+<script>
+const WORKER = 'https://moark-portal-api.moarkkeyclubwebmaster.workers.dev';
+const user = AUTH.requireAuth();
+
+// Only webmasters open this page directly.
+if (!AUTH.isWebmaster()) {
+  // Allow passive viewing for governor/editor/etc., but non-webmasters can't act.
+  // Still, LTGs have no business here — bounce them.
+  if (AUTH.isLTG()) { window.location.href = 'dashboard.html'; }
+}
+
+let ALL = [];
+let CURRENT_TAB = 'pending';
+
+async function load() {
+  try {
+    ALL = (await API.getIGPosts()) || [];
+    ALL.sort((a, b) => new Date(b.submittedAt) - new Date(a.submittedAt));
+    const pending = ALL.filter(p => p.status === 'pending').length;
+    const past    = ALL.filter(p => p.status !== 'pending').length;
+    document.getElementById('pendingCount').textContent = `· ${pending}`;
+    document.getElementById('pastCount').textContent    = `· ${past}`;
+    renderList();
+  } catch (e) {
+    document.getElementById('listArea').innerHTML =
+      `<div class="empty"><div class="empty-icon">⚠️</div><h3>Failed to load</h3><p>${escapeHtml(e.message)}</p></div>`;
+  }
+}
+
+function showTab(which) {
+  CURRENT_TAB = which;
+  document.getElementById('tabPending').classList.toggle('active', which === 'pending');
+  document.getElementById('tabPast').classList.toggle('active', which === 'past');
+  renderList();
+}
+
+function renderList() {
+  const rows = CURRENT_TAB === 'pending'
+    ? ALL.filter(p => p.status === 'pending')
+    : ALL.filter(p => p.status !== 'pending');
+  const area = document.getElementById('listArea');
+  if (rows.length === 0) {
+    const msg = CURRENT_TAB === 'pending' ? 'Nothing waiting on you right now.' : 'No past requests yet.';
+    area.innerHTML = `<div class="empty" style="padding:3rem 1rem;"><div class="empty-icon">✨</div><h3>All clear</h3><p>${msg}</p></div>`;
+    return;
+  }
+  area.innerHTML = `<div class="ig-rows">${rows.map(rowHtml).join('')}</div>`;
+}
+
+function rowHtml(p) {
+  const pill = statusPill(p.status);
+  const thumb = `${WORKER}${p.artworkUrl}`;
+  const fromLine = `${escapeHtml(p.ltgName || '')} · Div ${escapeHtml(String(p.division ?? ''))}`;
+  const submittedLine = `Submitted ${fmtDate(p.submittedAt)}`;
+  return `
+    <div class="ig-row" onclick="openDetail('${p.id}')">
+      <img class="ig-thumb" src="${thumb}" alt="" onerror="this.style.display='none'">
+      <div>
+        <div class="ig-head">${escapeHtml(p.topic || '(no topic)')}</div>
+        <div class="ig-sub">${fromLine} · Event ${fmtDate(p.eventDate, true)} · Post by ${fmtDate(p.postBy, true)}</div>
+      </div>
+      <div class="ig-when">${submittedLine}</div>
+      <div style="display:flex;align-items:center;gap:0.6rem;">
+        ${pill}
+        <span class="ig-arrow">›</span>
+      </div>
+    </div>`;
+}
+
+async function openDetail(id) {
+  try {
+    const p = await API.getIGPostById(id);
+    document.getElementById('modalTitle').textContent = p.topic || 'IG post request';
+    const art = `${WORKER}${p.artworkUrl}`;
+    const canAct = AUTH.isWebmaster() && p.status === 'pending';
+    document.getElementById('modalBody').innerHTML = `
+      <div style="margin-bottom:1rem;display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+        ${statusPill(p.status)}
+        <span style="font-size:0.82rem;color:var(--muted);">By ${escapeHtml(p.ltgName)} · Div ${escapeHtml(String(p.division))} · ${fmtDate(p.submittedAt)}</span>
+      </div>
+      <div class="ig-detail-grid">
+        <div>
+          <div style="margin-bottom:0.9rem;">
+            <div class="ig-field-label">Event date</div>
+            <div class="ig-field-value">${fmtDate(p.eventDate, true)}</div>
+          </div>
+          <div style="margin-bottom:0.9rem;">
+            <div class="ig-field-label">Post should go out by</div>
+            <div class="ig-field-value">${fmtDate(p.postBy, true)}</div>
+          </div>
+          <div style="margin-bottom:0.9rem;">
+            <div class="ig-field-label">Topic</div>
+            <div class="ig-field-value">${escapeHtml(p.topic || '')}</div>
+          </div>
+          <div style="margin-bottom:0.9rem;">
+            <div class="ig-field-label">Description</div>
+            <div class="ig-desc-box">${escapeHtml(p.description || '')}</div>
+          </div>
+          ${p.decisionNote ? `<div style="margin-bottom:0.9rem;">
+            <div class="ig-field-label">Decision note</div>
+            <div class="ig-desc-box" style="background:#FDECEC;">${escapeHtml(p.decisionNote)}</div>
+          </div>` : ''}
+        </div>
+        <div>
+          <div class="ig-field-label">Artwork</div>
+          <div class="ig-art-wrap">
+            <a href="${art}" target="_blank" rel="noopener"><img src="${art}" alt="${escapeHtml(p.artworkName || 'artwork')}"></a>
+          </div>
+          <div style="font-size:0.78rem;color:var(--muted);margin-top:0.4rem;">
+            ${escapeHtml(p.artworkName || '')} ·
+            <a href="${art}" target="_blank" rel="noopener" style="color:var(--navy);">Open full size</a>
+          </div>
+        </div>
+      </div>
+      ${canAct ? `
+        <div style="border-top:1px solid var(--border-lt);margin-top:1.25rem;padding-top:1.25rem;">
+          <div class="form-label" style="margin-bottom:0.5rem;">Optional note (included in the deny email)</div>
+          <textarea class="form-textarea" id="decisionNote" placeholder="Why this is going back, or any context for the LTG…"></textarea>
+        </div>` : ''}
+    `;
+    let footer;
+    if (canAct) {
+      footer = `
+        <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-deny" onclick="decide('${p.id}','denied')">Deny</button>
+        <button class="btn btn-approve" onclick="decide('${p.id}','approved')">✓ Approve</button>`;
+    } else {
+      footer = `<button class="btn btn-outline" onclick="closeModal()">Close</button>`;
+    }
+    document.getElementById('modalFooter').innerHTML = footer;
+    document.getElementById('detailModal').classList.add('open');
+  } catch (e) {
+    PORTAL.toast('Failed to load request: ' + e.message, 'error');
+  }
+}
+
+async function decide(id, decision) {
+  if (!AUTH.isWebmaster()) return;
+  const noteEl = document.getElementById('decisionNote');
+  const note = noteEl ? noteEl.value.trim() : '';
+  if (decision === 'denied' && !note) {
+    if (!confirm('Deny without a note? The LTG will just see that it was denied.')) return;
+  }
+  try {
+    await API.decideIGPost(id, decision, note);
+    closeModal();
+    PORTAL.toast(decision === 'approved' ? 'Approved — LTG notified.' : 'Denied — LTG notified.', decision === 'approved' ? 'success' : 'info');
+    await load();
+  } catch (e) {
+    PORTAL.toast('Action failed: ' + e.message, 'error');
+  }
+}
+
+function closeModal() { document.getElementById('detailModal').classList.remove('open'); }
+document.getElementById('detailModal').addEventListener('click', function(e){ if (e.target === this) closeModal(); });
+
+/* ── helpers ─────────────────────────────────────────────────────────── */
+function statusPill(status) {
+  const map = {
+    'pending':  ['ig-pill-pending', 'Pending'],
+    'approved': ['ig-pill-approved', '✓ Approved'],
+    'denied':   ['ig-pill-denied',   'Denied'],
+  };
+  const [cls, label] = map[status] || ['ig-pill-pending', status];
+  return `<span class="ig-pill ${cls}">${label}</span>`;
+}
+function fmtDate(iso, calendarOnly) {
+  if (!iso) return '—';
+  try {
+    if (calendarOnly) {
+      // YYYY-MM-DD → local calendar day (no UTC off-by-one).
+      const [y, m, d] = String(iso).split('T')[0].split('-').map(Number);
+      return new Date(y, (m || 1) - 1, d || 1)
+        .toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+    return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  } catch (_) { return iso; }
+}
+function escapeHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+load();
+</script>
+</body>
+</html>
