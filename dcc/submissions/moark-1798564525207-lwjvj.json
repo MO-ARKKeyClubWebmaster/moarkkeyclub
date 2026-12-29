@@ -9,9 +9,17 @@
   "fileName": "Ava Long-JANUARYNewsletter.pdf",
   "fileSize": 2497491,
   "pdfUrl": "/pdf/moark-1798564525207-lwjvj",
-  "status": "pending-webmaster",
+  "status": "denied",
   "submittedAt": "2026-12-29T17:15:25.207Z",
-  "updatedAt": "2026-12-29T19:22:51.859Z",
+  "updatedAt": "2026-12-29T20:16:17.435Z",
   "deleted": false,
-  "thread": []
+  "thread": [
+    {
+      "from": "webmaster",
+      "fromName": "Rahul Awasthi",
+      "to": "editor",
+      "message": "Please include the forms information as per the \"DLC 2027 — info to include in your JANUARY newsletter\" email by Rahul, Webmaster.",
+      "timestamp": "2026-12-29T20:16:17.435Z"
+    }
+  ]
 }
