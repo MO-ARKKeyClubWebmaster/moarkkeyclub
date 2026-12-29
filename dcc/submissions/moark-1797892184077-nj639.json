@@ -9,9 +9,9 @@
   "fileName": "Newsletter de revolución ecológica con la moda circular, estilo minimalista elegante color beige y verde..pdf",
   "fileSize": 312619,
   "pdfUrl": "/pdf/moark-1797892184077-nj639",
-  "status": "pending-webmaster",
+  "status": "denied",
   "submittedAt": "2026-12-21T22:29:44.077Z",
-  "updatedAt": "2026-12-29T19:19:57.480Z",
+  "updatedAt": "2026-12-29T21:25:12.606Z",
   "deleted": false,
   "thread": [
     {
@@ -20,6 +20,13 @@
       "to": "editor",
       "message": "sorry i forgot this existed ngl",
       "timestamp": "2026-12-21T22:29:44.077Z"
+    },
+    {
+      "from": "webmaster",
+      "fromName": "Rahul Awasthi",
+      "to": "editor",
+      "message": "\"DIVISON 8\" on the front cover. Typo. Should be \"DIVISION 8\".\nYou never sign your name. \"Your Division 8 LTG\" is not a signature. Please use your actual name.\nThe service projects section is confusing. The header says \"Service Projects for October\" but the content reads as a list of ideas, not a recap. Pick one and commit. If it is a recap of what Division 8 clubs did in October, name the clubs and tie the photos to each project. If it is forward looking, relabel it for November and swap the Halloween themed items for Thanksgiving appropriate ones (food drives are still fine, candy collection is not).\nOpening greeting is stale. \"A great start to the school year\" works in September. By mid November it should acknowledge fall is wrapping up, Thanksgiving coming, first semester winding down.\nNo November specific content. Nothing on Thanksgiving service, no gratitude thread, no end of first semester planning. The newsletter does not feel tied to the month at all.\nNo DLC information. DLC is March 4 to 6. November is when LTGs should start seeding DLC so clubs can budget, secure transportation, and plan. Please include at minimum the dates, location, and a link to moarkkeyclub.org/dlc.\nNo dues reminder. Fall is the active dues window. Nothing here.\nScholarship Corner lists three scholarships with no deadlines. The newsletter tells clubs to \"check scholarship deadlines early\" and then omits them. Add the actual deadlines.\nNothing in this is Division 8 specific. No club names, no club spotlights, no recent service recaps from your clubs, no shoutouts. Every page could be from any division. Make it yours.\nThe four photos on the cover have no captions. Clubs cannot tell what event, which club, or when. Caption each with club name and event.\nPage 2 is blank. Either add content or export as a single page.\nDate format \"11|12|26\" is ambiguous. Use \"November 12, 2026\" or similar.",
+      "timestamp": "2026-12-29T21:25:12.606Z"
     }
   ]
 }
