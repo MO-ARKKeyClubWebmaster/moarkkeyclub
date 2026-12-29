@@ -9,9 +9,17 @@
   "fileName": "Key Club Newsletter.pdf",
   "fileSize": 148772,
   "pdfUrl": "/pdf/moark-1798570484865-soz41",
-  "status": "pending-webmaster",
+  "status": "denied",
   "submittedAt": "2026-12-29T18:54:44.865Z",
-  "updatedAt": "2026-12-29T19:22:24.448Z",
+  "updatedAt": "2026-12-29T20:15:57.912Z",
   "deleted": false,
-  "thread": []
+  "thread": [
+    {
+      "from": "webmaster",
+      "fromName": "Rahul Awasthi",
+      "to": "editor",
+      "message": "Please include the forms information as per the \"DLC 2027 — info to include in your JANUARY newsletter\" email by Rahul, Webmaster.",
+      "timestamp": "2026-12-29T20:15:57.912Z"
+    }
+  ]
 }
