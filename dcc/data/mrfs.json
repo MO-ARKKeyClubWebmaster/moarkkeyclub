@@ -1448,5 +1448,39 @@
       "divProject": "No",
       "additionalNotes": "Nope"
     }
+  },
+  {
+    "id": "mrf-1798569907879-96l8",
+    "submittedAt": "2026-12-29T18:45:07.247Z",
+    "updatedAt": "2026-12-29T18:45:07.879Z",
+    "division": 2,
+    "ltgEmail": "moarkkcltg002@gmail.com",
+    "ltgName": "Pritam Avuthu",
+    "month": "December",
+    "year": "2026-2027",
+    "clubs": [
+      {
+        "clubName": "All key clubs in my division",
+        "contacted": "Other",
+        "contactHow": "Email",
+        "problems": "Clarified the due date for DLC registration for all clubs in my division through my personal email by contacting principals instead.",
+        "projects": "N/A",
+        "report": "N/A",
+        "kiwanis": "Yes"
+      }
+    ],
+    "committee": {
+      "name": "Tech Commitee",
+      "workWith": "Webmaster",
+      "evaluation": "Made all 4 DLC general meeting slides, made the DLC booklet, worked on the DLC app/PWA",
+      "wantMore": "yes"
+    },
+    "personal": {
+      "clubContactFreq": "once",
+      "staffContact": "No",
+      "newsletterQs": "NO",
+      "divProject": "No",
+      "additionalNotes": "Nope"
+    }
   }
 ]
