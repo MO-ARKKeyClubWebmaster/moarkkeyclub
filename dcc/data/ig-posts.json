@@ -11,8 +11,10 @@
     "artworkUrl": "/ig-art/ig-1798572099905-zvl2",
     "artworkName": "KEY CLUB 2027 DLC BANNER.png",
     "artworkMime": "image/png",
-    "status": "pending",
+    "status": "denied",
     "submittedAt": "2026-12-29T19:21:39.905Z",
-    "updatedAt": "2026-12-29T19:21:39.905Z"
+    "updatedAt": "2026-12-29T19:22:37.427Z",
+    "decisionAt": "2026-12-29T19:22:37.427Z",
+    "decisionNote": "THIS WAS A TEST."
   }
 ]
