@@ -1,0 +1,25 @@
+{
+  "id": "moark-1798585071281-8cdoo",
+  "division": 5,
+  "ltgEmail": "moarkkcltg05@gmail.com",
+  "ltgName": "Makenlei Shafferkoetter",
+  "year": "2026-2027",
+  "month": "January",
+  "type": "newsletter",
+  "fileName": "Division_5_January_2027_Newsletter.pdf",
+  "fileSize": 555446,
+  "pdfUrl": "/pdf/moark-1798585071281-8cdoo",
+  "status": "pending-editor",
+  "submittedAt": "2026-12-29T22:57:51.281Z",
+  "updatedAt": "2026-12-29T22:57:51.281Z",
+  "deleted": false,
+  "thread": [
+    {
+      "from": "ltg",
+      "fromName": "Makenlei Shafferkoetter",
+      "to": "editor",
+      "message": "This is my revised newsletter, i wrote all of it myself this time",
+      "timestamp": "2026-12-29T22:57:51.281Z"
+    }
+  ]
+}
