@@ -4,8 +4,8 @@
   "name": "TEST ADVISOR",
   "verified": true,
   "password": {
-    "salt": "DnJODxTamRWaqYvgAKHyxg",
-    "hash": "pP9CUS0SB5tweomri4bXXu5WN0ZUqwMI9OSDsr6UpqY",
+    "salt": "X6ktfPEnFuEHqWbeaW1nAw",
+    "hash": "H2fxc4s45aXTK08A8ySpjkk0h1Nz9BU5tFXlp7MBWGI",
     "iter": 10000
   },
   "memberships": [
@@ -16,6 +16,6 @@
     }
   ],
   "createdAt": "2026-12-22T23:44:53.538Z",
-  "verifiedAt": "2026-12-23T00:19:48.547Z",
+  "verifiedAt": "2026-12-31T01:31:18.254Z",
   "lastLogin": "2026-12-25T02:07:45.908Z"
 }
