@@ -1506,5 +1506,111 @@
       "divProject": "no",
       "additionalNotes": "I have been talking with other board members about hand made crafts or cards or something to go into the gift bags, handmade signs for our conference, and little decorations for our dance. I have also been working hard on finding donations for DLC."
     }
+  },
+  {
+    "id": "mrf-1798834986971-1bn2",
+    "submittedAt": "2027-01-01T20:23:05.329Z",
+    "updatedAt": "2027-01-01T20:23:06.971Z",
+    "division": 3,
+    "ltgEmail": "moarkkeyclubltg3@gmail.com",
+    "ltgName": "Mary Ann Gingerich",
+    "month": "December",
+    "year": "2026-2027",
+    "clubs": [
+      {
+        "clubName": "Calvary Lutheran",
+        "contacted": "Advisor",
+        "contactHow": "Email",
+        "problems": "No",
+        "projects": "None reported",
+        "report": "Nothing",
+        "kiwanis": "Yes"
+      },
+      {
+        "clubName": "Central",
+        "contacted": "Advisor",
+        "contactHow": "Email",
+        "problems": "No",
+        "projects": "None reported",
+        "report": "Nothing",
+        "kiwanis": "Yes"
+      },
+      {
+        "clubName": "Republic",
+        "contacted": "Advisor",
+        "contactHow": "Email",
+        "problems": "No",
+        "projects": "None Reported",
+        "report": "Nothing",
+        "kiwanis": "Yes"
+      },
+      {
+        "clubName": "",
+        "contacted": "Advisor",
+        "contactHow": "Email",
+        "problems": "Hasn't paid dues yet",
+        "projects": "Nothing reported",
+        "report": "nothing",
+        "kiwanis": "Yes"
+      },
+      {
+        "clubName": "",
+        "contacted": "Advisor",
+        "contactHow": "Email",
+        "problems": "Hasn't paid dues yet",
+        "projects": "None reported",
+        "report": "Nothing",
+        "kiwanis": "Yes"
+      },
+      {
+        "clubName": "Kickapoo",
+        "contacted": "Advisor",
+        "contactHow": "Email",
+        "problems": "Hasn't paid dues yet",
+        "projects": "Nothing reported",
+        "report": "Nothing",
+        "kiwanis": "Yes"
+      },
+      {
+        "clubName": "Monett",
+        "contacted": "Advisor",
+        "contactHow": "Email",
+        "problems": "None",
+        "projects": "Nothing reported",
+        "report": "Nothing",
+        "kiwanis": "Yes"
+      },
+      {
+        "clubName": "Neosho",
+        "contacted": "Advisor",
+        "contactHow": "Email",
+        "problems": "None",
+        "projects": "None reported",
+        "report": "Nothing",
+        "kiwanis": "Yes"
+      },
+      {
+        "clubName": "Sacred Heart",
+        "contacted": "Advisor",
+        "contactHow": "Email",
+        "problems": "None",
+        "projects": "None reported",
+        "report": "Nothing",
+        "kiwanis": "Yes"
+      }
+    ],
+    "committee": {
+      "name": "Membership Committee",
+      "workWith": "Advisors",
+      "evaluation": "Helped come up with poster designs and DLC plans",
+      "wantMore": "yes"
+    },
+    "personal": {
+      "clubContactFreq": "twice+",
+      "staffContact": "No",
+      "newsletterQs": "No",
+      "divProject": "No",
+      "additionalNotes": "I'm having trouble with my emails being blocked by Google because they look \"suspicious.\""
+    }
   }
 ]
