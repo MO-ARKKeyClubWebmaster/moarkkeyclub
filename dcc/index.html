@@ -6,6 +6,7 @@
 <link rel="icon" type="image/png" href="Key%20Club%20Logo.png">
 <title>District Command Center</title>
 <link rel="preload" as="image" href="assets/dcc-bg.png">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -89,20 +90,43 @@
   .dcc-signout{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);color:#fff;
     padding:.5rem .95rem;border-radius:10px;cursor:pointer;font-family:var(--ff-body);font-size:.82rem;font-weight:600;transition:background .15s;}
   .dcc-signout:hover{background:rgba(255,255,255,.20);}
-  .dcc-hero{position:relative;z-index:2;text-align:left;padding-top:clamp(1.25rem,4vw,2.5rem);padding-bottom:.25rem;}
-  .dcc-hero .eyebrow{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-lt);font-weight:700;}
-  .dcc-hero h1{font-family:var(--ff-display);font-size:clamp(1.7rem,3.6vw,2.7rem);margin-top:.4rem;line-height:1.12;
-    text-shadow:0 2px 18px rgba(0,0,0,.45);max-width:34ch;}
-  .dcc-grid{position:relative;z-index:2;display:grid;gap:1.4rem;justify-content:start;
-    grid-template-columns:repeat(auto-fill,minmax(150px,168px));margin-top:2rem;padding-bottom:2rem;}
-  .app{display:flex;flex-direction:column;align-items:center;gap:.75rem;cursor:pointer;
+  /* Health card (liquid glass) */
+  .dcc-health{position:relative;z-index:2;margin-top:clamp(1rem,2.4vw,1.75rem);
+    border-radius:28px;border:1px solid rgba(255,255,255,.18);
+    background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));
+    backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);
+    box-shadow:0 30px 60px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.14);
+    padding:1.1rem 1.3rem 1.2rem;color:#fff;overflow:hidden;}
+  .dcc-health-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:.6rem;}
+  .dcc-health-title{font-family:var(--ff-display);font-size:1.15rem;letter-spacing:.005em;}
+  .dcc-health-title .sep{color:rgba(255,255,255,.35);margin:0 .5rem;}
+  .dcc-health-title .sub{font-size:.76rem;font-family:var(--ff-body);color:rgba(255,255,255,.66);font-weight:500;letter-spacing:.02em;}
+  .dcc-health-legend{display:flex;flex-wrap:wrap;gap:.35rem .5rem;align-items:center;}
+  .dcc-health-chip{display:inline-flex;align-items:center;gap:.4rem;font-size:.72rem;font-weight:600;color:#fff;
+    padding:.25rem .6rem;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:100px;}
+  .dcc-health-chip .swatch{width:10px;height:10px;border-radius:2px;display:inline-block;}
+  .dcc-health-chip .swatch.overall{width:14px;height:3px;background:#fff;border-radius:2px;}
+  .dcc-health-readout{position:absolute;top:.75rem;right:1.1rem;padding:.35rem .7rem;border-radius:10px;
+    background:rgba(11,27,51,.6);border:1px solid rgba(255,255,255,.16);font-size:.72rem;font-weight:600;
+    color:#fff;display:none;pointer-events:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);white-space:nowrap;}
+  .dcc-health-readout .when{color:var(--gold-lt);letter-spacing:.04em;font-size:.66rem;text-transform:uppercase;margin-right:.45rem;}
+  .dcc-health-chart-wrap{position:relative;height:240px;}
+  .dcc-health-loading{position:absolute;inset:0;display:grid;place-items:center;font-size:.8rem;color:rgba(255,255,255,.66);}
+
+  /* App dock — anchored */
+  .dcc-grid{position:relative;z-index:2;display:grid;gap:1.1rem;justify-content:center;
+    grid-template-columns:repeat(auto-fit,minmax(138px,155px));
+    margin-top:clamp(1.25rem,3vw,2rem);padding-bottom:1.25rem;}
+  @media (max-width:820px){ .dcc-health-chart-wrap{height:200px;} }
+  @media (max-width:560px){ .dcc-health-chart-wrap{height:170px;} .dcc-health-title{font-size:1rem;} }
+  .app{display:flex;flex-direction:column;align-items:center;gap:.55rem;cursor:pointer;
     background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:20px;
-    padding:1.5rem 1rem;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    padding:1.05rem .9rem;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
     transition:transform .16s,background .16s,box-shadow .2s;text-align:center;}
   .app:hover{transform:translateY(-4px);background:rgba(255,255,255,.15);box-shadow:0 14px 34px rgba(0,0,0,.4);}
   .app:focus-visible{outline:2px solid var(--gold-lt);outline-offset:3px;}
-  .app-icon{width:74px;height:74px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45));}
-  .app-name{font-weight:600;font-size:.95rem;line-height:1.25;}
+  .app-icon{width:58px;height:58px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45));}
+  .app-name{font-weight:600;font-size:.88rem;line-height:1.25;}
   .app-tag{font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-lt);font-weight:700;}
   .dcc-foot{position:relative;z-index:2;margin-top:auto;text-align:center;
     padding-top:.75rem;padding-bottom:1.1rem;font-size:.74rem;color:rgba(255,255,255,.55);}
@@ -198,9 +222,22 @@
       </div>
     </div>
 
-    <div class="dcc-hero dcc-pad">
-      <div class="eyebrow" id="dccEyebrow">Welcome back</div>
-      <h1 id="dccGreet">District Command Center</h1>
+    <div class="dcc-pad" id="dccHealthWrap">
+      <div class="dcc-health" id="dccHealth">
+        <div class="dcc-health-readout" id="dccHealthReadout"></div>
+        <div class="dcc-health-top">
+          <div class="dcc-health-title">
+            LTG Health
+            <span class="sep">·</span>
+            <span class="sub" id="dccHealthSub">Since term start</span>
+          </div>
+          <div class="dcc-health-legend" id="dccHealthLegend"></div>
+        </div>
+        <div class="dcc-health-chart-wrap">
+          <canvas id="dccHealthChart"></canvas>
+          <div class="dcc-health-loading" id="dccHealthLoading">Loading health…</div>
+        </div>
+      </div>
     </div>
 
     <div class="dcc-grid dcc-pad" id="dccApps">
@@ -324,185 +361,8 @@
 <script src="auth.js"></script>
 <script src="logger.js"></script>
 <script src="api.js"></script>
+<script src="health.js"></script>
 <script>
-  /* ---- Time-aware greetings (150 lines, distinct from the dashboard's) ---- */
-  const GREETINGS = {
-    lateNight: { label:'Late night', lines:[
-      "Burning the midnight oil, {name}?",
-      "The district never sleeps, and neither do you, {name}.",
-      "Still going strong past midnight, {name}?",
-      "Late-night leadership, {name} - respect.",
-      "The stars are out and so are you, {name}.",
-      "Midnight command shift, {name}?",
-      "Can't sleep, {name}? The district thanks you.",
-      "Quiet hours, big work, {name}.",
-      "Running the district by moonlight, {name}?",
-      "This is what commitment looks like, {name}.",
-      "Up while the world sleeps, {name}.",
-      "Nocturnal and unstoppable, {name}.",
-      "The 2 a.m. club has a new member, {name}.",
-      "Fueled by dedication (and maybe caffeine), {name}?",
-      "Late shift at the Command Center, {name}.",
-      "Even the meerkat's asleep, {name} - but not you.",
-      "Burning bright well past midnight, {name}.",
-      "Owls have nothing on you, {name}.",
-      "The quiet of night, the work of a leader, {name}.",
-      "Still on the clock, {name}? Legendary.",
-      "Midnight and mission-focused, {name}.",
-      "Who needs sleep when the district calls, {name}?",
-      "Deep in the night shift, {name}.",
-      "The Command Center's night watch: {name}.",
-      "Past your bedtime, {name}? We won't tell.",
-    ]},
-    dawn: { label:'Early start', lines:[
-      "Up with the sunrise, {name}?",
-      "First light, first to lead, {name}.",
-      "Early bird catches the district, {name}.",
-      "Dawn patrol, {name} - impressive.",
-      "Rise and serve, {name}.",
-      "Beating the sun to work, {name}?",
-      "A fresh morning, a fresh start, {name}.",
-      "The quiet dawn belongs to leaders, {name}.",
-      "Coffee's brewing, so is your day, {name}.",
-      "Bright and early, {name}.",
-      "The district wakes with you, {name}.",
-      "Sunrise shift at the Command Center, {name}.",
-      "Getting a head start, {name}?",
-      "Morning's broken, and you're already on it, {name}.",
-      "Early hours, big ambitions, {name}.",
-      "First one in, {name}? Of course.",
-      "The world's still stretching - you're already moving, {name}.",
-      "Dawn of another great day, {name}.",
-      "You and the sunrise, {name}.",
-      "Early light suits a leader, {name}.",
-      "Ready before the day is, {name}.",
-      "Good things start early, {name}.",
-      "The birds are up, and so are you, {name}.",
-      "A calm dawn at the Command Center, {name}.",
-      "Seizing the morning, {name}.",
-    ]},
-    morning: { label:'Good morning', lines:[
-      "Good morning, {name} - let's make it count.",
-      "The district's in good hands this morning, {name}.",
-      "Morning, {name}! Ready to lead?",
-      "A new day of service, {name}.",
-      "Coffee in hand, district on your mind, {name}?",
-      "Morning momentum, {name}.",
-      "Let's build something great today, {name}.",
-      "Bright morning ahead, {name}.",
-      "The Command Center is yours this morning, {name}.",
-      "Good morning, leader, {name}.",
-      "Fresh coffee, fresh goals, {name}.",
-      "Morning check-in, {name}.",
-      "The day is young and so are the possibilities, {name}.",
-      "Rise and lead, {name}.",
-      "Ready to serve first, {name}?",
-      "Morning, {name} - the district's cheering you on.",
-      "A great morning to make a difference, {name}.",
-      "Let's get after it, {name}.",
-      "Morning briefing, Commander {name}?",
-      "The best time to lead is now, {name}.",
-      "Good morning from the Command Center, {name}.",
-      "Another morning, another chance to serve, {name}.",
-      "Sunlight and service, {name}.",
-      "Morning, {name} - you've got this.",
-      "Here's to a productive morning, {name}.",
-    ]},
-    afternoon: { label:'Good afternoon', lines:[
-      "Good afternoon, {name}.",
-      "Powering through the afternoon, {name}?",
-      "Afternoon at the Command Center, {name}.",
-      "Keeping the district on track, {name}.",
-      "Midday momentum, {name}.",
-      "Hope your day's going well, {name}.",
-      "Afternoon check-in, {name}.",
-      "Still leading strong, {name}.",
-      "The district thanks you this afternoon, {name}.",
-      "Good afternoon, Commander {name}.",
-      "Halfway through, going strong, {name}.",
-      "Afternoon focus, {name}.",
-      "Making the afternoon count, {name}.",
-      "Lunch fueled and ready, {name}?",
-      "The day's in full swing, {name}.",
-      "Afternoon leadership looks good on you, {name}.",
-      "Keep the momentum, {name}.",
-      "Good afternoon from the district, {name}.",
-      "Steady hands this afternoon, {name}.",
-      "Getting things done, {name}.",
-      "Afternoon shift, {name} - let's roll.",
-      "The Command Center's humming, {name}.",
-      "Right on schedule, {name}.",
-      "A fine afternoon to serve, {name}.",
-      "Afternoon, {name} - the district's better with you in it.",
-    ]},
-    evening: { label:'Good evening', lines:[
-      "Good evening, {name}.",
-      "Winding into the evening, {name}?",
-      "Evening shift at the Command Center, {name}.",
-      "Still serving after hours, {name}?",
-      "The day's not done, and neither are you, {name}.",
-      "Good evening, leader, {name}.",
-      "Evening focus, {name}.",
-      "Dinner can wait - the district can't, {name}?",
-      "Golden hour, golden effort, {name}.",
-      "Evening momentum, {name}.",
-      "The sun's setting on a day of service, {name}.",
-      "Good evening, Commander {name}.",
-      "Wrapping the day strong, {name}.",
-      "Evening check-in, {name}.",
-      "Leading into the evening, {name}.",
-      "The Command Center glows this evening, {name}.",
-      "Twilight and still on task, {name}.",
-      "A productive evening to you, {name}.",
-      "Evening, {name} - the district appreciates you.",
-      "Closing out the day, {name}?",
-      "Steady into the evening, {name}.",
-      "Good evening from the district, {name}.",
-      "Still making moves after sundown, {name}.",
-      "Evening dedication, {name} - noticed.",
-      "Here's to a calm evening, {name}.",
-    ]},
-    night: { label:'Winding down', lines:[
-      "Winding down, {name}?",
-      "Late-evening leadership, {name}.",
-      "The district's night owl, {name}?",
-      "Still going as the day closes, {name}.",
-      "One more task before bed, {name}?",
-      "Night shift at the Command Center, {name}.",
-      "Burning a little evening oil, {name}?",
-      "The quiet of night suits a leader, {name}.",
-      "Wrapping up the night, {name}.",
-      "Dedicated well into the night, {name}.",
-      "A good night's work, {name}.",
-      "Still on it after dark, {name}.",
-      "Nighttime focus, {name}.",
-      "The stars are out, {name} - and so are you.",
-      "Closing the Command Center for the night, {name}?",
-      "Late-night check-in, {name}.",
-      "The district rests easy with you on watch, {name}.",
-      "Almost bedtime, {name}? One more win first.",
-      "Night leadership, {name} - respect.",
-      "Serving past sundown, {name}.",
-      "A quiet night at the Command Center, {name}.",
-      "Still leading as the day ends, {name}.",
-      "Good evening turns to good night, {name}.",
-      "Night owl on duty, {name}.",
-      "Rest soon, {name} - you've earned it.",
-    ]},
-  };
-  function dccBucket(h){
-    if(h<5)  return 'lateNight';
-    if(h<8)  return 'dawn';
-    if(h<12) return 'morning';
-    if(h<17) return 'afternoon';
-    if(h<21) return 'evening';
-    return 'night';
-  }
-  function dccGreeting(first){
-    const b = GREETINGS[dccBucket(new Date().getHours())];
-    const line = b.lines[Math.floor(Math.random()*b.lines.length)];
-    return { label:b.label, text: line.replace('{name}', first) };
-  }
 
   function startClock(){
     const t=document.getElementById('dccTime'), d=document.getElementById('dccDate');
@@ -516,16 +376,12 @@
     tick(); clearInterval(window.__dccClk); window.__dccClk=setInterval(tick,20000);
   }
   function enterDCC(){
-    const u = AUTH.getUser();
-    const first = (u && u.name) ? ((u.name.split(' ')[0])||u.name) : 'Officer';
-    const g = dccGreeting(first);
-    document.getElementById('dccEyebrow').textContent = g.label;
-    document.getElementById('dccGreet').textContent = g.text;
     document.body.classList.add('dcc-active');
     applyDCCBg();
     startClock();
     dccInitInbox();
     try { if (AUTH.canAccessCMP && AUTH.canAccessCMP()) document.getElementById('appCMP').style.display=''; } catch(_){}
+    renderHealthCard();
   }
   /* ---- Desktop notifications inbox (home-styled, powered by NOTIFY) ---- */
   var dccNotifs = [];
@@ -587,6 +443,152 @@
   }
   function preloadBoard(){
     return new Promise(res=>{ const i=new Image(); i.onload=i.onerror=res; i.src='assets/' + dccBgFile(); });
+  }
+
+  /* ---- LTG Health card on the launcher (uses HEALTH_CORE from health.js) ---- */
+  let dccHealthChart = null;
+  async function renderHealthCard(){
+    const loading = document.getElementById('dccHealthLoading');
+    const canvas  = document.getElementById('dccHealthChart');
+    const legend  = document.getElementById('dccHealthLegend');
+    const readout = document.getElementById('dccHealthReadout');
+    const sub     = document.getElementById('dccHealthSub');
+    if (!canvas || typeof HEALTH_CORE === 'undefined' || typeof Chart === 'undefined') return;
+
+    try {
+      await HEALTH_CORE.ensureLoaded();
+    } catch(_) {
+      loading.textContent = 'Couldn’t load health data.';
+      return;
+    }
+
+    const series = HEALTH_CORE.buildSeries('term');
+    const labels = series.labels;
+
+    // Role decides which lines to draw.
+    const u = AUTH.getUser() || {};
+    const me = (typeof OFFICERS !== 'undefined' && OFFICERS.forSession) ? OFFICERS.forSession(u) : u;
+    const isLTG = AUTH.isLTG && AUTH.isLTG();
+    const myDiv = isLTG ? (me && me.division) : null;
+
+    const datasets = [];
+    // Overall — always present.
+    datasets.push({
+      label: 'District overall',
+      data: series.overall,
+      borderColor: '#fff',
+      backgroundColor: 'rgba(255,255,255,.06)',
+      borderWidth: 2.4,
+      pointRadius: 0,
+      pointHoverRadius: 4,
+      tension: 0.25,
+      spanGaps: false,
+      meta: { div: 'overall' },
+    });
+
+    if (isLTG && myDiv) {
+      // LTG view: their own line + overall.
+      datasets.push({
+        label: 'Division ' + myDiv,
+        data: series.perDiv[myDiv] || [],
+        borderColor: HEALTH_CORE.colorForDiv(myDiv),
+        backgroundColor: HEALTH_CORE.colorForDiv(myDiv) + '22',
+        borderWidth: 2,
+        pointRadius: 0,
+        pointHoverRadius: 5,
+        tension: 0.25,
+        spanGaps: false,
+        meta: { div: myDiv },
+      });
+    } else {
+      // Exec view: all 10 divisions.
+      for (let d = 1; d <= 10; d++) {
+        datasets.push({
+          label: 'Division ' + d,
+          data: series.perDiv[d] || [],
+          borderColor: HEALTH_CORE.colorForDiv(d),
+          backgroundColor: HEALTH_CORE.colorForDiv(d) + '22',
+          borderWidth: 1.5,
+          pointRadius: 0,
+          pointHoverRadius: 5,
+          tension: 0.25,
+          spanGaps: false,
+          meta: { div: d },
+        });
+      }
+    }
+
+    // Build the legend chips.
+    const chipHTML = [];
+    chipHTML.push('<span class="dcc-health-chip"><span class="swatch overall"></span>District overall</span>');
+    if (isLTG && myDiv) {
+      chipHTML.push(`<span class="dcc-health-chip"><span class="swatch" style="background:${HEALTH_CORE.colorForDiv(myDiv)};"></span>Your division (${myDiv})</span>`);
+    } else {
+      for (let d = 1; d <= 10; d++) {
+        if (HEALTH_CORE.isVacantOn(d, new Date())) continue;
+        chipHTML.push(`<span class="dcc-health-chip"><span class="swatch" style="background:${HEALTH_CORE.colorForDiv(d)};"></span>Div ${d}</span>`);
+      }
+    }
+    legend.innerHTML = chipHTML.join('');
+
+    sub.textContent = 'Since ' + new Date(HEALTH_CORE.TERM_START).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' · hover to inspect';
+
+    // Custom plugin: vertical crosshair + date/value readout at the top of the card.
+    const crosshair = {
+      id: 'dccCrosshair',
+      afterDraw(chart) {
+        const active = chart.tooltip && chart.tooltip._active;
+        if (!active || !active.length) { readout.style.display = 'none'; return; }
+        const ctx = chart.ctx;
+        const x = active[0].element.x;
+        const top = chart.chartArea.top;
+        const bot = chart.chartArea.bottom;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(232,184,75,.65)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3,3]);
+        ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bot); ctx.stroke();
+        ctx.restore();
+
+        // Update the top-right readout text.
+        const idx = active[0].index;
+        const dateStr = new Date(labels[idx]).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+        const overallVal = series.overall[idx];
+        const myVal = (isLTG && myDiv) ? series.perDiv[myDiv][idx] : null;
+        let txt = `<span class="when">${dateStr}</span> Overall ` + (overallVal != null ? overallVal.toFixed(1) : '—');
+        if (isLTG && myDiv) txt += ` · Div ${myDiv} ` + (myVal != null ? myVal.toFixed(1) : '—');
+        readout.innerHTML = txt;
+        readout.style.display = 'block';
+      },
+    };
+
+    loading.style.display = 'none';
+    const ctx = canvas.getContext('2d');
+    if (dccHealthChart) dccHealthChart.destroy();
+    dccHealthChart = new Chart(ctx, {
+      type: 'line',
+      data: { labels, datasets },
+      plugins: [crosshair],
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: { enabled: false },
+        },
+        scales: {
+          y: { min: 0, max: 10, ticks: { color: 'rgba(255,255,255,.55)', stepSize: 2, font: { size: 10 } },
+               grid: { color: 'rgba(255,255,255,.08)' }, border: { display: false } },
+          x: { ticks: { color: 'rgba(255,255,255,.55)', maxTicksLimit: 8, autoSkip: true, font: { size: 10 },
+                        callback: function(v){ const d = new Date(labels[v]); return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); } },
+               grid: { display: false }, border: { display: false } },
+        },
+      },
+    });
+
+    // Hide the readout when the cursor leaves the chart area.
+    canvas.addEventListener('mouseleave', () => { readout.style.display = 'none'; dccHealthChart.update('none'); });
   }
 
   document.getElementById('dccSignOut').addEventListener('click', function(){
