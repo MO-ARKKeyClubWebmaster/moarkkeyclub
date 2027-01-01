@@ -146,5 +146,12 @@
     "date": "2026-12-31",
     "judgeCount": 2,
     "eventCount": 2
+  },
+  {
+    "ts": "2027-01-01T03:00:19.305Z",
+    "action": "SNAPSHOT",
+    "date": "2027-01-01",
+    "judgeCount": 2,
+    "eventCount": 2
   }
 ]
