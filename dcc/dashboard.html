@@ -87,7 +87,7 @@
   .page.has-triage{
     display:flex;gap:1.75rem;max-width:none;
     /* base .page has padding-bottom:5rem (80px dead space) + big top pad — override both */
-    padding:1.25rem clamp(1rem,2.5vw,2rem) 1.25rem;
+    padding:.7rem clamp(1rem,2.5vw,2rem) .7rem;
     align-items:flex-start;  /* main column keeps its natural height */
   }
   .page.has-triage > .main-col{
@@ -159,7 +159,7 @@
 /* Drop the extra gap between hero and timeline */
 .page.has-triage > .main-col{gap:.5rem !important;}
 /* Tighten the timeline card height so the dashboard fits w/o page scroll */
-.page.has-triage .timeline-chart-wrap{height:180px;}
+.page.has-triage .timeline-chart-wrap{height:160px;}
 
 /* DCM mini-boxes inside the triage card */
 .triage-card.tr-dcm{background:#fff;padding:.7rem .85rem .75rem;border-left-color:#8892A4;}
