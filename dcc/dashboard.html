@@ -46,6 +46,41 @@
 .timeline-chart-wrap canvas{cursor:pointer;}
 @media (max-width:640px){.timeline-chart-wrap{height:220px;}}
 
+
+/* ─── LTG hero v2 — score + progress tiles + avatar ────────────────────── */
+.hero.hero-ltg{display:grid;grid-template-columns:auto 1fr auto;gap:1.5rem;align-items:center;padding:1.15rem 1.5rem;min-height:auto;}
+.ltg-score{padding-right:1.25rem;border-right:1px solid var(--border);min-width:170px;}
+.ltg-score-label{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700;}
+.ltg-score-num{font-family:var(--ff-display);font-size:3.6rem;line-height:1;color:var(--navy);margin-top:.3rem;letter-spacing:-.025em;font-weight:500;}
+.ltg-score-num .of{font-size:.3em;color:var(--muted);font-weight:400;margin-left:.15em;}
+.ltg-score-sub{font-size:.76rem;color:var(--muted);margin-top:.5rem;line-height:1.4;}
+.ltg-score-num.tr-red{color:#B8392A;}.ltg-score-num.tr-yellow{color:#A88700;}.ltg-score-num.tr-green{color:#2F7A44;}
+.ltg-tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem;}
+.ltg-tile{padding:.75rem .95rem;border-radius:12px;background:#fff;border:1px solid var(--border);border-left:4px solid var(--muted);}
+.ltg-tile.lt-red{border-left-color:#B8392A;background:#FCE8E6;}
+.ltg-tile.lt-yellow{border-left-color:#A88700;background:#FFF7CC;}
+.ltg-tile.lt-green{border-left-color:#2F7A44;background:#E4F1E7;}
+.ltg-tile-label{font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2,#3E4A60);font-weight:700;}
+.ltg-tile-num{font-family:var(--ff-display);font-size:1.6rem;line-height:1;margin-top:.3rem;color:var(--navy);font-weight:500;letter-spacing:-.015em;}
+.ltg-tile-num .of{font-size:.5em;color:var(--muted);margin-left:.1em;font-weight:400;}
+.ltg-tile-sub{font-size:.66rem;color:var(--ink-2,#3E4A60);margin-top:.3rem;font-weight:500;}
+.ltg-avatar-wrap{display:grid;place-items:center;}
+.ltg-avatar-wrap .hero-avatar{margin:0;}
+.ltg-hero-loading{display:grid;place-items:center;height:92px;color:var(--muted);font-size:.85rem;width:100%;}
+@media (max-width:820px){
+  .hero.hero-ltg{grid-template-columns:1fr;gap:1rem;}
+  .ltg-score{border-right:none;border-bottom:1px solid var(--border);padding:0 0 .85rem;}
+  .ltg-avatar-wrap{justify-self:start;}
+}
+
+/* ─── Returned-newsletter modal (re-shows on every refresh) ────────────── */
+#returnedModal .modal{max-width:560px;}
+#returnedModal .modal-title{color:#B8392A;display:flex;align-items:center;gap:.5rem;}
+.ret-lead{margin-bottom:1rem;color:var(--ink);font-size:.93rem;line-height:1.5;}
+.ret-quote{padding:1rem 1.1rem;background:var(--bg,#F6F7FB);border-radius:8px;border-left:3px solid var(--gold,#C8962A);font-size:.88rem;line-height:1.55;color:var(--ink);}
+.ret-quote-by{font-size:.7rem;color:var(--muted);margin-top:.55rem;}
+.ret-extra{font-size:.78rem;color:var(--muted);margin-top:.85rem;}
+.ret-extra a{color:var(--gold-dark,#8B6B1F);font-weight:600;}
 </style>
 </head>
 <body>
@@ -71,6 +106,20 @@
 
   <!-- Main -->
   <div id="mainContent"><div class="loader"><div class="spinner-lg"></div><div class="loader-label">Loading…</div></div></div>
+</div>
+
+<div class="modal-overlay" id="returnedModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="returnedModalTitle">⚠ Newsletter returned</div>
+      <button class="modal-close" onclick="closeReturnedModal()">✕</button>
+    </div>
+    <div class="modal-body" id="returnedModalBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeReturnedModal()">Dismiss</button>
+      <button class="btn btn-primary" id="returnedModalOpen">Open submission →</button>
+    </div>
+  </div>
 </div>
 
 <div class="modal-overlay" id="detailModal">
@@ -139,9 +188,16 @@ const user = AUTH.requireAuth();
 const me   = OFFICERS.forSession(user);
 
 // ── HERO GREETING ───────────────────────────────────────────────────────
-document.getElementById('heroAvatar').innerHTML = OFFICERS.avatarInner(me);
-document.getElementById('heroGreeting').innerHTML = PORTAL.greeting(me.firstName);
-(function heroMeta() {
+// Non-LTG roles keep the existing greeting flow. LTGs get a data-driven hero
+// that's populated by renderLTGHero() after the first data fetch completes.
+if (!AUTH.isLTG()) {
+  document.getElementById('heroAvatar').innerHTML = OFFICERS.avatarInner(me);
+  document.getElementById('heroGreeting').innerHTML = PORTAL.greeting(me.firstName);
+} else {
+  // Show a skeleton until renderLTGHero fires so we don't flash the old greeting.
+  document.querySelector('.hero').innerHTML = '<div class="ltg-hero-loading">Loading your dashboard…</div>';
+}
+if (!AUTH.isLTG()) (function heroMeta() {
   const region = me.region ? ` · ${me.region}` : '';
   let line;
   if (AUTH.isLTG())        line = `<strong>${me.title}</strong>${region} - here’s where your division stands.`;
@@ -267,7 +323,11 @@ async function init() {
     const allComm = committees.status === 'fulfilled' ? committees.value : [];
     renderStats(allSubs, allDCMs, allMRFs, allComm);
     renderMain(allSubs, allDCMs, allMRFs, allComm);
-    if (AUTH.isLTG()) renderTimeline(allSubs, allMRFs, allDCMs);
+    if (AUTH.isLTG()) {
+      renderLTGHero(allSubs, allMRFs, allDCMs);
+      renderTimeline(allSubs, allMRFs, allDCMs);
+      renderReturnedPopup(allSubs);
+    }
   } catch(e) {
     document.getElementById('mainContent').innerHTML = `<div class="empty"><div class="empty-icon">⚠️</div><h3>Failed to load</h3><p>${e.message}</p></div>`;
   }
@@ -740,6 +800,141 @@ async function drawTimeline(allSubs, allMRFs, allDCMs) {
     }, 90);
   }
 }
+
+/* ═══════════════ LTG HERO v2 ═════════════════════════════════════════ */
+async function renderLTGHero(allSubs, allMRFs, allDCMs) {
+  if (!AUTH.isLTG()) return;
+  const hero = document.querySelector('.hero');
+  if (!hero) return;
+
+  const now = new Date();
+  function monthNum(m){ return new Date(m + ' 1, 2026').getMonth(); }
+  function newsletterDue(m){ const mn = monthNum(m); const year = mn >= 2 ? 2026 : 2027; return new Date(Date.UTC(year, mn, 10)); }
+  function mrfDue(m){ const mn = monthNum(m); const year = mn >= 2 ? 2026 : 2027; return new Date(Date.UTC(year, mn + 1, 0)); }
+
+  const NEWSLETTER_MONTHS = ['May','September','October','November','December','January','February','March'];
+  const MRF_MONTHS = ['May','June','July','August','September','October','November','December','January','February'];
+
+  // Newsletters: done = approved in term, expectedSoFar = deadlines already passed.
+  let doneNL = 0, expectedNL = 0;
+  for (const m of NEWSLETTER_MONTHS) {
+    const approved = (allSubs||[]).find(s => s.division === me.division && s.month === m && (s.type === 'newsletter' || !s.type) && s.status === 'approved' && !s.deleted);
+    if (approved) doneNL++;
+    if (newsletterDue(m) <= now) expectedNL++;
+  }
+  // MRFs: done = submitted in term, expectedSoFar = deadlines already passed.
+  let doneMRF = 0, expectedMRF = 0;
+  for (const m of MRF_MONTHS) {
+    if ((allMRFs||[]).find(x => x.division === me.division && x.month === m)) doneMRF++;
+    if (mrfDue(m) <= now) expectedMRF++;
+  }
+  // DCMs: done = count of reported, expectedSoFar = scheduled milestones whose date has passed.
+  const DCM_SCHEDULE = me.division === 4
+    ? [new Date('2026-11-01T00:00:00Z'), new Date('2026-12-15T00:00:00Z'), new Date('2027-01-15T00:00:00Z'), new Date('2027-02-01T00:00:00Z')]
+    : [new Date('2026-09-01T00:00:00Z'), new Date('2026-11-01T00:00:00Z'), new Date('2026-12-15T00:00:00Z'), new Date('2027-02-01T00:00:00Z')];
+  const doneDCM = Math.min(DCM_SCHEDULE.length, (allDCMs||[]).filter(d => d.division === me.division).length);
+  const expectedDCM = DCM_SCHEDULE.filter(d => d <= now).length;
+
+  function triage(done, expected) {
+    if (expected === 0) return 'lt-green';
+    const pct = done / expected;
+    if (pct >= 0.95) return 'lt-green';
+    if (pct >= 0.60) return 'lt-yellow';
+    return 'lt-red';
+  }
+  function scoreTri(v) {
+    if (v == null) return '';
+    if (v >= 8) return 'tr-green';
+    if (v >= 5) return 'tr-yellow';
+    return 'tr-red';
+  }
+
+  // Health score from HEALTH_CORE
+  let scoreTxt = '—', scoreSub = '', scoreCls = '';
+  try {
+    await HEALTH_CORE.ensureLoaded();
+    const h = HEALTH_CORE.headlineScores(me.division);
+    if (h.recent != null) { scoreTxt = h.recent.toFixed(1); scoreCls = scoreTri(h.recent); }
+    scoreSub = `14-day avg${h.allTime != null ? ` · all-time ${h.allTime.toFixed(1)}` : ''}`;
+  } catch(_) {}
+
+  hero.classList.add('hero-ltg');
+  hero.innerHTML = `
+    <div class="ltg-score">
+      <div class="ltg-score-label">Your division</div>
+      <div class="ltg-score-num ${scoreCls}">${scoreTxt}<span class="of">/10</span></div>
+      <div class="ltg-score-sub">${scoreSub}</div>
+    </div>
+    <div class="ltg-tiles">
+      <div class="ltg-tile ${triage(doneMRF, expectedMRF)}">
+        <div class="ltg-tile-label">MRFs</div>
+        <div class="ltg-tile-num">${doneMRF}<span class="of">/${MRF_MONTHS.length}</span></div>
+        <div class="ltg-tile-sub">${expectedMRF - doneMRF > 0 ? `${expectedMRF - doneMRF} behind pace` : expectedMRF ? 'on pace' : '—'}</div>
+      </div>
+      <div class="ltg-tile ${triage(doneNL, expectedNL)}">
+        <div class="ltg-tile-label">Newsletters</div>
+        <div class="ltg-tile-num">${doneNL}<span class="of">/${NEWSLETTER_MONTHS.length}</span></div>
+        <div class="ltg-tile-sub">${expectedNL - doneNL > 0 ? `${expectedNL - doneNL} behind pace` : expectedNL ? 'on pace' : '—'}</div>
+      </div>
+      <div class="ltg-tile ${triage(doneDCM, expectedDCM)}">
+        <div class="ltg-tile-label">DCMs</div>
+        <div class="ltg-tile-num">${doneDCM}<span class="of">/${DCM_SCHEDULE.length}</span></div>
+        <div class="ltg-tile-sub">${expectedDCM - doneDCM > 0 ? `${expectedDCM - doneDCM} behind pace` : expectedDCM ? 'on pace' : '—'}</div>
+      </div>
+    </div>
+    <div class="ltg-avatar-wrap">${OFFICERS.avatarInner(me)}</div>
+  `;
+}
+
+/* ═══════════════ RETURNED-NEWSLETTER POPUP ═══════════════════════════════
+   Fires on every dashboard load for LTGs with any newsletter at status
+   'denied'. Close button hides it for the current view; it reappears on
+   next page load until a revised submission replaces the denied status. */
+function renderReturnedPopup(allSubs) {
+  if (!AUTH.isLTG()) return;
+  const returned = (allSubs||[])
+    .filter(s => s.division === me.division && s.status === 'denied' && !s.deleted)
+    .sort((a,b) => new Date(b.updatedAt||b.submittedAt) - new Date(a.updatedAt||a.submittedAt));
+  if (!returned.length) return;
+
+  const r = returned[0];
+  const lastMsg = (r.thread || []).filter(t => t.to === 'ltg').slice(-1)[0];
+
+  document.getElementById('returnedModalTitle').innerHTML =
+    `⚠ Your ${PORTAL.escapeHTML(r.month)} newsletter was returned`;
+
+  document.getElementById('returnedModalBody').innerHTML = `
+    <div class="ret-lead">
+      The editor returned your ${PORTAL.escapeHTML(r.month)} ${r.year||''} newsletter.
+      This reminder shows on every dashboard load until a revised version is submitted on the
+      <a href="newsletter.html" style="color:var(--gold-dark,#8B6B1F);font-weight:600;">newsletter page</a>.
+    </div>
+    <div class="form-label" style="font-size:.68rem;margin-bottom:.4rem;">Editor's notes</div>
+    <div class="ret-quote">
+      ${lastMsg ? `
+        <div>${PORTAL.escapeHTML(lastMsg.message || '(no comment)')}</div>
+        <div class="ret-quote-by">— ${PORTAL.escapeHTML(lastMsg.fromName || 'Editor')} · ${new Date(lastMsg.timestamp).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}</div>
+      ` : '<em style="color:var(--muted)">No editor comment provided.</em>'}
+    </div>
+    ${returned.length > 1 ? `<div class="ret-extra">${returned.length - 1} other newsletter${returned.length > 2 ? 's' : ''} also need revision — see the <a href="newsletter.html">newsletter page</a>.</div>` : ''}
+  `;
+
+  document.getElementById('returnedModalOpen').onclick = () => {
+    closeReturnedModal();
+    openDetail(r.id);
+  };
+
+  document.getElementById('returnedModal').classList.add('open');
+}
+
+function closeReturnedModal() {
+  document.getElementById('returnedModal').classList.remove('open');
+}
+
+// Click-outside-to-close
+document.getElementById('returnedModal').addEventListener('click', function(e){
+  if (e.target === this) closeReturnedModal();
+});
 
 function emptyMini(t){return `<div class="empty" style="padding:2rem;"><div class="empty-icon">🗂️</div><h3>${t}</h3></div>`;}
 
