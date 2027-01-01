@@ -11,7 +11,7 @@
   "pdfUrl": "/pdf/moark-1798585071281-8cdoo",
   "status": "denied",
   "submittedAt": "2026-12-29T22:57:51.281Z",
-  "updatedAt": "2027-01-01T16:38:28.926Z",
+  "updatedAt": "2027-01-01T16:38:31.247Z",
   "deleted": false,
   "thread": [
     {
@@ -27,6 +27,13 @@
       "to": "ltg",
       "message": "It looks great, but do you mind adding something about the YOF grant too?",
       "timestamp": "2027-01-01T16:38:28.926Z"
+    },
+    {
+      "from": "editor",
+      "fromName": "Nandu",
+      "to": "ltg",
+      "message": "It looks great, but do you mind adding something about the YOF grant too?",
+      "timestamp": "2027-01-01T16:38:31.247Z"
     }
   ]
 }
