@@ -9,9 +9,9 @@
   "fileName": "Division_5_January_2027_Newsletter.pdf",
   "fileSize": 555446,
   "pdfUrl": "/pdf/moark-1798585071281-8cdoo",
-  "status": "pending-editor",
+  "status": "denied",
   "submittedAt": "2026-12-29T22:57:51.281Z",
-  "updatedAt": "2026-12-29T22:57:51.281Z",
+  "updatedAt": "2027-01-01T16:38:28.926Z",
   "deleted": false,
   "thread": [
     {
@@ -20,6 +20,13 @@
       "to": "editor",
       "message": "This is my revised newsletter, i wrote all of it myself this time",
       "timestamp": "2026-12-29T22:57:51.281Z"
+    },
+    {
+      "from": "editor",
+      "fromName": "Nandu",
+      "to": "ltg",
+      "message": "It looks great, but do you mind adding something about the YOF grant too?",
+      "timestamp": "2027-01-01T16:38:28.926Z"
     }
   ]
 }
