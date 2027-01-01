@@ -604,12 +604,12 @@ async function drawTimeline(allSubs, allMRFs, allDCMs) {
     afterDatasetsDraw(chart) {
       const ca = chart.chartArea;
       const ctx = chart.ctx;
-      const pulse = 0.55 + 0.45 * Math.sin(Date.now() / 420); // 0.1 → 1.0
+      const blinkOn = Math.floor(Date.now() / 450) % 2 === 0; // hard blinker: 450ms on, 450ms off
       __TL_EVENTS.forEach(ev => {
         const x = chart.scales.x.getPixelForValue(ev.date.toISOString().slice(0,10));
         if (x < ca.left - 4 || x > ca.right + 4) return;
         const st = EVENT_STATUS[ev.status];
-        const alpha = st.flash ? pulse : 1;
+        const alpha = st.flash ? (blinkOn ? 1 : 0.06) : 1;
         // Soft fill band
         ctx.save();
         ctx.fillStyle = hexA(st.color, 0.16 * alpha);
@@ -726,12 +726,18 @@ async function drawTimeline(allSubs, allMRFs, allDCMs) {
     if (best) location.href = best.link;
   };
 
-  // Keep the pulse alive for flashing DCMs (quiet 2 fps redraw).
+  // Drive the hard blinker — poll fast, only redraw on on/off transition.
   if (!window.__TL_PULSE_TIMER) {
+    window.__TL_PULSE_STATE = null;
     window.__TL_PULSE_TIMER = setInterval(() => {
       const hasFlash = __TL_EVENTS.some(e => EVENT_STATUS[e.status] && EVENT_STATUS[e.status].flash);
-      if (hasFlash && __TL_CHART) __TL_CHART.update('none');
-    }, 380);
+      if (!hasFlash || !__TL_CHART) return;
+      const cur = Math.floor(Date.now() / 450) % 2;
+      if (cur !== window.__TL_PULSE_STATE) {
+        window.__TL_PULSE_STATE = cur;
+        __TL_CHART.update('none');
+      }
+    }, 90);
   }
 }
 
