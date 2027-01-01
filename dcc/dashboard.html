@@ -93,7 +93,7 @@
     flex:1;min-width:0;display:flex;flex-direction:column;gap:1rem;
   }
   .page.has-triage > .triage-sidebar{
-    width:380px;flex:none;align-self:stretch;  /* sidebar stretches to match */
+    width:380px;flex:none;  /* natural height, no stretch — keeps the page scroll-free */
   }
 }
 @media (max-width:1099px){ .triage-sidebar{margin-top:2rem;} }
@@ -152,6 +152,14 @@
 .tl-dot.tl-green{background:#2F7A44;} .tl-dot.tl-gray{background:#6B7280;}
 .tl-note{width:100%;font-size:.64rem;color:#667085;margin-top:.3rem;line-height:1.4;}
 
+/* LTG: deadline rings are redundant now that the hero + sidebar carry
+   the what's-due info. Hide them so the page fits in one viewport. */
+.page.has-triage #deadlineCircles{display:none;}
+/* Drop the extra gap between hero and timeline */
+.page.has-triage > .main-col{gap:.75rem !important;}
+/* Tighten the timeline card height so the dashboard fits w/o page scroll */
+.page.has-triage .timeline-chart-wrap{height:240px;}
+
 /* DCM mini-boxes inside the triage card */
 .triage-card.tr-dcm{background:#fff;padding:.7rem .85rem .75rem;border-left-color:#8892A4;}
 .triage-card.tr-dcm.dom-red{border-left-color:#B8392A;}
@@ -185,7 +193,7 @@
 
 .triage-header{flex-shrink:0;}
 .triage-cards{flex-shrink:0;}
-.triage-legend{margin-top:auto;}  /* pushed to bottom of grounded sidebar */
+.triage-legend{margin-top:1rem;}  /* pushed to bottom of grounded sidebar */
 
 </style>
 </head>
