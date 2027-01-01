@@ -81,6 +81,73 @@
 .ret-quote-by{font-size:.7rem;color:var(--muted);margin-top:.55rem;}
 .ret-extra{font-size:.78rem;color:var(--muted);margin-top:.85rem;}
 .ret-extra a{color:var(--gold-dark,#8B6B1F);font-weight:600;}
+
+/* ═══════════ LTG Triage Sidebar ══════════════════════════════════════════ */
+@media (min-width: 1100px) {
+  .page.has-triage{
+    display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:1.5rem;
+    max-width:none;padding-left:clamp(1rem,2.5vw,2rem);padding-right:clamp(1rem,2.5vw,2rem);
+  }
+  .page.has-triage > *:not(.triage-sidebar){grid-column:1;min-width:0;}
+  .triage-sidebar{
+    grid-column:2;grid-row:1 / 99;position:sticky;top:80px;align-self:start;
+    height:fit-content;max-height:calc(100vh - 100px);overflow-y:auto;
+  }
+}
+@media (max-width:1099px){ .triage-sidebar{margin-top:2rem;} }
+
+.triage-sidebar{
+  background:#fff;border:1px solid var(--border,#E5E8EF);border-radius:14px;
+  padding:1rem 1.1rem 1.2rem;box-shadow:0 2px 10px rgba(11,27,51,.06);
+}
+.triage-header{margin-bottom:.9rem;}
+.triage-eyebrow{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:#8B6B1F;font-weight:700;}
+.triage-title{font-family:var(--ff-display);font-size:1.12rem;color:var(--navy);margin-top:.2rem;line-height:1.15;}
+.triage-sub{font-size:.72rem;color:var(--muted);margin-top:.3rem;line-height:1.4;}
+.triage-cards{display:flex;flex-direction:column;gap:.5rem;}
+
+.triage-card{
+  display:block;padding:.7rem .85rem;border-radius:10px;
+  background:#F6F7FB;border:1px solid rgba(27,37,55,.10);border-left:4px solid #8892A4;
+  color:var(--ink,#1B2537);text-decoration:none;
+  transition:transform .1s, box-shadow .15s;
+}
+.triage-card:hover{transform:translateY(-1px);box-shadow:0 2px 8px rgba(11,27,51,.08);}
+.triage-card.tr-red{background:#FCE8E6;border-left-color:#B8392A;}
+.triage-card.tr-amber{background:#FFEFE0;border-left-color:#C56A2A;}
+.triage-card.tr-yellow{background:#FFF7CC;border-left-color:#A88700;}
+.triage-card.tr-blue{background:#E6EFFA;border-left-color:#1E50A0;}
+.triage-card.tr-green{background:#E4F1E7;border-left-color:#2F7A44;}
+.triage-card.tr-gray{background:#F1F0ED;border-left-color:#6B7280;}
+.triage-card-head{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;margin-bottom:.15rem;}
+.triage-card-category{font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:#3E4A60;font-weight:700;}
+.triage-card-countdown{font-family:var(--ff-display);font-size:.94rem;font-weight:600;color:var(--navy);letter-spacing:-.01em;}
+.triage-card.tr-red .triage-card-countdown{color:#B8392A;}
+.triage-card.tr-amber .triage-card-countdown{color:#A05620;}
+.triage-card.tr-yellow .triage-card-countdown{color:#8C6E00;}
+.triage-card.tr-blue .triage-card-countdown{color:#15478F;}
+.triage-card.tr-green .triage-card-countdown{color:#256033;}
+.triage-card-title{font-size:.88rem;font-weight:600;color:#1B2537;line-height:1.25;}
+.triage-card-sub{font-size:.74rem;color:#3E4A60;margin-top:.2rem;line-height:1.35;}
+
+/* DCM-missed hard blinker — 900ms cycle, hard on/off */
+@keyframes tr-blink{
+  0%,49%   {background:#FCE8E6;border-left-color:#B8392A;}
+  50%,100% {background:#fff;   border-left-color:rgba(184,57,42,.18);}
+}
+.triage-card.tr-flash{animation:tr-blink .9s steps(2,end) infinite;}
+@media (prefers-reduced-motion: reduce){ .triage-card.tr-flash{animation:none;} }
+
+.triage-legend{
+  margin-top:1rem;padding-top:.9rem;border-top:1px solid rgba(27,37,55,.08);
+  display:flex;flex-wrap:wrap;gap:.4rem .7rem;font-size:.66rem;color:#3E4A60;
+}
+.tl-item{display:inline-flex;align-items:center;gap:.3rem;}
+.tl-dot{width:8px;height:8px;border-radius:2px;display:inline-block;background:#ccc;}
+.tl-dot.tl-red{background:#B8392A;} .tl-dot.tl-amber{background:#C56A2A;}
+.tl-dot.tl-yellow{background:#A88700;} .tl-dot.tl-blue{background:#1E50A0;}
+.tl-dot.tl-green{background:#2F7A44;} .tl-dot.tl-gray{background:#6B7280;}
+.tl-note{width:100%;font-size:.64rem;color:#667085;margin-top:.3rem;line-height:1.4;}
 </style>
 </head>
 <body>
@@ -326,6 +393,7 @@ async function init() {
     if (AUTH.isLTG()) {
       renderLTGHero(allSubs, allMRFs, allDCMs);
       renderTimeline(allSubs, allMRFs, allDCMs);
+      renderTriageSidebar(allSubs, allMRFs, allDCMs, allComm);
       renderReturnedPopup(allSubs);
     }
   } catch(e) {
@@ -334,8 +402,15 @@ async function init() {
 }
 
 function renderStats(allSubs, allDCMs, allMRFs, allComm) {
-  let cards;
+  const _sg = document.getElementById('statGrid');
   if (AUTH.isLTG()) {
+    // Hero tiles already cover these raw counts for LTGs. Hide the strip.
+    if (_sg) _sg.style.display = 'none';
+    return;
+  }
+  if (_sg) _sg.style.display = '';
+  let cards;
+  if (false) {
     const s = PORTAL.statsFor(me, { subs: allSubs, dcms: allDCMs, mrfs: allMRFs, committees: allComm });
     cards = [
       ['Newsletters', s.newslettersApproved, 'approved'],
@@ -935,6 +1010,168 @@ function closeReturnedModal() {
 document.getElementById('returnedModal').addEventListener('click', function(e){
   if (e.target === this) closeReturnedModal();
 });
+
+/* ═══════════════ LTG TRIAGE SIDEBAR ═══════════════════════════════════════
+   Right-side sticky sidebar listing the five things that might need the LTG
+   right now. Cards are sorted by urgency and color-coded; missed DCMs hard-
+   blink. Each card is a link that jumps to the relevant page/action. */
+function renderTriageSidebar(allSubs, allMRFs, allDCMs, allComm) {
+  if (!AUTH.isLTG()) return;
+  const page = document.querySelector('.page');
+  if (!page) return;
+
+  let sidebar = document.getElementById('triageSidebar');
+  if (!sidebar) {
+    sidebar = document.createElement('aside');
+    sidebar.id = 'triageSidebar';
+    sidebar.className = 'triage-sidebar';
+    page.appendChild(sidebar);
+  }
+  page.classList.add('has-triage');
+
+  const now = new Date();
+  function monthNum(m){ return new Date(m + ' 1, 2026').getMonth(); }
+  function newsletterDue(m){ const mn = monthNum(m); const year = mn >= 2 ? 2026 : 2027; return new Date(Date.UTC(year, mn, 10)); }
+  function mrfDue(m){ const mn = monthNum(m); const year = mn >= 2 ? 2026 : 2027; return new Date(Date.UTC(year, mn + 1, 0)); }
+  const fmtDateShort = d => d.toLocaleDateString(undefined, { month:'short', day:'numeric' });
+  const daysBetween = (a,b) => Math.floor((b - a) / 86400000);
+
+  const cards = [];
+
+  // ───────── Newsletter ─────────
+  const NEWSLETTER_MONTHS = ['May','September','October','November','December','January','February','March'];
+  const mySubs = (allSubs||[]).filter(s => s.division === me.division && (s.type === 'newsletter' || !s.type) && !s.deleted);
+  const returned = mySubs.filter(s => s.status === 'denied');
+  const inReview = mySubs.filter(s => s.status === 'pending-editor' || s.status === 'pending-webmaster');
+
+  let nlCard = null;
+  if (returned.length) {
+    const r = returned[0];
+    nlCard = { category:'Newsletter', kind:'red', title:`${r.month} newsletter`, sub:'Editor returned — edits needed', link:'newsletter.html', countdown:'RETURNED', sortKey:-1000 };
+  } else {
+    let overdueM = null;
+    for (const m of NEWSLETTER_MONTHS) {
+      const due = newsletterDue(m);
+      if (due > now) continue;
+      const done = mySubs.find(x => x.month === m && x.status === 'approved');
+      const pending = inReview.find(x => x.month === m);
+      if (!done && !pending) overdueM = { month:m, due };
+    }
+    if (overdueM) {
+      const daysLate = daysBetween(overdueM.due, now);
+      nlCard = { category:'Newsletter', kind:'red', title:`${overdueM.month} newsletter`, sub:`${daysLate} day${daysLate===1?'':'s'} overdue`, link:'newsletter.html', countdown:`\u2212${daysLate}d`, sortKey:-100 - daysLate };
+    } else if (inReview.length) {
+      const r = inReview[0];
+      nlCard = { category:'Newsletter', kind:'blue', title:`${r.month} newsletter`, sub:'With the editor', link:'newsletter.html', countdown:'IN REVIEW', sortKey:50 };
+    } else {
+      for (const m of NEWSLETTER_MONTHS) {
+        const due = newsletterDue(m);
+        if (due <= now) continue;
+        const days = Math.ceil((due - now) / 86400000);
+        let kind; if (days <= 3) kind='amber'; else if (days <= 14) kind='yellow'; else kind='green';
+        nlCard = { category:'Newsletter', kind, title:`${m} newsletter`, sub:`Due ${fmtDateShort(due)}`, link:'newsletter.html', countdown:`${days}d`, sortKey:days };
+        break;
+      }
+      if (!nlCard) nlCard = { category:'Newsletter', kind:'green', title:'Newsletters', sub:'All done for the term', link:'newsletter.html', countdown:'\u2713', sortKey:9999 };
+    }
+  }
+  cards.push(nlCard);
+
+  // ───────── MRF ─────────
+  const MRF_MONTHS = ['May','June','July','August','September','October','November','December','January','February'];
+  const myMRFs = (allMRFs||[]).filter(x => x.division === me.division);
+  let mrfCard = null, overdueMRF = null;
+  for (const m of MRF_MONTHS) {
+    const due = mrfDue(m);
+    if (due > now) continue;
+    if (!myMRFs.find(x => x.month === m)) overdueMRF = { month:m, due };
+  }
+  if (overdueMRF) {
+    const daysLate = daysBetween(overdueMRF.due, now);
+    mrfCard = { category:'MRF', kind:'red', title:`${overdueMRF.month} MRF`, sub:`${daysLate} day${daysLate===1?'':'s'} overdue`, link:'mrf.html', countdown:`\u2212${daysLate}d`, sortKey:-100 - daysLate };
+  } else {
+    for (const m of MRF_MONTHS) {
+      const due = mrfDue(m);
+      if (due <= now) continue;
+      const days = Math.ceil((due - now) / 86400000);
+      let kind; if (days <= 3) kind='amber'; else if (days <= 14) kind='yellow'; else kind='green';
+      mrfCard = { category:'MRF', kind, title:`${m} MRF`, sub:`Due ${fmtDateShort(due)}`, link:'mrf.html', countdown:`${days}d`, sortKey:days };
+      break;
+    }
+    if (!mrfCard) mrfCard = { category:'MRF', kind:'green', title:'MRFs', sub:'All done for the term', link:'mrf.html', countdown:'\u2713', sortKey:9999 };
+  }
+  cards.push(mrfCard);
+
+  // ───────── DCM ─────────
+  const DCM_SCHEDULE = me.division === 4
+    ? [{label:'DCM 1', due:new Date('2026-11-01T00:00:00Z')},{label:'DCM 2', due:new Date('2026-12-15T00:00:00Z')},{label:'DCM 3', due:new Date('2027-01-15T00:00:00Z')},{label:'DCM 4', due:new Date('2027-02-01T00:00:00Z')}]
+    : [{label:'Summer DCM', due:new Date('2026-09-01T00:00:00Z')},{label:'Fall DCM', due:new Date('2026-11-01T00:00:00Z')},{label:'Winter DCM', due:new Date('2026-12-15T00:00:00Z')},{label:'Final DCM', due:new Date('2027-02-01T00:00:00Z')}];
+  const myDCMs = (allDCMs||[]).filter(d => d.division === me.division);
+  const doneDCM = myDCMs.length;
+  let dcmCard;
+  if (doneDCM >= DCM_SCHEDULE.length) {
+    dcmCard = { category:'DCM', kind:'green', title:'DCMs', sub:`All ${DCM_SCHEDULE.length} reported`, link:'dcm.html', countdown:'\u2713', sortKey:9999 };
+  } else {
+    const nextSlot = DCM_SCHEDULE[doneDCM];
+    const days = daysBetween(now, nextSlot.due);
+    if (days < 0) {
+      dcmCard = { category:'DCM', kind:'red', flash:true, title:nextSlot.label, sub:`${-days} day${-days===1?'':'s'} past milestone`, link:'dcm.html', countdown:`\u2212${-days}d`, sortKey:-200 - (-days) };
+    } else {
+      // DCM baseline is yellow (persistent awareness)
+      dcmCard = { category:'DCM', kind:'yellow', title:nextSlot.label, sub:`Next in ${days} day${days===1?'':'s'}`, link:'dcm.html', countdown:`${days}d`, sortKey:Math.max(1, days) };
+    }
+  }
+  cards.push(dcmCard);
+
+  // ───────── Committee Report (simple, no strict deadline for LTG) ─────────
+  const myComm = (allComm||[]).filter(c => c.division === me.division || (AUTH.getUser() && c.userEmail === AUTH.getUser().email));
+  const commCard = myComm.length
+    ? { category:'Committee', kind:'green', title:'Committee report', sub:`${myComm.length} submitted`, link:'committee.html', countdown:String(myComm.length), sortKey:5000 }
+    : { category:'Committee', kind:'gray',  title:'Committee report', sub:'Submit when you have one', link:'committee.html', countdown:'\u2014', sortKey:5001 };
+  cards.push(commCard);
+
+  // ───────── Instagram post request ─────────
+  cards.push({ category:'IG', kind:'gray', title:'Instagram post', sub:'Request a district post', link:'#ig', countdown:'+', sortKey:5002, action:'ig' });
+
+  // Sort by urgency (smaller sortKey = more urgent)
+  cards.sort((a,b) => a.sortKey - b.sortKey);
+
+  // Render
+  sidebar.innerHTML = `
+    <div class="triage-header">
+      <div class="triage-eyebrow">Triage</div>
+      <h3 class="triage-title">What needs you</h3>
+      <div class="triage-sub">Ordered by how urgent. Click any card to act.</div>
+    </div>
+    <div class="triage-cards">
+      ${cards.map(c => `
+        <a href="${c.link}" class="triage-card tr-${c.kind}${c.flash ? ' tr-flash' : ''}" ${c.action ? `data-action="${c.action}"` : ''}>
+          <div class="triage-card-head">
+            <div class="triage-card-category">${PORTAL.escapeHTML(c.category)}</div>
+            <div class="triage-card-countdown">${c.countdown}</div>
+          </div>
+          <div class="triage-card-title">${PORTAL.escapeHTML(c.title)}</div>
+          <div class="triage-card-sub">${PORTAL.escapeHTML(c.sub)}</div>
+        </a>`).join('')}
+    </div>
+    <div class="triage-legend">
+      <div class="tl-item"><span class="tl-dot tl-red"></span>Overdue / returned</div>
+      <div class="tl-item"><span class="tl-dot tl-amber"></span>≤ 3 days</div>
+      <div class="tl-item"><span class="tl-dot tl-yellow"></span>4–14 days</div>
+      <div class="tl-item"><span class="tl-dot tl-blue"></span>In review</div>
+      <div class="tl-item"><span class="tl-dot tl-green"></span>On track</div>
+      <div class="tl-item"><span class="tl-dot tl-gray"></span>No deadline</div>
+      <div class="tl-note">Flashing red = missed DCM (district-wide issue we're tracking).</div>
+    </div>`;
+
+  // IG card opens the existing request modal instead of navigating
+  sidebar.querySelectorAll('[data-action="ig"]').forEach(el => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (typeof openIGRequestModal === 'function') openIGRequestModal();
+    });
+  });
+}
 
 function emptyMini(t){return `<div class="empty" style="padding:2rem;"><div class="empty-icon">🗂️</div><h3>${t}</h3></div>`;}
 
