@@ -143,8 +143,8 @@
 @media (prefers-reduced-motion: reduce){ .triage-card.tr-flash{animation:none;} }
 
 .triage-legend{
-  margin-top:.7rem;padding-top:.6rem;border-top:1px solid rgba(27,37,55,.08);
-  display:flex;flex-wrap:wrap;gap:.3rem .55rem;font-size:.62rem;color:#3E4A60;
+  margin-top:.5rem;padding-top:.5rem;border-top:1px solid rgba(27,37,55,.08);
+  display:flex;flex-wrap:wrap;gap:.25rem .5rem;font-size:.6rem;color:#3E4A60;
 }
 .tl-item{display:inline-flex;align-items:center;gap:.3rem;}
 .tl-dot{width:8px;height:8px;border-radius:2px;display:inline-block;background:#ccc;}
@@ -159,7 +159,7 @@
 /* Drop the extra gap between hero and timeline */
 .page.has-triage > .main-col{gap:.5rem !important;}
 /* Tighten the timeline card height so the dashboard fits w/o page scroll */
-.page.has-triage .timeline-chart-wrap{height:200px;}
+.page.has-triage .timeline-chart-wrap{height:180px;}
 
 /* DCM mini-boxes inside the triage card */
 .triage-card.tr-dcm{background:#fff;padding:.7rem .85rem .75rem;border-left-color:#8892A4;}
@@ -572,9 +572,6 @@ function renderTimeline(allSubs, allMRFs, allDCMs) {
       <div class="timeline-chart-wrap">
         <canvas id="termTimeline"></canvas>
         <div class="timeline-loading" id="termTimelineLoading">Loading timeline…</div>
-      </div>
-      <div class="timeline-footnote">
-        Click any marker to jump to that page. DCM markers flash when a milestone date has passed without a report — a district-wide issue we're tracking.
       </div>
     </div>`;
   host.appendChild(tl);
@@ -1186,7 +1183,7 @@ function renderTriageSidebar(allSubs, allMRFs, allDCMs, allComm) {
   cards.push(commCard);
 
   // ───────── Instagram post request ─────────
-  cards.push({ category:'IG', kind:'gray', title:'Instagram post', sub:'Request a district post', link:'#ig', countdown:'+', sortKey:5002, action:'ig' });
+  cards.push({ category:'IG', kind:'gray', title:'Request Instagram post', sub:'For the district social queue', link:'#ig', countdown:'+', sortKey:5002, action:'ig' });
 
   // Sort: smaller sortKey = more urgent
   cards.sort((a,b) => a.sortKey - b.sortKey);
@@ -1234,7 +1231,7 @@ function renderTriageSidebar(allSubs, allMRFs, allDCMs, allComm) {
       <div class="tl-item"><span class="tl-dot tl-blue"></span>In review</div>
       <div class="tl-item"><span class="tl-dot tl-green"></span>On track</div>
       <div class="tl-item"><span class="tl-dot tl-gray"></span>No deadline</div>
-      <div class="tl-note">Flashing red = missed DCM (district-wide issue). Items overdue more than 10 days are deprioritized in favor of what's next.</div>
+      <div class="tl-note">Flashing red = a missed DCM.</div>
     </div>`;
 
   // IG card opens the existing request modal instead of navigating
