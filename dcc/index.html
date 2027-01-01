@@ -106,27 +106,23 @@
     padding:.25rem .6rem;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:100px;}
   .dcc-health-chip .swatch{width:10px;height:10px;border-radius:2px;display:inline-block;}
   .dcc-health-chip .swatch.overall{width:14px;height:3px;background:#fff;border-radius:2px;}
-  .dcc-health-readout{position:absolute;top:.75rem;right:1.1rem;padding:.35rem .7rem;border-radius:10px;
-    background:rgba(11,27,51,.6);border:1px solid rgba(255,255,255,.16);font-size:.72rem;font-weight:600;
-    color:#fff;display:none;pointer-events:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);white-space:nowrap;}
-  .dcc-health-readout .when{color:var(--gold-lt);letter-spacing:.04em;font-size:.66rem;text-transform:uppercase;margin-right:.45rem;}
   .dcc-health-chart-wrap{position:relative;height:240px;}
   .dcc-health-loading{position:absolute;inset:0;display:grid;place-items:center;font-size:.8rem;color:rgba(255,255,255,.66);}
 
   /* App dock — anchored */
-  .dcc-grid{position:relative;z-index:2;display:grid;gap:1.1rem;justify-content:center;
-    grid-template-columns:repeat(auto-fit,minmax(138px,155px));
-    margin-top:clamp(1.25rem,3vw,2rem);padding-bottom:1.25rem;}
+  .dcc-grid{position:relative;z-index:2;display:grid;gap:1.4rem;justify-content:start;
+    grid-template-columns:repeat(auto-fill,minmax(150px,168px));
+    margin-top:clamp(1.25rem,3vw,2rem);padding-bottom:1.5rem;}
   @media (max-width:820px){ .dcc-health-chart-wrap{height:200px;} }
   @media (max-width:560px){ .dcc-health-chart-wrap{height:170px;} .dcc-health-title{font-size:1rem;} }
-  .app{display:flex;flex-direction:column;align-items:center;gap:.55rem;cursor:pointer;
+  .app{display:flex;flex-direction:column;align-items:center;gap:.75rem;cursor:pointer;
     background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:20px;
-    padding:1.05rem .9rem;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    padding:1.5rem 1rem;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
     transition:transform .16s,background .16s,box-shadow .2s;text-align:center;}
   .app:hover{transform:translateY(-4px);background:rgba(255,255,255,.15);box-shadow:0 14px 34px rgba(0,0,0,.4);}
   .app:focus-visible{outline:2px solid var(--gold-lt);outline-offset:3px;}
-  .app-icon{width:58px;height:58px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45));}
-  .app-name{font-weight:600;font-size:.88rem;line-height:1.25;}
+  .app-icon{width:74px;height:74px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45));}
+  .app-name{font-weight:600;font-size:.95rem;line-height:1.25;}
   .app-tag{font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-lt);font-weight:700;}
   .dcc-foot{position:relative;z-index:2;margin-top:auto;text-align:center;
     padding-top:.75rem;padding-bottom:1.1rem;font-size:.74rem;color:rgba(255,255,255,.55);}
@@ -224,7 +220,6 @@
 
     <div class="dcc-pad" id="dccHealthWrap">
       <div class="dcc-health" id="dccHealth">
-        <div class="dcc-health-readout" id="dccHealthReadout"></div>
         <div class="dcc-health-top">
           <div class="dcc-health-title">
             LTG Health
@@ -451,7 +446,6 @@
     const loading = document.getElementById('dccHealthLoading');
     const canvas  = document.getElementById('dccHealthChart');
     const legend  = document.getElementById('dccHealthLegend');
-    const readout = document.getElementById('dccHealthReadout');
     const sub     = document.getElementById('dccHealthSub');
     if (!canvas || typeof HEALTH_CORE === 'undefined' || typeof Chart === 'undefined') return;
 
@@ -533,32 +527,21 @@
 
     sub.textContent = 'Since ' + new Date(HEALTH_CORE.TERM_START).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' · hover to inspect';
 
-    // Custom plugin: vertical crosshair + date/value readout at the top of the card.
+    // Crosshair plugin: draw a thin vertical dashed line at the hovered index.
     const crosshair = {
       id: 'dccCrosshair',
       afterDraw(chart) {
         const active = chart.tooltip && chart.tooltip._active;
-        if (!active || !active.length) { readout.style.display = 'none'; return; }
+        if (!active || !active.length) return;
         const ctx = chart.ctx;
         const x = active[0].element.x;
-        const top = chart.chartArea.top;
-        const bot = chart.chartArea.bottom;
+        const { top, bottom } = chart.chartArea;
         ctx.save();
         ctx.strokeStyle = 'rgba(232,184,75,.65)';
         ctx.lineWidth = 1;
-        ctx.setLineDash([3,3]);
-        ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bot); ctx.stroke();
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom); ctx.stroke();
         ctx.restore();
-
-        // Update the top-right readout text.
-        const idx = active[0].index;
-        const dateStr = new Date(labels[idx]).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-        const overallVal = series.overall[idx];
-        const myVal = (isLTG && myDiv) ? series.perDiv[myDiv][idx] : null;
-        let txt = `<span class="when">${dateStr}</span> Overall ` + (overallVal != null ? overallVal.toFixed(1) : '—');
-        if (isLTG && myDiv) txt += ` · Div ${myDiv} ` + (myVal != null ? myVal.toFixed(1) : '—');
-        readout.innerHTML = txt;
-        readout.style.display = 'block';
       },
     };
 
@@ -575,7 +558,24 @@
         interaction: { mode: 'index', intersect: false },
         plugins: {
           legend: { display: false },
-          tooltip: { enabled: false },
+          // Same tooltip config as the Console's LTG Health panel: mode 'index'
+          // gives you a single dark popup with every series' value at that date.
+          tooltip: {
+            mode: 'index', intersect: false,
+            backgroundColor: 'rgba(11,27,51,.95)',
+            titleColor: '#E8B84B',
+            bodyColor: '#fff',
+            borderColor: 'rgba(255,255,255,.12)',
+            borderWidth: 1,
+            padding: 10,
+            cornerRadius: 10,
+            titleFont: { size: 11, weight: '700' },
+            bodyFont: { size: 11 },
+            callbacks: {
+              title: (items) => new Date(items[0].label).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }),
+              label: (ctx) => ctx.dataset.label + ': ' + (ctx.parsed.y != null ? ctx.parsed.y.toFixed(2) : '—'),
+            },
+          },
         },
         scales: {
           y: { min: 0, max: 10, ticks: { color: 'rgba(255,255,255,.55)', stepSize: 2, font: { size: 10 } },
@@ -586,9 +586,6 @@
         },
       },
     });
-
-    // Hide the readout when the cursor leaves the chart area.
-    canvas.addEventListener('mouseleave', () => { readout.style.display = 'none'; dccHealthChart.update('none'); });
   }
 
   document.getElementById('dccSignOut').addEventListener('click', function(){
