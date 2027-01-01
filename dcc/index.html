@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="icon" type="image/png" href="Key%20Club%20Logo.png">
 <title>District Command Center</title>
-<link rel="preload" as="image" href="assets/board.png">
+<link rel="preload" as="image" href="assets/dcc-bg.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -69,7 +69,7 @@
   /* ===== DESKTOP (Command Center) ===== */
   #desktopView{display:none;position:fixed;inset:0;overflow:auto;color:#fff;
     flex-direction:column;
-    background:#0B1B33 url("assets/board.png") center top/cover no-repeat fixed;}
+    background:#0B1B33 url("assets/dcc-bg.png") center center/cover no-repeat fixed;}
   #desktopView::before{content:"";position:fixed;inset:0;pointer-events:none;
     background:linear-gradient(180deg,rgba(9,18,34,.70),rgba(9,18,34,.42) 45%,rgba(9,18,34,.88));}
   body.dcc-active{overflow:hidden;}
@@ -522,6 +522,7 @@
     document.getElementById('dccEyebrow').textContent = g.label;
     document.getElementById('dccGreet').textContent = g.text;
     document.body.classList.add('dcc-active');
+    applyDCCBg();
     startClock();
     dccInitInbox();
     try { if (AUTH.canAccessCMP && AUTH.canAccessCMP()) document.getElementById('appCMP').style.display=''; } catch(_){}
@@ -577,8 +578,15 @@
       document.getElementById('dccInboxBody').innerHTML = '<div class="dcc-inbox-empty">You’re all caught up 🎉</div>';
     }
   }
+  function dccBgFile(){
+    try { return localStorage.getItem('dcc_bg') || 'dcc-bg.png'; } catch(_) { return 'dcc-bg.png'; }
+  }
+  function applyDCCBg(){
+    const dv = document.getElementById('desktopView');
+    if (dv) dv.style.background = '#0B1B33 url("assets/' + dccBgFile() + '") center center/cover no-repeat fixed';
+  }
   function preloadBoard(){
-    return new Promise(res=>{ const i=new Image(); i.onload=i.onerror=res; i.src='assets/board.png'; });
+    return new Promise(res=>{ const i=new Image(); i.onload=i.onerror=res; i.src='assets/' + dccBgFile(); });
   }
 
   document.getElementById('dccSignOut').addEventListener('click', function(){
