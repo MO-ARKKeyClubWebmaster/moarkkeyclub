@@ -9,9 +9,17 @@
   "fileName": "Key Club Newsletter (1).pdf",
   "fileSize": 214176,
   "pdfUrl": "/pdf/moark-1798782234220-6e0lz",
-  "status": "pending-editor",
+  "status": "denied",
   "submittedAt": "2027-01-01T05:43:54.220Z",
-  "updatedAt": "2027-01-01T05:43:54.220Z",
+  "updatedAt": "2027-01-01T16:39:49.051Z",
   "deleted": false,
-  "thread": []
+  "thread": [
+    {
+      "from": "editor",
+      "fromName": "Nandu",
+      "to": "ltg",
+      "message": "It looks great, just add something about the YOF grant and you’ll be good to go!",
+      "timestamp": "2027-01-01T16:39:49.051Z"
+    }
+  ]
 }
