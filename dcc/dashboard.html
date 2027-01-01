@@ -882,7 +882,7 @@ async function renderLTGHero(allSubs, allMRFs, allDCMs) {
         <div class="ltg-tile-sub">${expectedDCM - doneDCM > 0 ? `${expectedDCM - doneDCM} behind pace` : expectedDCM ? 'on pace' : '—'}</div>
       </div>
     </div>
-    <div class="ltg-avatar-wrap">${OFFICERS.avatarInner(me)}</div>
+    <div class="ltg-avatar-wrap"><div class="hero-avatar">${OFFICERS.avatarInner(me)}</div></div>
   `;
 }
 
