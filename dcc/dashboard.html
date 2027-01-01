@@ -9,6 +9,44 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="portal.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+
+/* ─── LTG term-timeline card (bottom of dashboard) ─────────────────────── */
+.timeline-card{
+  background:#fff;border:1px solid var(--border);border-radius:var(--radius,14px);
+  padding:1.25rem 1.5rem 1.5rem;box-shadow:var(--shadow-card,0 1px 3px rgba(0,0,0,.06));
+  margin-top:0;
+}
+.timeline-head{
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  flex-wrap:wrap;margin-bottom:.9rem;
+}
+.timeline-title{
+  font-family:var(--ff-display);font-size:1.15rem;color:var(--navy,#0B1B33);
+}
+.timeline-title .sub{font-family:var(--ff-body);font-size:.78rem;color:var(--muted,#667085);font-weight:400;margin-left:.6rem;}
+.timeline-range{display:inline-flex;border:1px solid var(--border);border-radius:100px;padding:2px;background:var(--bg,#F6F7FB);}
+.timeline-range button{
+  padding:.3rem .7rem;border-radius:100px;font-size:.72rem;font-weight:600;
+  background:transparent;border:none;color:var(--ink-2,#667085);cursor:pointer;font-family:var(--ff-body);
+}
+.timeline-range button.on{background:#fff;color:var(--navy,#0B1B33);box-shadow:0 1px 2px rgba(0,0,0,.08);}
+.timeline-legend{display:flex;gap:.5rem;flex-wrap:wrap;margin:.25rem 0 .75rem;}
+.timeline-chip{
+  display:inline-flex;align-items:center;gap:.35rem;padding:.2rem .55rem;
+  border-radius:100px;font-size:.7rem;font-weight:600;color:var(--ink,#16233B);
+  background:#fff;border:1px solid var(--border);
+}
+.timeline-chip .sw{width:10px;height:10px;border-radius:2px;display:inline-block;}
+.timeline-chip .sw.overall{width:14px;height:3px;background:#0B1B33;border-radius:2px;}
+.timeline-chart-wrap{position:relative;height:280px;}
+.timeline-loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted,#667085);font-size:.85rem;}
+.timeline-footnote{font-size:.72rem;color:var(--muted,#667085);margin-top:.5rem;line-height:1.45;}
+.timeline-chart-wrap canvas{cursor:pointer;}
+@media (max-width:640px){.timeline-chart-wrap{height:220px;}}
+
+</style>
 </head>
 <body>
 <nav class="topnav"></nav>
@@ -94,6 +132,7 @@
 <script src="api.js"></script>
 <script src="logger.js"></script>
 <script src="portal.js"></script>
+<script src="health.js"></script>
 <script>
 const WORKER = 'https://moark-portal-api.moarkkeyclubwebmaster.workers.dev';
 const user = AUTH.requireAuth();
@@ -228,6 +267,7 @@ async function init() {
     const allComm = committees.status === 'fulfilled' ? committees.value : [];
     renderStats(allSubs, allDCMs, allMRFs, allComm);
     renderMain(allSubs, allDCMs, allMRFs, allComm);
+    if (AUTH.isLTG()) renderTimeline(allSubs, allMRFs, allDCMs);
   } catch(e) {
     document.getElementById('mainContent').innerHTML = `<div class="empty"><div class="empty-icon">⚠️</div><h3>Failed to load</h3><p>${e.message}</p></div>`;
   }
@@ -332,6 +372,366 @@ function renderMain(allSubs, allDCMs, allMRFs, allComm) {
         </div></div>
       </div>
     </div>`;
+  }
+}
+
+/* ═══════════════ TERM TIMELINE (LTG only) ═════════════════════════════ */
+let __TL_CHART = null;
+let __TL_EVENTS = [];
+let __TL_RANGE = 'default'; // 'default' | 'tight' | 'term' — resets on refresh
+
+function renderTimeline(allSubs, allMRFs, allDCMs) {
+  const host = document.getElementById('mainContent');
+  if (!host || !AUTH.isLTG()) return;
+
+  // Inject the timeline card at the bottom of the dashboard.
+  const tl = document.createElement('div');
+  tl.innerHTML = `
+    <div class="section-head" style="margin-top:2rem;">
+      <div class="section-title">Your term at a glance</div>
+      <div class="timeline-range" role="tablist" aria-label="Range">
+        <button data-r="default" class="on">60 back · 45 fwd</button>
+        <button data-r="tight">30 · 30</button>
+        <button data-r="term">Full term</button>
+      </div>
+    </div>
+    <div class="timeline-card">
+      <div class="timeline-legend">
+        <span class="timeline-chip"><span class="sw overall"></span>District overall</span>
+        <span class="timeline-chip"><span class="sw" style="background:${HEALTH_CORE.colorForDiv(me.division)};"></span>Your division</span>
+        <span class="timeline-chip"><span class="sw" style="background:#2F7A44;"></span>Approved</span>
+        <span class="timeline-chip"><span class="sw" style="background:#D4B53B;"></span>In review</span>
+        <span class="timeline-chip"><span class="sw" style="background:#B8392A;"></span>Returned / overdue</span>
+        <span class="timeline-chip"><span class="sw" style="background:#9CA3AF;"></span>Upcoming</span>
+      </div>
+      <div class="timeline-chart-wrap">
+        <canvas id="termTimeline"></canvas>
+        <div class="timeline-loading" id="termTimelineLoading">Loading timeline…</div>
+      </div>
+      <div class="timeline-footnote">
+        Click any marker to jump to that page. DCM markers flash when a milestone date has passed without a report — a district-wide issue we're tracking.
+      </div>
+    </div>`;
+  host.appendChild(tl);
+
+  // Wire up the range toggle (does NOT persist across refreshes, by design).
+  tl.querySelectorAll('.timeline-range button').forEach(b => {
+    b.addEventListener('click', () => {
+      tl.querySelectorAll('.timeline-range button').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      __TL_RANGE = b.dataset.r;
+      drawTimeline(allSubs, allMRFs, allDCMs);
+    });
+  });
+
+  drawTimeline(allSubs, allMRFs, allDCMs);
+}
+
+async function drawTimeline(allSubs, allMRFs, allDCMs) {
+  const canvas = document.getElementById('termTimeline');
+  const loading = document.getElementById('termTimelineLoading');
+  if (!canvas || typeof Chart === 'undefined' || typeof HEALTH_CORE === 'undefined') return;
+
+  try { await HEALTH_CORE.ensureLoaded(); }
+  catch(_) { loading.textContent = 'Couldn’t load timeline data.'; return; }
+
+  const now = new Date();
+  function dateOnly(d){ return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); }
+  function addDays(d,n){ const r=new Date(d); r.setUTCDate(r.getUTCDate()+n); return r; }
+
+  // Window bounds based on current range selection.
+  let start, end;
+  if (__TL_RANGE === 'term') {
+    start = HEALTH_CORE.TERM_START;
+    end = dateOnly(now);
+  } else if (__TL_RANGE === 'tight') {
+    start = addDays(dateOnly(now), -30);
+    end = addDays(dateOnly(now),  30);
+  } else {
+    start = addDays(dateOnly(now), -60);
+    end = addDays(dateOnly(now),  45);
+  }
+  if (start < HEALTH_CORE.TERM_START) start = HEALTH_CORE.TERM_START;
+
+  // Build day series for overall + LTG's division. Future days stay null.
+  const labels = [];
+  const overall = [];
+  const myDiv  = [];
+  const spanDays = Math.max(1, (end - start) / 86400000);
+  const step = Math.max(1, Math.ceil(spanDays / 180));
+  const today = dateOnly(now);
+  for (let cur = new Date(start); cur <= end; cur = addDays(cur, step)) {
+    labels.push(cur.toISOString().slice(0,10));
+    if (cur <= today) {
+      const my = HEALTH_CORE.scoreOn(me.division, cur);
+      myDiv.push(my ? my.total : null);
+      // district overall: average over all seated divisions at this date
+      const scores = [];
+      for (let d = 1; d <= 10; d++) {
+        const sc = HEALTH_CORE.scoreOn(d, cur);
+        if (sc) scores.push(sc.total);
+      }
+      overall.push(scores.length ? +(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(2) : null);
+    } else {
+      myDiv.push(null);
+      overall.push(null);
+    }
+  }
+
+  // ── Build event markers from the fetched data ─────────────────────────
+  const EVENT_STATUS = {
+    approved: { color: '#2F7A44', label: 'Approved', flash: false },
+    review:   { color: '#D4B53B', label: 'In review', flash: false },
+    returned: { color: '#B8392A', label: 'Returned', flash: false },
+    overdue:  { color: '#B8392A', label: 'Overdue', flash: false },
+    missed:   { color: '#B8392A', label: 'Missed (DCM)', flash: true },
+    upcoming: { color: '#9CA3AF', label: 'Upcoming', flash: false },
+  };
+  const events = [];
+
+  // Newsletter events: one per NEWSLETTER_MONTH for my division in the current term.
+  const NEWSLETTER_MONTHS = ['May','September','October','November','December','January','February','March'];
+  const MRF_MONTHS        = ['May','June','July','August','September','October','November','December','January','February'];
+  function monthNum(m){ return new Date(m + ' 1, 2026').getMonth(); }
+  function newsletterDue(m){
+    const mn = monthNum(m); const year = (mn >= 2) ? 2026 : 2027;
+    return new Date(Date.UTC(year, mn, 10));
+  }
+  function mrfDue(m){
+    const mn = monthNum(m); const year = (mn >= 2) ? 2026 : 2027;
+    return new Date(Date.UTC(year, mn + 1, 0));
+  }
+
+  for (const m of NEWSLETTER_MONTHS) {
+    const due = newsletterDue(m);
+    if (due < start || due > end) continue;
+    const pool = (allSubs||[]).filter(x => x.division === me.division && x.month === m && (x.type === 'newsletter' || !x.type) && !x.deleted);
+    let status;
+    const approved = pool.find(x => x.status === 'approved');
+    const denied   = pool.find(x => x.status === 'denied');
+    const pending  = pool.find(x => x.status === 'pending-editor' || x.status === 'pending-webmaster');
+    if (approved) status = 'approved';
+    else if (denied) status = 'returned';
+    else if (pending) status = 'review';
+    else if (due < now) status = 'overdue';
+    else status = 'upcoming';
+    events.push({ type:'Newsletter', date: due, status, label: m + ' newsletter', link: 'newsletter.html' });
+  }
+
+  for (const m of MRF_MONTHS) {
+    const due = mrfDue(m);
+    if (due < start || due > end) continue;
+    const sub = (allMRFs||[]).find(x => x.division === me.division && x.month === m);
+    let status;
+    if (sub) status = 'approved';
+    else if (due < now) status = 'overdue';
+    else status = 'upcoming';
+    events.push({ type:'MRF', date: due, status, label: m + ' MRF', link: 'mrf.html' });
+  }
+
+  // DCM milestones: use HEALTH_CORE's schedule so they match the scoring.
+  const DCM_SCHEDULE = me.division === 4
+    ? [
+        { label:'DCM 1', dueOn:new Date('2026-11-01T00:00:00Z') },
+        { label:'DCM 2', dueOn:new Date('2026-12-15T00:00:00Z') },
+        { label:'DCM 3', dueOn:new Date('2027-01-15T00:00:00Z') },
+        { label:'DCM 4', dueOn:new Date('2027-02-01T00:00:00Z') },
+      ]
+    : [
+        { label:'Summer DCM', dueOn:new Date('2026-09-01T00:00:00Z') },
+        { label:'Fall DCM',   dueOn:new Date('2026-11-01T00:00:00Z') },
+        { label:'Winter DCM', dueOn:new Date('2026-12-15T00:00:00Z') },
+        { label:'Final DCM',  dueOn:new Date('2027-02-01T00:00:00Z') },
+      ];
+  // Count how many DCMs have been reported by this LTG.
+  const myDCMs = (allDCMs||[]).filter(d => d.division === me.division);
+  let reportedCount = 0;
+  for (const slot of DCM_SCHEDULE) {
+    if (slot.dueOn < start || slot.dueOn > end) continue;
+    const idx = DCM_SCHEDULE.indexOf(slot);
+    const done = myDCMs.length > idx;  // sequential — nth DCM counts if we have that many
+    let status;
+    if (done) { status = 'approved'; reportedCount++; }
+    else if (slot.dueOn < now) status = 'missed';
+    else status = 'upcoming';
+    events.push({ type:'DCM', date: slot.dueOn, status, label: slot.label, link: 'dcm.html' });
+  }
+
+  __TL_EVENTS = events;
+
+  // ── Plugin: crosshair + event markers + click-to-navigate ──────────────
+  const crosshair = {
+    id: 'tlCrosshair',
+    afterDraw(chart) {
+      const ca = chart.chartArea;
+      // Today marker
+      const xToday = chart.scales.x.getPixelForValue(today.toISOString().slice(0,10));
+      if (xToday >= ca.left && xToday <= ca.right) {
+        chart.ctx.save();
+        chart.ctx.strokeStyle = 'rgba(11,27,51,.35)';
+        chart.ctx.lineWidth = 1;
+        chart.ctx.setLineDash([4, 4]);
+        chart.ctx.beginPath();
+        chart.ctx.moveTo(xToday, ca.top);
+        chart.ctx.lineTo(xToday, ca.bottom);
+        chart.ctx.stroke();
+        chart.ctx.restore();
+        // "TODAY" label
+        chart.ctx.save();
+        chart.ctx.fillStyle = 'rgba(11,27,51,.5)';
+        chart.ctx.font = '700 9px sans-serif';
+        chart.ctx.fillText('TODAY', xToday + 4, ca.top + 11);
+        chart.ctx.restore();
+      }
+
+      const active = chart.tooltip && chart.tooltip._active;
+      if (!active || !active.length) return;
+      const x = active[0].element.x;
+      chart.ctx.save();
+      chart.ctx.strokeStyle = 'rgba(200,150,42,.55)';
+      chart.ctx.lineWidth = 1;
+      chart.ctx.setLineDash([3, 3]);
+      chart.ctx.beginPath();
+      chart.ctx.moveTo(x, ca.top);
+      chart.ctx.lineTo(x, ca.bottom);
+      chart.ctx.stroke();
+      chart.ctx.restore();
+    }
+  };
+
+  const eventPlugin = {
+    id: 'tlEvents',
+    afterDatasetsDraw(chart) {
+      const ca = chart.chartArea;
+      const ctx = chart.ctx;
+      const pulse = 0.55 + 0.45 * Math.sin(Date.now() / 420); // 0.1 → 1.0
+      __TL_EVENTS.forEach(ev => {
+        const x = chart.scales.x.getPixelForValue(ev.date.toISOString().slice(0,10));
+        if (x < ca.left - 4 || x > ca.right + 4) return;
+        const st = EVENT_STATUS[ev.status];
+        const alpha = st.flash ? pulse : 1;
+        // Soft fill band
+        ctx.save();
+        ctx.fillStyle = hexA(st.color, 0.16 * alpha);
+        ctx.fillRect(x - 3, ca.top, 6, ca.bottom - ca.top);
+        // Solid stroke line
+        ctx.strokeStyle = hexA(st.color, 0.85 * alpha);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x, ca.top);
+        ctx.lineTo(x, ca.bottom);
+        ctx.stroke();
+        // Small type marker at top
+        ctx.fillStyle = hexA(st.color, alpha);
+        ctx.beginPath();
+        ctx.arc(x, ca.top + 4, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+  };
+
+  function hexA(hex, a) {
+    const m = hex.replace('#','');
+    const r = parseInt(m.substring(0,2),16);
+    const g = parseInt(m.substring(2,4),16);
+    const b = parseInt(m.substring(4,6),16);
+    return `rgba(${r},${g},${b},${a})`;
+  }
+
+  loading.style.display = 'none';
+  const ctx = canvas.getContext('2d');
+  if (__TL_CHART) __TL_CHART.destroy();
+
+  __TL_CHART = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'District overall',
+          data: overall,
+          borderColor: '#0B1B33',
+          backgroundColor: 'rgba(11,27,51,.06)',
+          borderWidth: 2.4,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          tension: 0.22,
+          spanGaps: false,
+        },
+        {
+          label: 'Division ' + me.division,
+          data: myDiv,
+          borderColor: HEALTH_CORE.colorForDiv(me.division),
+          backgroundColor: HEALTH_CORE.colorForDiv(me.division) + '22',
+          borderWidth: 2,
+          pointRadius: 0,
+          pointHoverRadius: 5,
+          tension: 0.22,
+          spanGaps: false,
+        },
+      ],
+    },
+    plugins: [crosshair, eventPlugin],
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          mode: 'index', intersect: false,
+          backgroundColor: 'rgba(11,27,51,.95)',
+          titleColor: '#E8B84B',
+          bodyColor: '#fff',
+          borderColor: 'rgba(255,255,255,.12)',
+          borderWidth: 1,
+          padding: 10,
+          cornerRadius: 10,
+          titleFont: { size: 11, weight: '700' },
+          bodyFont: { size: 11 },
+          callbacks: {
+            title: items => new Date(items[0].label).toLocaleDateString(undefined, { year:'numeric', month:'short', day:'numeric' }),
+            label: ctx => ctx.dataset.label + ': ' + (ctx.parsed.y != null ? ctx.parsed.y.toFixed(2) : '—'),
+            afterBody: items => {
+              const d = new Date(items[0].label);
+              const day = d.toISOString().slice(0,10);
+              const hits = __TL_EVENTS.filter(e => e.date.toISOString().slice(0,10) === day);
+              if (!hits.length) return '';
+              return hits.map(e => `• ${e.type}: ${e.label} (${e.status})`);
+            },
+          },
+        },
+      },
+      scales: {
+        y: { min: 0, max: 10, ticks: { color: '#667085', stepSize: 2, font: { size: 10 } },
+             grid: { color: 'rgba(16,35,63,.06)' }, border: { display: false } },
+        x: { ticks: { color: '#667085', maxTicksLimit: 9, autoSkip: true, font: { size: 10 },
+                      callback: v => new Date(labels[v]).toLocaleDateString(undefined, { month:'short', day:'numeric' }) },
+             grid: { display: false }, border: { display: false } },
+      },
+    },
+  });
+
+  // Click-to-navigate on event markers
+  canvas.onclick = (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const clickX = e.clientX - rect.left;
+    let best = null; let bestDist = 12;
+    for (const ev of __TL_EVENTS) {
+      const x = __TL_CHART.scales.x.getPixelForValue(ev.date.toISOString().slice(0,10));
+      const d = Math.abs(clickX - x);
+      if (d < bestDist) { best = ev; bestDist = d; }
+    }
+    if (best) location.href = best.link;
+  };
+
+  // Keep the pulse alive for flashing DCMs (quiet 2 fps redraw).
+  if (!window.__TL_PULSE_TIMER) {
+    window.__TL_PULSE_TIMER = setInterval(() => {
+      const hasFlash = __TL_EVENTS.some(e => EVENT_STATUS[e.status] && EVENT_STATUS[e.status].flash);
+      if (hasFlash && __TL_CHART) __TL_CHART.update('none');
+    }, 380);
   }
 }
 
