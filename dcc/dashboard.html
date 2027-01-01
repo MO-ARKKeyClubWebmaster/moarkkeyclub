@@ -48,22 +48,22 @@
 
 
 /* ─── LTG hero v2 — score + progress tiles + avatar ────────────────────── */
-.hero.hero-ltg{display:grid;grid-template-columns:auto 1fr auto;gap:1.1rem;align-items:center;padding:.85rem 1.15rem;min-height:auto;}
-.ltg-score{padding-right:1rem;border-right:1px solid var(--border);min-width:150px;}
+.hero.hero-ltg{display:grid;grid-template-columns:auto 1fr auto;gap:1.5rem;align-items:center;padding:1.15rem 1.5rem;min-height:auto;}
+.ltg-score{padding-right:1.25rem;border-right:1px solid var(--border);min-width:170px;}
 .ltg-score-label{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700;}
-.ltg-score-num{font-family:var(--ff-display);font-size:2.8rem;line-height:1;color:var(--navy);margin-top:.2rem;letter-spacing:-.025em;font-weight:500;}
+.ltg-score-num{font-family:var(--ff-display);font-size:3.6rem;line-height:1;color:var(--navy);margin-top:.3rem;letter-spacing:-.025em;font-weight:500;}
 .ltg-score-num .of{font-size:.3em;color:var(--muted);font-weight:400;margin-left:.15em;}
-.ltg-score-sub{font-size:.72rem;color:var(--muted);margin-top:.35rem;line-height:1.4;}
+.ltg-score-sub{font-size:.76rem;color:var(--muted);margin-top:.5rem;line-height:1.4;}
 .ltg-score-num.tr-red{color:#B8392A;}.ltg-score-num.tr-yellow{color:#A88700;}.ltg-score-num.tr-green{color:#2F7A44;}
-.ltg-tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;}
-.ltg-tile{padding:.55rem .75rem;border-radius:10px;background:#fff;border:1px solid var(--border);border-left:3px solid var(--muted);}
+.ltg-tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem;}
+.ltg-tile{padding:.75rem .95rem;border-radius:12px;background:#fff;border:1px solid var(--border);border-left:4px solid var(--muted);}
 .ltg-tile.lt-red{border-left-color:#B8392A;background:#FCE8E6;}
 .ltg-tile.lt-yellow{border-left-color:#A88700;background:#FFF7CC;}
 .ltg-tile.lt-green{border-left-color:#2F7A44;background:#E4F1E7;}
 .ltg-tile-label{font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2,#3E4A60);font-weight:700;}
-.ltg-tile-num{font-family:var(--ff-display);font-size:1.3rem;line-height:1;margin-top:.2rem;color:var(--navy);font-weight:500;letter-spacing:-.015em;}
+.ltg-tile-num{font-family:var(--ff-display);font-size:1.6rem;line-height:1;margin-top:.3rem;color:var(--navy);font-weight:500;letter-spacing:-.015em;}
 .ltg-tile-num .of{font-size:.5em;color:var(--muted);margin-left:.1em;font-weight:400;}
-.ltg-tile-sub{font-size:.62rem;color:var(--ink-2,#3E4A60);margin-top:.2rem;font-weight:500;}
+.ltg-tile-sub{font-size:.66rem;color:var(--ink-2,#3E4A60);margin-top:.3rem;font-weight:500;}
 .ltg-avatar-wrap{display:grid;place-items:center;}
 .ltg-avatar-wrap .hero-avatar{margin:0;}
 .ltg-hero-loading{display:grid;place-items:center;height:92px;color:var(--muted);font-size:.85rem;width:100%;}
@@ -86,7 +86,8 @@
 @media (min-width: 1100px) {
   .page.has-triage{
     display:flex;gap:1.75rem;max-width:none;
-    padding-left:clamp(1rem,2.5vw,2rem);padding-right:clamp(1rem,2.5vw,2rem);
+    /* base .page has padding-bottom:5rem (80px dead space) + big top pad — override both */
+    padding:1.25rem clamp(1rem,2.5vw,2rem) 1.25rem;
     align-items:flex-start;  /* main column keeps its natural height */
   }
   .page.has-triage > .main-col{
