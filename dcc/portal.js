@@ -411,7 +411,11 @@ const NOTIFY = (() => {
     ['dcm.html',       'DCMs',              true],
     ['mrf.html',       'Monthly RF',        true],
     ['committee.html', 'Committee Reports', true],
-    ['calendar.html',  'Calendar',          true],
+    // Calendar hidden for LTGs: they can't create meetings or mark attendance
+    // (console-gated to webmaster/governor/adult-treasurer/district-admin), and
+    // their reimbursement prompt fires portal-wide via reimbursementWatch() below
+    // regardless of the calendar. Execs/adults keep the full calendar.
+    ['calendar.html',  'Calendar',          !(AUTH.isLTG && AUTH.isLTG())],
     ['review.html',    'Review Queue',      canReview || canSeeAll, 'navReview'],
   ];
 
