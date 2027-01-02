@@ -9,9 +9,17 @@
   "fileName": "Key Club Newsletter (2).pdf",
   "fileSize": 278006,
   "pdfUrl": "/pdf/moark-1798837192865-3is50",
-  "status": "pending-webmaster",
+  "status": "denied",
   "submittedAt": "2027-01-01T20:59:52.865Z",
-  "updatedAt": "2027-01-01T22:37:17.828Z",
+  "updatedAt": "2027-01-02T00:59:06.019Z",
   "deleted": false,
-  "thread": []
+  "thread": [
+    {
+      "from": "webmaster",
+      "fromName": "Rahul Awasthi",
+      "to": "editor",
+      "message": "1. Shirt listing deadline. Page 2 says \"Submit by February 1 to get your chapter's name on the back of the DLC T-shirt.\" Shirt listing is tied to the early registration deadline (Jan 15), not the regular one (Feb 1). Feb 1 is just the cutoff to register at all.\n2. His LTG email: \"moarkkcltg002@gmail.com\" got banned for spamming, use the contact us on the website right now.\n3. \"Forum proposals are due January 10 at 4 PM\" on page 2, we chose not to do forum proposals this year.",
+      "timestamp": "2027-01-02T00:59:06.019Z"
+    }
+  ]
 }
